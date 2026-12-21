@@ -25,10 +25,11 @@ class FacebookController {
         this.connector = connector;
     }
 
-    /** {@code {lang}} optional: the language to come back to after Facebook ({@code fr} by default). */
+    /** {@code {lang}} optional: the language to come back to after Facebook ({@code fr} by default); {@code {app}} optional, {@code true} from the mobile app. */
     @PostMapping("/social/facebook/connect")
     Map<String, String> connect(@AuthenticationPrincipal Jwt jwt, @RequestBody(required = false) ConnectRequest body) {
-        return Map.of("authorizeUrl", connector.start(userId(jwt), body == null ? null : body.lang()));
+        return Map.of("authorizeUrl", connector.start(userId(jwt), body == null ? null : body.lang(),
+                body != null && Boolean.TRUE.equals(body.app())));
     }
 
     @PostMapping("/social/facebook/callback")
@@ -57,7 +58,8 @@ class FacebookController {
         return UUID.fromString(jwt.getSubject());
     }
 
-    record ConnectRequest(String lang) {
+    /** {@code app}: the connection starts in the mobile app (MOB-05). */
+    record ConnectRequest(String lang, Boolean app) {
     }
 
     /** What the callback route read from the redirect of Facebook: {@code code} and {@code state}, or {@code error}. */

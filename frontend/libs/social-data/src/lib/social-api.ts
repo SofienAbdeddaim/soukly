@@ -53,10 +53,16 @@ export class SocialApi {
     return firstValueFrom(this.http.post<Caption>(`${API_PREFIX}/social/caption-preview`, request));
   }
 
-  /** Starts a connection and returns the URL of the Facebook dialog to open. */
-  async connectFacebook(lang: string): Promise<string> {
+  /**
+   * Starts a connection and returns the URL of the Facebook dialog to open; `fromApp` in the
+   * mobile app (MOB-05), whose state then begins with `app.`.
+   */
+  async connectFacebook(lang: string, fromApp = false): Promise<string> {
     const body = await firstValueFrom(
-      this.http.post<{ authorizeUrl: string }>(`${API_PREFIX}/social/facebook/connect`, { lang }),
+      this.http.post<{ authorizeUrl: string }>(
+        `${API_PREFIX}/social/facebook/connect`,
+        fromApp ? { lang, app: true } : { lang },
+      ),
     );
     return body.authorizeUrl;
   }
@@ -109,9 +115,12 @@ export class SocialApi {
   }
 
   /** Starts an Instagram connection and returns the URL of the Instagram dialog to open. */
-  async connectInstagram(lang: string): Promise<string> {
+  async connectInstagram(lang: string, fromApp = false): Promise<string> {
     const body = await firstValueFrom(
-      this.http.post<{ authorizeUrl: string }>(`${API_PREFIX}/social/instagram/connect`, { lang }),
+      this.http.post<{ authorizeUrl: string }>(
+        `${API_PREFIX}/social/instagram/connect`,
+        fromApp ? { lang, app: true } : { lang },
+      ),
     );
     return body.authorizeUrl;
   }

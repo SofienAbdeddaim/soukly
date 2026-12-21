@@ -330,7 +330,6 @@
     "back": "Retour au profil",
     "back-to-networks": "Retour à mes réseaux",
     "intro": "Reliez vos réseaux pour y partager vos annonces en un clic. Soukly ne publie jamais sans votre accord.",
-    "connect-on-web": "Pour relier Facebook ou Instagram, connectez-vous sur {{host}} depuis un navigateur. Vos réseaux reliés apparaissent ensuite ici.",
     "connect": "Relier",
     "not-connected": "Non reliée",
     "load-error": "Impossible de charger vos réseaux. Vérifiez votre connexion puis réessayez.",

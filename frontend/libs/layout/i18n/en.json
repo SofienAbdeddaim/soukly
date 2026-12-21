@@ -45,6 +45,10 @@
     "instagram": {
       "title": "Connecting Instagram",
       "loading": "We are finishing the connection of your Instagram account…"
+    },
+    "app-return": {
+      "text": "This connection was started in the Soukly app. Go back to it to finish.",
+      "open": "Open the Soukly app"
     }
   },
   "short-ref": {

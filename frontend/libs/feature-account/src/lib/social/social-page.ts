@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { problemCode } from '@soukly/auth';
-import { LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
+import { LocaleService } from '@soukly/i18n';
 import {
   BlockedListings,
   ExternalNavigation,
@@ -19,7 +19,7 @@ import {
   FacebookFailure,
   INSTAGRAM_RESULT_PARAM,
   InstagramFailure,
-  SOCIAL_CONNECT_AVAILABLE,
+  SOCIAL_CONNECT_FROM_APP,
   SocialApi,
   SocialConnection,
   SocialNetwork,
@@ -81,10 +81,8 @@ export class SocialPage implements OnInit {
   private readonly toasts = inject(AccountToasts);
   private readonly navigation = inject(ExternalNavigation);
 
-  /** False in the mobile app until MOB-05: connecting a network is done on the web site. */
-  protected readonly canConnect = inject(SOCIAL_CONNECT_AVAILABLE);
-  /** Host of the web site, named in the notice of the mobile app ("soukly.tn"). */
-  protected readonly webHost = new URL(inject(PUBLIC_ORIGIN)).host;
+  /** In the mobile app, the dialog opens in the in-app browser and comes back by deep link (MOB-05). */
+  private readonly fromApp = inject(SOCIAL_CONNECT_FROM_APP);
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly connections = signal<SocialConnection[]>([]);
@@ -138,7 +136,7 @@ export class SocialPage implements OnInit {
     this.clearNotices();
     this.connecting.set(true);
     try {
-      const authorizeUrl = await this.api.connectFacebook(this.locale.lang());
+      const authorizeUrl = await this.api.connectFacebook(this.locale.lang(), this.fromApp);
       this.navigation.go(authorizeUrl);
     } catch (error) {
       this.failure.set(toFacebookFailure(problemCode(error)));
@@ -151,7 +149,7 @@ export class SocialPage implements OnInit {
     this.clearNotices();
     this.instagramConnecting.set(true);
     try {
-      const authorizeUrl = await this.api.connectInstagram(this.locale.lang());
+      const authorizeUrl = await this.api.connectInstagram(this.locale.lang(), this.fromApp);
       this.navigation.go(authorizeUrl);
     } catch (error) {
       this.instagramFailure.set(toInstagramFailure(problemCode(error)));

@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { shellI18nTesting } from '../testing/shell-i18n-testing';
+import { rootI18nTesting } from '../../../testing';
 import { ShortRefRedirect } from './short-ref-redirect';
 
 @Component({ template: '' })
@@ -18,7 +18,7 @@ describe('ShortRefRedirect', () => {
       localStorage.setItem('soukly.lang', lang);
     }
     TestBed.configureTestingModule({
-      imports: [shellI18nTesting()],
+      imports: [rootI18nTesting()],
       providers: [
         provideRouter([
           { path: 'r/:ref', component: ShortRefRedirect },

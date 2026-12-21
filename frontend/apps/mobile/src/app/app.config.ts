@@ -9,11 +9,13 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { authInterceptor, CookieTokenStore, provideAuth, TOKEN_STORE } from '@soukly/auth';
 import { acceptLanguageInterceptor, provideI18n, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { PHOTO_SOURCE } from '@soukly/listing-data';
-import { SOCIAL_CONNECT_AVAILABLE } from '@soukly/social-data';
+import { ExternalNavigation, SOCIAL_CONNECT_FROM_APP } from '@soukly/social-data';
 import { appRoutes } from './app.routes';
 import { apiOriginInterceptor } from './config/api-origin.interceptor';
 import { MobileConfig } from './config/mobile-config';
+import { DeepLinks } from './native/deep-links';
 import { NativeBridge } from './native/native-bridge';
+import { NativeExternalNavigation } from './native/native-external-navigation';
 import { NativePhotoSource } from './native/native-photo-source';
 import { NativeShell } from './native/native-shell';
 import { SecureTokenStore } from './native/secure-token-store';
@@ -38,8 +40,9 @@ export function createAppConfig(config: MobileConfig): ApplicationConfig {
       },
       provideAuth(),
       { provide: PUBLIC_ORIGIN, useValue: config.publicOrigin },
-      // Until the Meta login can return to the app by deep link (MOB-05).
-      { provide: SOCIAL_CONNECT_AVAILABLE, useValue: false },
+      // MOB-05: on a device, the Meta login opens in the in-app browser and comes back by deep link.
+      { provide: SOCIAL_CONNECT_FROM_APP, useFactory: () => inject(NativeBridge).isNative() },
+      { provide: ExternalNavigation, useClass: NativeExternalNavigation },
       // MOB-04: camera and gallery of the phone on a device; the file input in a browser.
       {
         provide: PHOTO_SOURCE,
@@ -48,7 +51,10 @@ export function createAppConfig(config: MobileConfig): ApplicationConfig {
           return native.isNative() ? new NativePhotoSource(native) : null;
         },
       },
-      provideAppInitializer(() => inject(NativeShell).start()),
+      provideAppInitializer(() => {
+        inject(NativeShell).start();
+        inject(DeepLinks).start();
+      }),
     ],
   };
 }

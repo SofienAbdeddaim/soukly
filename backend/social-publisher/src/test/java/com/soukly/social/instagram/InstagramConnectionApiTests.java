@@ -110,6 +110,25 @@ class InstagramConnectionApiTests extends IntegrationTest {
     }
 
     @Test
+    void aConnectionStartedInTheMobileAppHasAMarkedStateAndEndsTheSameWay() throws Exception {
+        String body = mockMvc.perform(post("/social/instagram/connect")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(member))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lang\":\"en\",\"app\":true}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String state = UriComponentsBuilder.fromUriString(json.readTree(body).get("authorizeUrl").asString()).build()
+                .getQueryParams().getFirst("state");
+        assertThat(state).startsWith("app.").hasSize(47);
+        String code = code(TestInstagram.business("sfax.auto"));
+
+        callback(member, Map.of("code", code, "state", state))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lang").value("en"))
+                .andExpect(jsonPath("$.connection.status").value("CONNECTED"));
+    }
+
+    @Test
     void theAuthorizeUrlIsTheFacebookDialogWithTheInstagramLoginConfiguration() throws Exception {
         String url = authorizeUrl(member, "ar");
         UriComponents uri = UriComponentsBuilder.fromUriString(url).build();

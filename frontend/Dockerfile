@@ -52,7 +52,7 @@ COPY --from=build /out/remotes /srv/remotes
 COPY --from=build /out/legal /srv/legal
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 RUN caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=0755 docker/entrypoint.sh docker/write-well-known.sh /usr/local/bin/
 
 USER 10001:10001
 EXPOSE 8080

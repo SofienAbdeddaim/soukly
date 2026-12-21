@@ -65,6 +65,11 @@ export class NativeBridge {
     void App.addListener('backButton', ({ canGoBack }) => listener(canGoBack));
   }
 
+  /** A link opened the app (MOB-05): App Link, Universal Link or `soukly://`, also at launch. */
+  onAppUrlOpen(listener: (url: string) => void): void {
+    void App.addListener('appUrlOpen', ({ url }) => listener(url));
+  }
+
   exitApp(): void {
     void App.exitApp();
   }
@@ -72,6 +77,11 @@ export class NativeBridge {
   /** In-app browser (Custom Tabs on Android, SFSafariViewController on iOS). */
   openInBrowser(url: string): void {
     void Browser.open({ url });
+  }
+
+  /** Closes the in-app browser; not available on Android, where the app comes back over it. */
+  closeBrowser(): void {
+    Browser.close().catch(() => undefined);
   }
 
   /** Light text and icons on the indigo of the header. */

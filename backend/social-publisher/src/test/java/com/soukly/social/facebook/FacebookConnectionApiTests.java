@@ -133,6 +133,27 @@ class FacebookConnectionApiTests extends IntegrationTest {
     }
 
     @Test
+    void aConnectionStartedInTheMobileAppHasAMarkedStateAndEndsTheSameWay() throws Exception {
+        String body = mockMvc.perform(post("/social/facebook/connect")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(member))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lang\":\"ar\",\"app\":true}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String state = UriComponentsBuilder.fromUriString(json.readTree(body).get("authorizeUrl").asString()).build()
+                .getQueryParams().getFirst("state");
+        secrets.add(state);
+        assertThat(state).startsWith("app.").hasSize(47);
+        assertThat(connect(member, "ar")).doesNotStartWith("app.");
+        String code = person(TestGraph.ALL_PERMISSIONS, List.of(SFAX_AUTO));
+
+        callback(member, Map.of("code", code, "state", state))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lang").value("ar"))
+                .andExpect(jsonPath("$.connection.status").value("CONNECTED"));
+    }
+
+    @Test
     void anUnknownLanguageFallsBackToFrench() throws Exception {
         String state = connect(member, "de");
         String code = person(TestGraph.ALL_PERMISSIONS, List.of(SFAX_AUTO));

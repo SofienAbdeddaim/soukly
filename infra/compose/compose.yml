@@ -229,6 +229,10 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL is not set}
       # Contact address of the legal pages (LEG-01); empty: privacy@<host of PUBLIC_BASE_URL>
       LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-}
+      # Association files of the mobile app (MOB-05); empty: not served (404)
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      IOS_APP_IDS: ${IOS_APP_IDS:-}
     networks:
       default:
       edge:

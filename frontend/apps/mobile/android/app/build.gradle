@@ -7,6 +7,14 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Host of the deep links (MOB-05), written from PUBLIC_BASE_URL by scripts/write-app-config.mjs
+// (nx run mobile:cap-sync); never committed. Without it, the links open nothing.
+def deepLinks = new Properties()
+def deepLinksFile = file('deep-links.properties')
+if (deepLinksFile.exists()) {
+    deepLinksFile.withInputStream { deepLinks.load(it) }
+}
+
 android {
     namespace = "tn.soukly.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -15,6 +23,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
+        manifestPlaceholders = [appLinksHost: deepLinks.getProperty('appLinksHost', 'soukly.invalid')]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

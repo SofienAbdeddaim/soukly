@@ -31,6 +31,15 @@ The photo step of the publish form shows "Take a photo" and "Choose from gallery
 
 The app is served from `https://localhost` on Android and `capacitor://localhost` on iOS: both origins must be listed in `CORS_ALLOWED_ORIGINS` of the environment it calls (gateway CORS and the origin check of user-service).
 
+## Deep links (MOB-05)
+
+Links to the site open the app when it is installed, and the web site otherwise: `/{lang}/listings/{id}`, `/r/{ref}`, `/{lang}/account/verify-email`, `/{lang}/account/reset-password` and the Meta returns `/oauth/facebook/callback` and `/oauth/instagram/callback`. Everything else, the legal pages in particular, stays on the web.
+
+- The site proves the link between the domain and the app with `/.well-known/assetlinks.json` (Android) and `/.well-known/apple-app-site-association` (iOS), written by the frontend image at startup from `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `IOS_APP_IDS` (`frontend/docker/write-well-known.sh`, `infra/compose/.env.example`); empty variables, no files.
+- The host of the links is the one of `PUBLIC_BASE_URL`: `nx run mobile:cap-sync` writes it to `android/app/deep-links.properties` (intent filters with `autoVerify`) and `ios/App/App/DeepLinks.generated.xcconfig` (Associated Domains in `App.entitlements`), neither committed.
+- `DeepLinks` (`src/app/native/deep-links.ts`) maps the link of the App plugin's `appUrlOpen` to the same route of the app; an unknown address opens the home page.
+- Facebook and Instagram: "Connect" opens the Meta login in the in-app browser (`NativeExternalNavigation`; Meta refuses logins in a web view) and tells social-publisher (`app: true`, state `app.…`). The redirect to `/oauth/<network>/callback` opens the app, which ends the connection with its own session and closes the in-app browser. If the system shows the return page in the in-app browser instead, that page offers "Open the Soukly app", a `soukly://oauth/<network>/callback?…` link (URL scheme `soukly` on both platforms).
+
 ## Requirements
 
 Node.js 24 (Capacitor CLI), Java 21 and Android Studio 2026.1.4 or later (Android SDK, API 26+), Xcode 27 or later on macOS for iOS — from the [Capacitor environment setup](https://capacitorjs.com/docs/getting-started/environment-setup).
@@ -68,5 +77,4 @@ Run them again only when the brand changes, and commit the generated native reso
 
 ## Not yet in the app
 
-- Facebook and Instagram connection: "My networks" asks to connect from the web site until the Meta login can return to the app by deep link (MOB-05).
-- The session is not kept between launches (refresh token in a secure store: MOB-03). Camera (MOB-04), deep links (MOB-05), push (MOB-06), share (MOB-07), store release (MOB-08).
+- Push (MOB-06), share (MOB-07), store release (MOB-08).
