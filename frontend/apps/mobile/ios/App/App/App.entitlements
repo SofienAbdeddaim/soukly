@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<!-- Deep links (MOB-05): links to the site open the app, checked by iOS against
-	     /.well-known/apple-app-site-association. The host comes from DeepLinks.xcconfig. -->
+	     /.well-known/apple-app-site-association. The host comes from App.xcconfig. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:$(SOUKLY_APP_LINKS_HOST)</string>

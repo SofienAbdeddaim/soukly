@@ -1,5 +1,0 @@
-// Host of the deep links (MOB-05), used by App.entitlements (Associated Domains). The real value,
-// the host of PUBLIC_BASE_URL, is written to DeepLinks.generated.xcconfig (never committed) by
-// scripts/write-app-config.mjs during `nx run mobile:cap-sync`. Without it, the links open nothing.
-SOUKLY_APP_LINKS_HOST = soukly.invalid
-#include? "DeepLinks.generated.xcconfig"
