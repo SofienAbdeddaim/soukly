@@ -7,6 +7,7 @@ export * from './lib/lang-storage';
 export * from './lib/languages';
 export * from './lib/locale.service';
 export * from './lib/missing-translations';
+export * from './lib/public-origin';
 export * from './lib/localize-path';
 export * from './lib/pipes/local-date.pipe';
 export * from './lib/pipes/price.pipe';

@@ -1,0 +1,55 @@
+# Mobile app (`apps/mobile`)
+
+The Soukly app for Android and iOS (MOB-02), built with [Capacitor](https://capacitorjs.com) 9. It is an Angular application that bundles the same pages as the web site, without Native Federation: a store app starts from files packaged inside it.
+
+| What                | Where                                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pages               | `@soukly/feature-account`, `@soukly/feature-catalog`, `@soukly/feature-publish`, lazy-loaded from the app's own files (`src/app/app.routes.ts`); same addresses as the web site, under `/{lang}/`      |
+| Layout and 404 page | `@soukly/layout`                                                                                                                                                                                       |
+| Translations        | copied from the libraries to `i18n/` (`assets` in `project.json`)                                                                                                                                      |
+| Native behaviour    | `src/app/native/`: splash screen hidden after the first page, light status bar, Android back button (history, then leaves the app from the home page), legal pages opened in the in-app browser        |
+| API address         | `app-config.json`, written at build time from `PUBLIC_BASE_URL` (`scripts/write-app-config.mjs`); `/api/…` calls go to that origin (`apiOriginInterceptor`), shared links use it too (`PUBLIC_ORIGIN`) |
+| Capacitor settings  | `capacitor.config.ts`: app id `tn.soukly.app` (**to be confirmed by Sofien before the first store upload, it can never change**), name "Soukly", brand indigo splash                                   |
+| Native projects     | `android/` and `ios/` (committed, written by the Capacitor CLI; iOS uses Swift Package Manager)                                                                                                        |
+
+The app is served from `https://localhost` on Android and `capacitor://localhost` on iOS: both origins must be listed in `CORS_ALLOWED_ORIGINS` of the environment it calls (gateway CORS and the origin check of user-service).
+
+## Requirements
+
+Node.js 24 (Capacitor CLI), Java 21 and Android Studio 2026.1.4 or later (Android SDK, API 26+), Xcode 27 or later on macOS for iOS — from the [Capacitor environment setup](https://capacitorjs.com/docs/getting-started/environment-setup).
+
+## Build and run
+
+```bash
+cd frontend
+pnpm nx serve mobile                                        # web bundle in a browser (http://localhost:4300), /api proxied to localhost:8080
+PUBLIC_BASE_URL=https://<dev host> pnpm nx run mobile:cap-sync   # production build, app-config.json, cap sync to android/ and ios/
+cd apps/mobile
+pnpm exec cap open android                                  # Android Studio: Run on an emulator (debug build)
+pnpm exec cap run android                                   # or straight to a running emulator
+pnpm exec cap open ios                                      # Xcode (macOS): Run on a simulator
+```
+
+`PUBLIC_BASE_URL` must be https (the app refuses mixed content): use the dev environment, whose `CORS_ALLOWED_ORIGINS` must include the two app origins. The debug build is signed with the local debug key only; release signing and store builds come with MOB-08. No keystore, certificate, `google-services.json` or `GoogleService-Info.plist` is ever committed (`.gitignore`).
+
+CI (`mobile-android`, `mobile-ios` in `.github/workflows/ci.yml`) syncs with a placeholder address and builds an Android debug APK and an unsigned iOS simulator app, to prove both projects compile.
+
+## Icons and splash screens
+
+The sources are `assets/*.png`, drawn from the brand fonts:
+
+```bash
+cd frontend
+node tools/pwa-icons/render-icons.mjs --mobile              # assets/icon-*.png, assets/splash*.png
+cd apps/mobile
+pnpm dlx @capacitor/assets@4.0.0 generate --android --ios --assetPath assets \
+  --iconBackgroundColor '#2a2140' --iconBackgroundColorDark '#2a2140' \
+  --splashBackgroundColor '#2a2140' --splashBackgroundColorDark '#2a2140'
+```
+
+Run them again only when the brand changes, and commit the generated native resources.
+
+## Not yet in the app
+
+- Facebook and Instagram connection: "My networks" asks to connect from the web site until the Meta login can return to the app by deep link (MOB-05).
+- The session is not kept between launches (refresh token in a secure store: MOB-03). Camera (MOB-04), deep links (MOB-05), push (MOB-06), share (MOB-07), store release (MOB-08).

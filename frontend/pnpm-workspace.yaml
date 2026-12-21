@@ -4,3 +4,8 @@ packages:
 
 onlyBuiltDependencies:
   - nx
+
+# The Capacitor packages are dependencies of apps/mobile (the Capacitor CLI reads its package.json);
+# hoisted so that the Angular dev server, which resolves from the workspace root, finds them too.
+publicHoistPattern:
+  - '@capacitor/*'

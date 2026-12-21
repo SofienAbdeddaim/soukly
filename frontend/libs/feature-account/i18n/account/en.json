@@ -330,6 +330,7 @@
     "back": "Back to the profile",
     "back-to-networks": "Back to my networks",
     "intro": "Connect your networks to share your listings there in one click. Soukly never posts without your consent.",
+    "connect-on-web": "To connect Facebook or Instagram, sign in on {{host}} from a browser. Your connected networks then show here.",
     "connect": "Connect",
     "not-connected": "Not connected",
     "load-error": "Your networks could not be loaded. Check your connection and try again.",

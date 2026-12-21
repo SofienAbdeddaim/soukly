@@ -12,7 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideShare2 } from '@lucide/angular';
-import { LocalePathPipe, LocaleService } from '@soukly/i18n';
+import { LocalePathPipe, LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { Listing, ShareNetwork } from '@soukly/listing-data';
 import { Caption, SocialApi, SocialConnection } from '@soukly/social-data';
 import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
@@ -52,6 +52,7 @@ export class ShareBlock implements OnInit {
   private readonly store = inject(DraftStore);
   private readonly locale = inject(LocaleService);
   private readonly document = inject(DOCUMENT);
+  private readonly publicOrigin = inject(PUBLIC_ORIGIN);
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   private readonly connections = signal<SocialConnection[]>([]);
@@ -181,7 +182,7 @@ export class ShareBlock implements OnInit {
           categoryCode: listing.categoryCode,
           governorateCode: listing.governorateCode,
           delegationCode: listing.delegationCode,
-          publicUrl: `${this.document.location.origin}/${lang}/listings/${listing.id}`,
+          publicUrl: `${this.publicOrigin}/${lang}/listings/${listing.id}`,
           language: lang,
           network: this.captionNetwork(),
           shortRef: listing.shortRef ?? null,

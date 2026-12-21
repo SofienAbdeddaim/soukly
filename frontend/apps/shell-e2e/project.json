@@ -4,7 +4,7 @@
   "projectType": "application",
   "sourceRoot": "apps/shell-e2e/src",
   "tags": ["type:e2e"],
-  "implicitDependencies": ["shell", "mfe-account", "mfe-catalog", "mfe-publish"],
+  "implicitDependencies": ["shell", "mfe-account", "mfe-catalog", "mfe-publish", "mobile"],
   "targets": {
     "e2e": {
       "executor": "nx:run-commands",
@@ -21,6 +21,13 @@
       "options": {
         "cwd": "apps/shell-e2e",
         "command": "playwright test -c playwright.stack.config.mts"
+      }
+    },
+    "e2e-mobile": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/shell-e2e",
+        "command": "playwright test -c playwright.mobile.config.mts"
       }
     }
   }

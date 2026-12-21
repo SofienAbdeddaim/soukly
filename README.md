@@ -11,22 +11,23 @@ All documentation, comments, commits and PR descriptions in this repository are 
 
 ## Prerequisites and pinned versions
 
-| Tool                                      | Version                                                                          |
-| ----------------------------------------- | -------------------------------------------------------------------------------- |
-| Node.js                                   | 24 LTS (`frontend/.nvmrc`); 22.12 minimum                                        |
-| pnpm                                      | 10.28.0 (`packageManager` in `frontend/package.json`); npm and yarn are not used |
-| Nx                                        | 23.3.0                                                                           |
-| Angular (devkit, schematics, build, CLI)  | 22.2.2                                                                           |
-| Angular (framework, CDK)                  | 22.2.3                                                                           |
-| Tailwind CSS                              | 4.3.3                                                                            |
-| Transloco (`@jsverse/transloco`)          | 8.4.0                                                                            |
-| angular-eslint                            | 22.6.0                                                                           |
-| TypeScript                                | 6.0.x                                                                            |
-| Java                                      | 21                                                                               |
-| Maven                                     | 3.9.16 through the Maven Wrapper (`backend/mvnw`)                                |
-| Spring Boot                               | 4.0.8                                                                            |
-| Spring Cloud                              | 2025.1.3                                                                         |
-| libvips tools (photos of listing-service) | 8.15 (`apt install libvips-tools`; `brew install vips` on macOS)                 |
+| Tool                                      | Version                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Node.js                                   | 24 LTS (`frontend/.nvmrc`); 22.12 minimum for the web apps, 24 for the Capacitor CLI         |
+| Capacitor (mobile app)                    | 9.2.0 (core, CLI, android, ios); plugins 9.0.2; Xcode 27+, Android Studio 2026.1.4+, Java 21 |
+| pnpm                                      | 10.28.0 (`packageManager` in `frontend/package.json`); npm and yarn are not used             |
+| Nx                                        | 23.3.0                                                                                       |
+| Angular (devkit, schematics, build, CLI)  | 22.2.2                                                                                       |
+| Angular (framework, CDK)                  | 22.2.3                                                                                       |
+| Tailwind CSS                              | 4.3.3                                                                                        |
+| Transloco (`@jsverse/transloco`)          | 8.4.0                                                                                        |
+| angular-eslint                            | 22.6.0                                                                                       |
+| TypeScript                                | 6.0.x                                                                                        |
+| Java                                      | 21                                                                                           |
+| Maven                                     | 3.9.16 through the Maven Wrapper (`backend/mvnw`)                                            |
+| Spring Boot                               | 4.0.8                                                                                        |
+| Spring Cloud                              | 2025.1.3                                                                                     |
+| libvips tools (photos of listing-service) | 8.15 (`apt install libvips-tools`; `brew install vips` on macOS)                             |
 
 Nx and Angular versions are pinned (no `^`). No milestone or RC version is used.
 
@@ -136,6 +137,17 @@ The site can be added to the home screen of a phone (MOB-01). The files live in 
 - **Emergency**: to remove the service worker from every browser, replace `sw.js` by a file that only runs `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', () => self.registration.unregister());`, then deploy.
 - To try it locally: `pnpm nx run-many -t build -p shell mfe-account mfe-catalog mfe-publish`, then `pnpm nx serve-static shell` (with the remotes served on their ports), and open Chrome DevTools > Application.
 - The install banner appears from the second visit, outside the publish form and the account screens; "Not now" hides it for 30 days.
+
+### Mobile app (Capacitor)
+
+`frontend/apps/mobile` (MOB-02) bundles the pages of the feature libraries and `@soukly/layout` into an Android and iOS app, without federation. See [apps/mobile/README.md](frontend/apps/mobile/README.md) for the build, the run on an emulator and the icons.
+
+```bash
+cd frontend
+pnpm nx serve mobile                                              # the app's web bundle in a browser, http://localhost:4300
+PUBLIC_BASE_URL=https://<host> pnpm nx run mobile:cap-sync        # production build + app-config.json + cap sync
+pnpm nx run shell-e2e:e2e-mobile                                  # Playwright, phone viewport, faked API
+```
 
 ### Backend
 
@@ -268,7 +280,7 @@ The whitelist lives in a single class, `gateway/.../security/PublicPaths.java`. 
 - **JWT**: RS256 only (`none`, HS256 and any other algorithm are rejected); signature checked with the public keys of the `user-service` JWKS (`USER_SERVICE_JWKS_URI`), cached and fetched again when a token carries an unknown `kid` (key rotation); `exp` with a 30 s clock skew; `iss` equal to `JWT_ISSUER`. No secret is shared between services.
 - Missing or invalid token on a protected path: `401`, `WWW-Authenticate: Bearer`, and the request never reaches the service. On a public path the token is not checked and is forwarded as is.
 - The `Authorization` header is forwarded unchanged; the services validate it again themselves (AUTH and ANN tickets). The gateway adds no identity header.
-- **CORS**: exact origins from `CORS_ALLOWED_ORIGINS` (never `*`, the gateway refuses to start otherwise), credentials allowed, methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`, headers `Authorization, Content-Type, Accept-Language, X-Request-Id`, `X-Request-Id` exposed, preflight cached 1 h.
+- **CORS**: exact origins from `CORS_ALLOWED_ORIGINS` (never `*`, the gateway refuses to start otherwise; on the VM, the site plus the mobile app origins `https://localhost` and `capacitor://localhost`, MOB-02), credentials allowed, methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`, headers `Authorization, Content-Type, Accept-Language, X-Request-Id`, `X-Request-Id` exposed, preflight cached 1 h.
 - **Correlation**: the client's `X-Request-Id` is kept when it is a safe identifier (letters, digits, `.`, `_`, `-`, 128 characters at most), otherwise the gateway generates a UUID. It is forwarded to the service, returned in the response and written in the logs and error bodies.
 - **Rate limit**: `POST /api/users/login`, `POST /api/users/register`, `POST /api/users/verify-email/resend`, `POST /api/users/password/forgot`, `POST /api/users/password/reset` (AUTH-04) and `POST /api/users/email/confirm` (AUTH-05), each with its own budget of `RATE_LIMIT_AUTH_PER_MINUTE` requests per minute and per IP (10 by default), then `429` with `Retry-After`; the search `GET /api/listings` likewise with `RATE_LIMIT_SEARCH_PER_MINUTE` (120 by default, CATA-01). In memory, for a single gateway instance. `X-Forwarded-For` is only read when the connection comes from `GATEWAY_TRUSTED_PROXIES` (the reverse proxy, set by DEP); otherwise the connection IP is used.
 - **Service down**: `503` when the service refuses the connection or does not accept it within `GATEWAY_CONNECT_TIMEOUT_MS` (2 s); `504` when it does not answer within `GATEWAY_RESPONSE_TIMEOUT` (10 s).
@@ -342,12 +354,14 @@ Memory budget without the `tools` profile: 2.1 GB at most (postgres 512 MB, redp
 
 The `.github/workflows/ci.yml` workflow runs on every PR to `main` and every push to `main`. It deploys nothing, builds no Docker image and uses no secret: the token is read-only, including for PRs opened from a fork.
 
-| Job        | What it checks                                                                                                                           | When                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `changes`  | which folders changed (`dorny/paths-filter`)                                                                                             | always                                   |
-| `frontend` | `pnpm install --frozen-lockfile`, `pnpm nx affected -t lint test build e2e`, `pnpm nx run-many -t i18n-check`, `pnpm prettier --check .` | if `frontend/**` or `.github/**` changed |
-| `backend`  | installs `libvips-tools` (apt), then `./mvnw -B verify` (Testcontainers integration tests included)                                      | if `backend/**` or `.github/**` changed  |
-| `ci-ok`    | aggregates the results: red if a job that ran failed, green if all succeeded or were skipped                                             | always                                   |
+| Job              | What it checks                                                                                                                                      | When                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `changes`        | which folders changed (`dorny/paths-filter`)                                                                                                        | always                                                             |
+| `frontend`       | `pnpm install --frozen-lockfile`, `pnpm nx affected -t lint test build e2e e2e-mobile`, `pnpm nx run-many -t i18n-check`, `pnpm prettier --check .` | if `frontend/**` or `.github/**` changed                           |
+| `mobile-android` | `nx run mobile:cap-sync` (placeholder `PUBLIC_BASE_URL`), then `./gradlew assembleDebug`: the Android project compiles; nothing signed or published | if `frontend/**` or `.github/**` changed                           |
+| `mobile-ios`     | same sync, then an unsigned simulator build with `xcodebuild` on the `xcode-27` runner                                                              | if `frontend/apps/mobile/**`, the lockfile or `.github/**` changed |
+| `backend`        | installs `libvips-tools` (apt), then `./mvnw -B verify` (Testcontainers integration tests included)                                                 | if `backend/**` or `.github/**` changed                            |
+| `ci-ok`          | aggregates the results: red if a job that ran failed, green if all succeeded or were skipped                                                        | always                                                             |
 
 A PR that only touches documentation skips `frontend` and `backend`, and `ci-ok` stays green. A new commit on a PR cancels the running execution. `nx affected` compares the PR with its target branch: only the touched projects are checked.
 

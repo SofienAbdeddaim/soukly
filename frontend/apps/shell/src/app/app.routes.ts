@@ -1,8 +1,8 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { withLangPrefix } from '@soukly/i18n';
+import { NotFound } from '@soukly/layout';
 import { FACEBOOK_CALLBACK_PATH, INSTAGRAM_CALLBACK_PATH } from '@soukly/social-data';
 import { loadRemoteRoutes } from './federation/load-remote-routes';
-import { NotFound } from './not-found/not-found';
 import { FacebookCallback, preferredLangGuard } from './oauth/facebook-callback';
 import { InstagramCallback } from './oauth/instagram-callback';
 import { SHORT_REF_PATH, ShortRefRedirect } from './short-ref/short-ref-redirect';

@@ -3,8 +3,11 @@
 // changes.
 //
 //   node tools/pwa-icons/render-icons.mjs [output directory]
+//   node tools/pwa-icons/render-icons.mjs --mobile [output directory]
 //
-// Default output: apps/shell/public/icons. The colours repeat tokens of libs/ui (brand indigo,
+// Default output: apps/shell/public/icons. With --mobile, the source images of the native app icons
+// and splash screens (MOB-02), default output apps/mobile/assets, from which @capacitor/assets
+// generates every size (apps/mobile/README.md). The colours repeat tokens of libs/ui (brand indigo,
 // accent saffron, decorative terracotta): an icon cannot read CSS variables.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -13,7 +16,11 @@ import { chromium } from '@playwright/test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fonts = join(root, 'libs/ui/src/assets/fonts');
-const output = resolve(process.argv[2] ?? join(root, 'apps/shell/public/icons'));
+const mobile = process.argv.includes('--mobile');
+const outputArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
+const output = resolve(
+  outputArg ?? join(root, mobile ? 'apps/mobile/assets' : 'apps/shell/public/icons'),
+);
 
 const BRAND = '#2a2140';
 const ACCENT = '#f2b33d';
@@ -23,19 +30,34 @@ const DECORATIVE = '#e0602f';
  * name, size in pixels, and scale of the drawing: 1 fills the icon like the house logo; a
  * maskable icon keeps everything inside the central circle of 80% (the "safe zone").
  */
-const ICONS = [
+const WEB_ICONS = [
   { name: 'icon-192.png', size: 192, scale: 1 },
   { name: 'icon-512.png', size: 512, scale: 1 },
   { name: 'icon-maskable-512.png', size: 512, scale: 0.78 },
   { name: 'apple-touch-icon.png', size: 180, scale: 0.92 },
 ];
 
+/**
+ * Sources of @capacitor/assets: a square icon, the two layers of the Android adaptive icon (the
+ * foreground keeps the logo inside the 66% safe zone, on a transparent background) and the splash
+ * screens, logo small in the middle of the brand colour. Dark splash = same image: no dark mode in V1.
+ */
+const MOBILE_SOURCES = [
+  { name: 'icon-only.png', size: 1024, scale: 1 },
+  { name: 'icon-foreground.png', size: 1024, scale: 0.6, transparent: true },
+  { name: 'icon-background.png', size: 1024, scale: 0, background: true },
+  { name: 'splash.png', size: 2732, scale: 0.3 },
+  { name: 'splash-dark.png', size: 2732, scale: 0.3 },
+];
+
+const ICONS = mobile ? MOBILE_SOURCES : WEB_ICONS;
+
 /** A page loaded with setContent cannot read file: URLs: the fonts are inlined. */
 function fontUrl(file) {
   return `data:font/woff2;base64,${readFileSync(join(fonts, file)).toString('base64')}`;
 }
 
-function page(size, scale) {
+function page(size, scale, { transparent = false, background = false } = {}) {
   const latin = fontUrl('lalezar-latin-400-normal.woff2');
   const arabic = fontUrl('lalezar-arabic-400-normal.woff2');
   const word = Math.round(size * 0.27 * scale);
@@ -44,12 +66,12 @@ function page(size, scale) {
     @font-face { font-family: Lalezar; src: url(${latin}) format('woff2'); unicode-range: U+0000-00FF; }
     @font-face { font-family: Lalezar; src: url(${arabic}) format('woff2'); unicode-range: U+0600-06FF, U+FE70-FEFF; }
     html, body { margin: 0; }
-    body { inline-size: ${size}px; block-size: ${size}px; background: ${BRAND};
+    body { inline-size: ${size}px; block-size: ${size}px; background: ${transparent ? 'transparent' : BRAND};
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-family: Lalezar; line-height: 1; }
     .latin { color: ${ACCENT}; font-size: ${word}px; }
     .arabic { color: ${DECORATIVE}; font-size: ${arabicWord}px; margin-block-start: ${Math.round(size * 0.04 * scale)}px; }
-  </style></head><body><div class="latin">Soukly</div><div class="arabic" lang="ar" dir="rtl">سوقلي</div></body></html>`;
+  </style></head><body>${background ? '' : '<div class="latin">Soukly</div><div class="arabic" lang="ar" dir="rtl">سوقلي</div>'}</body></html>`;
 }
 
 mkdirSync(output, { recursive: true });
@@ -64,12 +86,12 @@ try {
   const tab = await context.newPage();
   for (const icon of ICONS) {
     await tab.setViewportSize({ width: icon.size, height: icon.size });
-    await tab.setContent(page(icon.size, icon.scale));
+    await tab.setContent(page(icon.size, icon.scale, icon));
     await tab.evaluate(async () => {
       await document.fonts.load('10px Lalezar', 'Soukly سوقلي');
       await document.fonts.ready;
     });
-    await tab.screenshot({ path: join(output, icon.name), omitBackground: false });
+    await tab.screenshot({ path: join(output, icon.name), omitBackground: !!icon.transparent });
     console.log(`${icon.name} (${icon.size} px)`);
   }
 } finally {

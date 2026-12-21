@@ -5,3 +5,7 @@
 /.nx/workspace-data
 /.angular
 pnpm-lock.yaml
+
+# Native projects of the mobile app (MOB-02), written by the Capacitor CLI
+/apps/mobile/android
+/apps/mobile/ios

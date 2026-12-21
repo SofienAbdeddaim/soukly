@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LocalePathPipe } from '@soukly/i18n';
 import { UiButton } from '@soukly/ui';
 
-/** Page of the shell for any unknown URL. */
+/** Page for any unknown URL, in the shell and in the mobile app. */
 @Component({
   selector: 'app-not-found',
   imports: [RouterLink, UiButton, TranslocoPipe, LocalePathPipe],

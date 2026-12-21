@@ -13,7 +13,11 @@
 >
   <p class="social__intro">{{ 'account.social.intro' | transloco }}</p>
 
-  @if (relaunch(); as blocked) {
+  @if (!canConnect) {
+  <ui-alert type="info" data-testid="connect-on-web">
+    {{ 'account.social.connect-on-web' | transloco: { host: webHost } }}
+  </ui-alert>
+  } @if (relaunch(); as blocked) {
   <app-relaunch-banner
     [blocked]="blocked"
     [busy]="relaunching()"
@@ -72,6 +76,7 @@
   <app-facebook-card
     [connection]="facebook()"
     [busy]="connecting()"
+    [canConnect]="canConnect"
     (connectRequested)="connect()"
     (disconnectRequested)="disconnect()"
     [autoShareBusy]="savingAutoShare() === 'FACEBOOK'"
@@ -80,6 +85,7 @@
   <app-instagram-card
     [connection]="instagram()"
     [busy]="instagramConnecting()"
+    [canConnect]="canConnect"
     (connectRequested)="connectInstagram()"
     (disconnectRequested)="disconnectInstagram()"
     [autoShareBusy]="savingAutoShare() === 'INSTAGRAM'"

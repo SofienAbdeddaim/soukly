@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { shellI18nTesting } from '../testing/shell-i18n-testing';
+import { rootI18nTesting } from '../../../testing';
 import { NotFound } from './not-found';
 
 describe('NotFound', () => {
   it('links back to the home page of the current language', async () => {
     TestBed.configureTestingModule({
-      imports: [NotFound, shellI18nTesting()],
+      imports: [NotFound, rootI18nTesting()],
       providers: [provideRouter([])],
     });
     const fixture = TestBed.createComponent(NotFound);

@@ -17,7 +17,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRight, LucideShare2 } from '@lucide/angular';
 import { AuthService } from '@soukly/auth';
-import { LocaleService } from '@soukly/i18n';
+import { LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { ListingPhoto } from '@soukly/listing-data';
 import { ToastService, UiButton, UiSkeleton } from '@soukly/ui';
 import { combineLatest, map, take } from 'rxjs';
@@ -71,6 +71,7 @@ export class DetailPage {
   private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
+  private readonly publicOrigin = inject(PUBLIC_ORIGIN);
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
   private readonly pageMeta = inject(PageMeta);
@@ -236,7 +237,7 @@ export class DetailPage {
 
   /** Address of the listing in the language of the page, without query parameters. */
   private pageUrl(): string {
-    return `${this.document.location.origin}${listingPath(this.locale.lang(), this.id())}`;
+    return `${this.publicOrigin}${listingPath(this.locale.lang(), this.id())}`;
   }
 
   private toast(key: string, success: boolean): void {
