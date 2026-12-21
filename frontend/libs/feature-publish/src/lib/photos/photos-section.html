@@ -45,7 +45,32 @@
       (moveAfter)="move(item, 1, 'after')"
     />
   </li>
-  } @if (!photos.full()) {
+  } @if (!photos.full()) { @if (source) {
+  <li class="photos__item">
+    <button
+      type="button"
+      class="photos__add"
+      data-testid="take-photo"
+      [disabled]="picking()"
+      (click)="takePhoto()"
+    >
+      <svg lucideCamera [size]="24" aria-hidden="true"></svg>
+      {{ 'publish.photos.take-photo' | transloco }}
+    </button>
+  </li>
+  <li class="photos__item">
+    <button
+      type="button"
+      class="photos__add"
+      data-testid="choose-from-gallery"
+      [disabled]="picking()"
+      (click)="chooseFromGallery()"
+    >
+      <svg lucideImages [size]="24" aria-hidden="true"></svg>
+      {{ 'publish.photos.choose-from-gallery' | transloco }}
+    </button>
+  </li>
+  } @else {
   <li class="photos__item">
     <button
       type="button"
@@ -58,8 +83,9 @@
       {{ 'publish.photos.add' | transloco }}
     </button>
   </li>
-  }
+  } }
 </ul>
+@if (!source) {
 <input
   #fileInput
   type="file"
@@ -71,6 +97,7 @@
   [accept]="accept"
   (change)="picked($event)"
 />
+}
 
 <p class="step__muted" data-testid="photo-count">
   @if (photos.ready().length > 1) { {{ 'publish.photos.move-hint' | transloco }} } {{
@@ -81,6 +108,11 @@
 <ui-alert type="error" data-testid="photo-notice">
   <bdi class="photos__name">{{ notice.name }}</bdi> : {{ 'publish.photos.errors.' + notice.code |
   transloco }}
+</ui-alert>
+} @if (sourceProblem(); as problem) {
+<ui-alert type="error" data-testid="photo-source-problem">
+  {{ 'publish.photos.source.' + problem | transloco }} @if (problem !== 'failed' && source) { {{
+  'publish.photos.source.settings-' + source.platform | transloco }} }
 </ui-alert>
 } @if (blocked(); as reason) {
 <ui-alert type="error" data-testid="photos-blocked">

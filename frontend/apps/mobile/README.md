@@ -21,6 +21,14 @@ In the app, the refresh cookie of the web site is cross-site for the API and unr
 - Logout, account deletion and a password reset wipe or replace the stored token; a `401` on refresh wipes it, a network error keeps it for the next start.
 - user-service honours the header only from an origin of `MOBILE_APP_ORIGINS` (default `https://localhost,capacitor://localhost`) that is also in `CORS_ALLOWED_ORIGINS`.
 
+## Photos (MOB-04)
+
+The photo step of the publish form shows "Take a photo" and "Choose from gallery" instead of the file input of the web site, through `PHOTO_SOURCE` (`@soukly/listing-data`), provided by `NativePhotoSource` (`src/app/native/native-photo-source.ts`) on a device only.
+
+- [`@capacitor/camera`](https://capacitorjs.com/docs/apis/camera) 9 (`takePhoto`, `chooseFromGallery` with multi-select up to the photos left): the plugin fits each photo in 2048 × 2048 (quality 100), then the app draws it on a canvas and exports it once as JPEG 0.85, which drops all its metadata (EXIF location included) before the presigned upload. Nothing is saved to the gallery; the plugin's files stay in the app cache.
+- iOS asks for the camera with `NSCameraUsageDescription` (texts in `ios/App/App/{en,fr,ar}.lproj/InfoPlist.strings`); the gallery uses the system photo picker. Android opens the camera app by intent and the Android photo picker: no permission is declared. A refused permission shows where to allow it, and the other source keeps working.
+- The storage bucket must allow uploads from both app origins (CORS): `S3_CORS_ORIGINS` of the dev Garage, the prod bucket command in `infra/vm/README.md`.
+
 The app is served from `https://localhost` on Android and `capacitor://localhost` on iOS: both origins must be listed in `CORS_ALLOWED_ORIGINS` of the environment it calls (gateway CORS and the origin check of user-service).
 
 ## Requirements

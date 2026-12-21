@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Camera, MediaTypeSelection } from '@capacitor/camera';
 import { Capacitor } from '@capacitor/core';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -11,6 +12,52 @@ export class NativeBridge {
   /** False in a browser (`nx serve mobile`, unit tests): no plugin is called. */
   isNative(): boolean {
     return Capacitor.isNativePlatform();
+  }
+
+  platform(): 'android' | 'ios' {
+    return Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
+  }
+
+  /** Whether the camera may be used: 'denied' once the member refused it. */
+  async cameraPermission(): Promise<string> {
+    return (await Camera.checkPermissions()).camera;
+  }
+
+  /**
+   * Opens the camera; resolves with the `webPath` of the photo, reduced by the plugin to fit in
+   * `max` × `max` (quality 100: the app exports it once, in JPEG 0.85) and written to the cache
+   * of the app only. Rejects with the `OS-PLUG-CAMR-…` code of the plugin.
+   */
+  async takePhoto(max: number): Promise<string> {
+    const photo = await Camera.takePhoto({
+      quality: 100,
+      targetWidth: max,
+      targetHeight: max,
+      correctOrientation: true,
+      saveToGallery: false,
+      editable: 'no',
+      includeMetadata: false,
+    });
+    if (!photo.webPath) {
+      throw new Error('No photo returned');
+    }
+    return photo.webPath;
+  }
+
+  /** The photo picker of the phone, several photos (`limit` at most); same reduction. */
+  async chooseFromGallery(max: number, limit: number): Promise<string[]> {
+    const { results } = await Camera.chooseFromGallery({
+      mediaType: MediaTypeSelection.Photo,
+      allowMultipleSelection: true,
+      limit,
+      quality: 100,
+      targetWidth: max,
+      targetHeight: max,
+      correctOrientation: true,
+      editable: 'no',
+      includeMetadata: false,
+    });
+    return results.flatMap((result) => (result.webPath ? [result.webPath] : []));
   }
 
   /** Android back button; `canGoBack` tells whether the web view has a previous page. */

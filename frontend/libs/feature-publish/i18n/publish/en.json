@@ -51,6 +51,8 @@
     "intro": "Up to 10 photos. The first one is the cover photo.",
     "add": "Add",
     "add-label": "Add photos",
+    "take-photo": "Take a photo",
+    "choose-from-gallery": "Choose from gallery",
     "count": "Photos: {{ count }} of 10",
     "move-hint": "Long press a photo to move it, or use the arrows with a keyboard.",
     "cover": "Cover",
@@ -65,6 +67,13 @@
     "retry": "Try again",
     "need-one": "Add at least one photo to continue.",
     "wait": "Wait until the photos are uploaded.",
+    "source": {
+      "denied-camera": "Soukly is not allowed to use the camera. You can still choose photos from the gallery.",
+      "denied-gallery": "Soukly is not allowed to access your photos. You can still take a photo.",
+      "failed": "The photo could not be retrieved. Try again.",
+      "settings-android": "To allow it: phone Settings > Apps > Soukly > Permissions.",
+      "settings-ios": "To allow it: iPhone Settings > Soukly, then turn on Camera or Photos."
+    },
     "errors": {
       "photo": {
         "unsupported-format": "This file is not an image. Accepted formats: JPEG, PNG, WebP.",

@@ -4,6 +4,7 @@ export * from './lib/labels';
 export * from './lib/listing-page-api';
 export * from './lib/listings-api';
 export * from './lib/models';
+export * from './lib/photo-source';
 export * from './lib/photos-api';
 export * from './lib/price-unit';
 export * from './lib/referentials-api';

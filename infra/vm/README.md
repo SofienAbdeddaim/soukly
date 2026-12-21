@@ -21,14 +21,14 @@ deployed by the `deploy-dev` workflow (section 7) and `deploy-prod` (section 8).
    └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-| Path | Content |
-|---|---|
-| `infra/vm/setup.sh` | Idempotent preparation of the VM (run with `sudo`) |
-| `infra/vm/gen-jwt-keys.sh` | RSA key pair of `user-service` for one environment |
-| `infra/vm/deploy.sh` | Deployment of one commit to one environment, with automatic return (section 7) |
-| `infra/edge/` | Shared Caddy: `compose.yml`, `Caddyfile`, one site file per environment, `.env.example` |
-| `infra/compose/` | One environment: `compose.yml` (dev and prod), `compose.dev.yml` (Garage, Mailpit, lower limits), `.env.example` |
-| `infra/backup/` | Nightly backup of the prod databases and the restore procedure |
+| Path                       | Content                                                                                                          |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `infra/vm/setup.sh`        | Idempotent preparation of the VM (run with `sudo`)                                                               |
+| `infra/vm/gen-jwt-keys.sh` | RSA key pair of `user-service` for one environment                                                               |
+| `infra/vm/deploy.sh`       | Deployment of one commit to one environment, with automatic return (section 7)                                   |
+| `infra/edge/`              | Shared Caddy: `compose.yml`, `Caddyfile`, one site file per environment, `.env.example`                          |
+| `infra/compose/`           | One environment: `compose.yml` (dev and prod), `compose.dev.yml` (Garage, Mailpit, lower limits), `.env.example` |
+| `infra/backup/`            | Nightly backup of the prod databases and the restore procedure                                                   |
 
 On the VM, settings and secrets live outside the repository, readable by `deploy` only:
 
@@ -186,19 +186,19 @@ chmod 600 /opt/soukly/*/.env
 Fill in each file. Every secret is generated separately for dev and for prod, for example
 `openssl rand -hex 32`; never reuse a value between the two environments.
 
-| Variable | dev | prod |
-|---|---|---|
-| `ENV_NAME` | `dev` | `prod` |
-| `PUBLIC_BASE_URL`, `FRONT_BASE_URL` | `https://<DEV_HOST>` | `https://soukly.tn` |
-| `CORS_ALLOWED_ORIGINS` | `https://<DEV_HOST>,https://localhost,capacitor://localhost` | `https://soukly.tn,https://localhost,capacitor://localhost` |
-| `GATEWAY_TRUSTED_PROXIES` | `172.30.10.0/24` | `172.30.20.0/24` |
-| `JWT_SECRETS_DIR` | `/opt/soukly/dev/secrets` | `/opt/soukly/prod/secrets` |
-| `S3_ENDPOINT` | `http://garage:3900` | object storage S3 endpoint (section 5) |
-| `S3_PUBLIC_ENDPOINT` | `https://s3.<DEV_HOST>` | same as `S3_ENDPOINT` |
-| `S3_REGION` | `garage` | storage region, for example `eu-marseille-1` (Oracle) or `fsn1` (Hetzner) |
-| `PHOTO_PUBLIC_BASE_URL` | `https://photos.<DEV_HOST>` | public URL of `listings/` (section 5) |
-| `LEGAL_CONTACT_EMAIL` | the prod mailbox (`privacy@<prod domain>`) during the Meta review | empty (`privacy@<host of PUBLIC_BASE_URL>`) or the mailbox |
-| `MAIL_*` | `mailpit`, `1025`, no credentials, `MAIL_SMTP_AUTH` and `MAIL_STARTTLS` `false` | SMTP provider (for example Brevo: `smtp-relay.brevo.com`, `587`, login and SMTP key, `MAIL_SMTP_AUTH=true`, `MAIL_STARTTLS=true`); `MAIL_FROM` on a domain verified at the provider |
+| Variable                            | dev                                                                             | prod                                                                                                                                                                                |
+| ----------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ENV_NAME`                          | `dev`                                                                           | `prod`                                                                                                                                                                              |
+| `PUBLIC_BASE_URL`, `FRONT_BASE_URL` | `https://<DEV_HOST>`                                                            | `https://soukly.tn`                                                                                                                                                                 |
+| `CORS_ALLOWED_ORIGINS`              | `https://<DEV_HOST>,https://localhost,capacitor://localhost`                    | `https://soukly.tn,https://localhost,capacitor://localhost`                                                                                                                         |
+| `GATEWAY_TRUSTED_PROXIES`           | `172.30.10.0/24`                                                                | `172.30.20.0/24`                                                                                                                                                                    |
+| `JWT_SECRETS_DIR`                   | `/opt/soukly/dev/secrets`                                                       | `/opt/soukly/prod/secrets`                                                                                                                                                          |
+| `S3_ENDPOINT`                       | `http://garage:3900`                                                            | object storage S3 endpoint (section 5)                                                                                                                                              |
+| `S3_PUBLIC_ENDPOINT`                | `https://s3.<DEV_HOST>`                                                         | same as `S3_ENDPOINT`                                                                                                                                                               |
+| `S3_REGION`                         | `garage`                                                                        | storage region, for example `eu-marseille-1` (Oracle) or `fsn1` (Hetzner)                                                                                                           |
+| `PHOTO_PUBLIC_BASE_URL`             | `https://photos.<DEV_HOST>`                                                     | public URL of `listings/` (section 5)                                                                                                                                               |
+| `LEGAL_CONTACT_EMAIL`               | the prod mailbox (`privacy@<prod domain>`) during the Meta review               | empty (`privacy@<host of PUBLIC_BASE_URL>`) or the mailbox                                                                                                                          |
+| `MAIL_*`                            | `mailpit`, `1025`, no credentials, `MAIL_SMTP_AUTH` and `MAIL_STARTTLS` `false` | SMTP provider (for example Brevo: `smtp-relay.brevo.com`, `587`, login and SMTP key, `MAIL_SMTP_AUTH=true`, `MAIL_STARTTLS=true`); `MAIL_FROM` on a domain verified at the provider |
 
 `IMAGE_TAG` is the tag of the images to run: the full 40-character commit SHA built by the
 build-images workflow (DEP-01). DEP-03 and DEP-04 rewrite it at each deployment.
@@ -318,7 +318,7 @@ on hetzner.com), in the same location as the server. Endpoint
    key, create `soukly-backups` and its credentials in a second project (`soukly-backups`).
 3. Public read of the photos, `listings/` only (`incoming/` is never public, ANN-02), with a
    bucket policy ([access policies](https://docs.hetzner.com/storage/object-storage/faq/buckets-objects/)),
-   then CORS for the uploads from the site
+   then CORS for the uploads from the site and the mobile app (MOB-04)
    ([CORS](https://docs.hetzner.com/storage/object-storage/howto-protect-objects/cors/)), from
    any computer with the AWS CLI and the credentials of step 2:
    ```bash
@@ -329,7 +329,7 @@ on hetzner.com), in the same location as the server. Endpoint
      "Statement": [{"Effect": "Allow", "Principal": "*", "Action": "s3:GetObject",
                     "Resource": "arn:aws:s3:::soukly-listings/listings/*"}]}'
    aws --endpoint-url $E --region fsn1 s3api put-bucket-cors --bucket soukly-listings --cors-configuration '{
-     "CORSRules": [{"AllowedOrigins": ["https://soukly.tn"], "AllowedMethods": ["GET", "PUT", "HEAD"],
+     "CORSRules": [{"AllowedOrigins": ["https://soukly.tn", "https://localhost", "capacitor://localhost"], "AllowedMethods": ["GET", "PUT", "HEAD"],
                     "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600}]}'
    ```
    Check: an object under `listings/` opens at
@@ -348,18 +348,19 @@ S3 one and is to be confirmed on the first try).
   kernel and restarted by Docker (`restart: unless-stopped`); the other containers, and the other
   environment, are not affected. `docker stats` shows the usage.
 
-  | Service | dev | prod |
-  |---|---|---|
-  | `postgres` | 512 MB | 1 GB |
-  | `redpanda` (`--memory=1G`) | 1.25 GB | 1.5 GB |
-  | each Java service | 512 MB | 640 MB |
-  | `frontend` | 64 MB | 64 MB |
-  | `garage`, `mailpit` | 256 MB, 64 MB | n/a |
-  | **total** | **about 4.2 GB** | **about 5.1 GB** |
+  | Service                    | dev              | prod             |
+  | -------------------------- | ---------------- | ---------------- |
+  | `postgres`                 | 512 MB           | 1 GB             |
+  | `redpanda` (`--memory=1G`) | 1.25 GB          | 1.5 GB           |
+  | each Java service          | 512 MB           | 640 MB           |
+  | `frontend`                 | 64 MB            | 64 MB            |
+  | `garage`, `mailpit`        | 256 MB, 64 MB    | n/a              |
+  | **total**                  | **about 4.2 GB** | **about 5.1 GB** |
 
   Dev alone with the edge Caddy is about 4.3 GB; dev and prod together are about 9.5 GB, which
   fits Oracle's 12 GB (or a 16 GB server elsewhere). These are starting values, below the ticket's (sized for
   24 GB): adjust after measuring with `docker stats`.
+
 - **Dev emails** (Mailpit): open a tunnel to its fixed address and browse `http://localhost:8025`:
   ```bash
   ssh -L 8025:172.30.11.25:8025 ubuntu@<vm-ip>
@@ -423,7 +424,7 @@ ssh -t $K                       # no terminal: PTY allocation request failed, th
 
 ### Deploying
 
-*Actions > deploy-dev > Run workflow*:
+_Actions > deploy-dev > Run workflow_:
 
 - **Use workflow from**: the branch whose last commit is deployed when `ref` is empty;
 - **ref** (optional): a branch (`feat/ANN-04-wizard`), a tag or a commit SHA (full or short);
@@ -456,12 +457,12 @@ Every deployment is written to `/opt/soukly/dev/deployments.log` (date, SHA, res
 summary shows the reference, the short SHA, who launched it, the site link, the duration and
 the result:
 
-| Result | Meaning | What to do |
-|---|---|---|
-| `deployed` | the commit runs in dev | nothing |
-| `failed, rolled back to <sha>` | the commit did not start; dev runs the previous version again | read the logs in the `deploy` job, fix, deploy again |
-| `failed, rollback impossible` | first deployment, or the previous version did not start again either | read the logs, then on the VM `cat /opt/soukly/dev/deployments.log` and `docker compose -p soukly-dev ps -a`; deploy a commit known to work |
-| `failed, images not built` | `build-images` failed: nothing was sent to the VM | read the `images` jobs |
+| Result                         | Meaning                                                              | What to do                                                                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deployed`                     | the commit runs in dev                                               | nothing                                                                                                                                     |
+| `failed, rolled back to <sha>` | the commit did not start; dev runs the previous version again        | read the logs in the `deploy` job, fix, deploy again                                                                                        |
+| `failed, rollback impossible`  | first deployment, or the previous version did not start again either | read the logs, then on the VM `cat /opt/soukly/dev/deployments.log` and `docker compose -p soukly-dev ps -a`; deploy a commit known to work |
+| `failed, images not built`     | `build-images` failed: nothing was sent to the VM                    | read the `images` jobs                                                                                                                      |
 
 The version that runs is shown by `GET https://<DEV_HOST>/api/actuator/info` (`app.version`).
 
@@ -513,33 +514,34 @@ not start; in that case no tag and no release are created.
    key identical to the dev key.
 4. **GitHub > Settings > Environments > New environment** `production`:
    - **Required reviewers**: you; leave **Prevent self-review** off (you approve your own runs);
-   - **Deployment branches and tags**: *Selected branches and tags*, rule `main`;
+   - **Deployment branches and tags**: _Selected branches and tags_, rule `main`;
    - secrets: `PROD_SSH_KEY` (content of `~/.ssh/soukly-deploy-prod`), `VM_HOST` and
      `VM_SSH_KNOWN_HOSTS` (same values as in `dev`);
    - variable: `PROD_HOST` (for example `soukly.tn`).
 
    Then delete the private key from your computer.
-5. **Version tags** (*Settings > Rules > Rulesets > New ruleset > New tag ruleset*): name
-   `version tags`, enforcement *Active*, target *Include by pattern* `v*`, rules **Restrict
+
+5. **Version tags** (_Settings > Rules > Rulesets > New ruleset > New tag ruleset_): name
+   `version tags`, enforcement _Active_, target _Include by pattern_ `v*`, rules **Restrict
    updates**, **Restrict deletions** and **Block force pushes**. No bypass actor: nobody, the
    workflow included, can move or delete a published version. Leave **Restrict creations** off
-   unless *GitHub Actions* is offered in the bypass list: the `GITHUB_TOKEN` of the workflow is
+   unless _GitHub Actions_ is offered in the bypass list: the `GITHUB_TOKEN` of the workflow is
    not a bypass actor in GitHub's documentation, so restricting creation would block
    `deploy-prod` itself. Do not create `v*` tags by hand.
 
 ### Putting a version in prod
 
 1. Deploy the last commit of `main` to dev with `deploy-dev` and check it.
-2. *Actions > deploy-prod > Run workflow*, **Use workflow from** `main`, with:
+2. _Actions > deploy-prod > Run workflow_, **Use workflow from** `main`, with:
    - **bump**: `patch` (default), `minor` or `major`. The first version is `v0.1.0` (`v1.0.0`
      with `major`);
    - **redeploy_tag** and **allow_untested** left empty (see below).
 3. The `prepare` job computes the next version and writes in the run's summary the version, the
    previous one, the commit, the number of commits and the **draft release notes** (`feat` under
-   *New features*, `fix` under *Fixes*, the rest under *Other*, without `chore` and `docs`,
+   _New features_, `fix` under _Fixes_, the rest under _Other_, without `chore` and `docs`,
    each line with its ticket and PR link). Read it.
 4. The `images` job reuses the images built for dev (same commit).
-5. The `deploy` job waits for your approval (*Review deployments > production > Approve*).
+5. The `deploy` job waits for your approval (_Review deployments > production > Approve_).
    Reject it to stop: nothing changes. On approval, `deploy.sh prod <sha>` on the VM:
    1. checks the prod domain, then that this commit was deployed successfully in dev
       (`/opt/soukly/dev/deployments.log`); otherwise stops with
@@ -555,26 +557,26 @@ not start; in that case no tag and no release are created.
 The `summary` job ends every run with its result, the version, who launched it and the
 duration:
 
-| Result | Meaning |
-|---|---|
-| `released vX.Y.Z` | prod runs the new version; tag and release created |
-| `failed, rolled back: prod still runs vA.B.C` | the version did not start; no tag, no release |
-| `failed: see the deploy job` | refused before any change (domain, never deployed in dev, images, backup), or the previous version did not start either |
-| `not deployed (approval refused or cancelled)` | nothing changed |
-| `failed, images not built` | nothing was sent to the VM |
+| Result                                         | Meaning                                                                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `released vX.Y.Z`                              | prod runs the new version; tag and release created                                                                      |
+| `failed, rolled back: prod still runs vA.B.C`  | the version did not start; no tag, no release                                                                           |
+| `failed: see the deploy job`                   | refused before any change (domain, never deployed in dev, images, backup), or the previous version did not start either |
+| `not deployed (approval refused or cancelled)` | nothing changed                                                                                                         |
+| `failed, images not built`                     | nothing was sent to the VM                                                                                              |
 
 The version that runs is shown by `GET https://<PROD_HOST>/api/actuator/info` (`app.version`),
 and every run is written to `/opt/soukly/prod/deployments.log`.
 
 ### Manual rollback
 
-To put back an earlier version: *Run workflow* from `main` with **redeploy_tag** `vA.B.C`. The
+To put back an earlier version: _Run workflow_ from `main` with **redeploy_tag** `vA.B.C`. The
 commit of that tag is deployed (backup first, no dev check), with no new tag and no release.
 Remember the migration rule below: the database is not rolled back.
 
 ### Urgent fix
 
-When a fix cannot wait for dev: *Run workflow* with **allow_untested** checked. The dev check
+When a fix cannot wait for dev: _Run workflow_ with **allow_untested** checked. The dev check
 is skipped (the VM logs a warning), the summary and the release notes say **Not tested in
 dev**, and everything else is the same (approval, backup, rollback, tag). Deploy the same commit
 to dev afterwards.
