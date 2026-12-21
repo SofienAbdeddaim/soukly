@@ -2,7 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { AuthService, sessionResponse } from '@soukly/auth';
+import { AuthService, PUSH_NOTIFICATIONS, sessionResponse } from '@soukly/auth';
 import { LocaleService } from '@soukly/i18n';
 import { ToastService } from '@soukly/ui';
 import { accountI18nTesting, accountTestingProviders, PROFILE } from '../testing/account-testing';
@@ -12,12 +12,20 @@ import { ProfilePage } from './profile-page';
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('ProfilePage', () => {
-  async function setup(lang: 'fr' | 'ar' = 'fr', profile: Profile = PROFILE) {
+  async function setup(lang: 'fr' | 'ar' = 'fr', profile: Profile = PROFILE, inApp = false) {
     TestBed.configureTestingModule({
       imports: [accountI18nTesting(lang)],
-      providers: accountTestingProviders([
-        { path: `${lang}/account/profile`, component: ProfilePage },
-      ]),
+      providers: [
+        ...accountTestingProviders([{ path: `${lang}/account/profile`, component: ProfilePage }]),
+        ...(inApp
+          ? [
+              {
+                provide: PUSH_NOTIFICATIONS,
+                useValue: { platform: 'ios', permission: vi.fn(), enable: vi.fn() },
+              },
+            ]
+          : []),
+      ],
     });
     TestBed.inject(LocaleService).use(lang);
     const http = TestBed.inject(HttpTestingController);
@@ -40,6 +48,17 @@ describe('ProfilePage', () => {
     input.dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
   }
+
+  it('links to the Notifications settings in the mobile app only (MOB-06)', async () => {
+    const web = await setup();
+    expect(web.element().querySelector('[data-testid=profile-notifications]')).toBeNull();
+    TestBed.resetTestingModule();
+
+    const app = await setup('fr', PROFILE, true);
+    expect(
+      app.element().querySelector('a[href="/fr/account/notifications"]')?.textContent,
+    ).toContain('Notifications');
+  });
 
   it('shows the initial, the name, the date of registration and the details', async () => {
     const { element } = await setup();

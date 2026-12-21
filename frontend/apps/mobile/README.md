@@ -41,6 +41,17 @@ Links to the site open the app when it is installed, and the web site otherwise:
 - `DeepLinks` (`src/app/native/deep-links.ts`) maps the link of the App plugin's `appUrlOpen` to the same route of the app; an unknown address opens the home page.
 - Facebook and Instagram: "Connect" opens the Meta login in the in-app browser (`NativeExternalNavigation`; Meta refuses logins in a web view) and tells social-publisher (`app: true`, state `app.…`). The redirect to `/oauth/<network>/callback` opens the app, which ends the connection with its own session and closes the in-app browser. If the system shows the return page in the in-app browser instead, that page offers "Open the Soukly app", a `soukly://oauth/<network>/callback?…` link (URL scheme `soukly` on both platforms).
 
+## Push notifications (MOB-06)
+
+Three notifications, each next to its email: a listing expires in 3 days (opens _My listings_), a listing is posted on Facebook or Instagram (opens the listing), a post failed or a network must be connected again (opens _My networks_). user-service sends them through Firebase Cloud Messaging (HTTP v1, Android and iOS through the APNs key in Firebase) in the language of the account, with only the listing title.
+
+- Plugin [`@capacitor-firebase/messaging`](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/messaging) 9, with the Firebase Installation ID (`register()`, event `registered`) as device id, the id FCM v1 now expects in place of the registration token. The Firebase JS SDK is not used (`externalDependencies: ["firebase"]` in `project.json`).
+- Push is on for a platform only when its Firebase file was present at `cap-sync`: `android/app/google-services.json`, `ios/App/App/GoogleService-Info.plist` (never committed; `build-mobile` writes them from secrets). `app-config.json` then has `push.android` / `push.ios`; otherwise the app never calls the plugin (Android would crash without the file), hides _Notifications_ in the profile and never asks for the permission.
+- The permission is asked after the first published listing, from the invitation on the done page, never at launch; then _My profile > Notifications_ (one switch per type, kept by user-service, `GET`/`PUT /api/users/me/notifications`).
+- `NativePush` (`src/app/native/native-push.ts`) records the device after each sign-in (`POST /api/users/me/devices`), forgets it before sign-out (`DELETE /api/users/me/devices/{id}`, then `unregister()`), and opens the page of a tapped notification after the session is restored (only the three paths above). Account deletion and an id refused by FCM delete the devices on the server.
+- Android: small icon `ic_stat_soukly` (`node tools/pwa-icons/render-icons.mjs --notification`), brand colour; a tap on a notification that started the app is passed on by `MainActivity`. iOS: `AppDelegate` passes the APNs token and the notifications to the plugin, the _Copy Firebase settings_ build phase adds `GoogleService-Info.plist` when present, `aps-environment` in `App.entitlements`.
+- Setup (Firebase project, APNs key, secrets, server key): [`docs/mobile-release.md`](../../../docs/mobile-release.md) section 10.
+
 ## Requirements
 
 Node.js 24 (Capacitor CLI), Java 21 and Android Studio 2026.1.4 or later (Android SDK, API 26+), Xcode 27 or later on macOS for iOS — from the [Capacitor environment setup](https://capacitorjs.com/docs/getting-started/environment-setup).
@@ -89,4 +100,4 @@ CI builds a release App Bundle signed with a throwaway key made in the job, to p
 
 ## Not yet in the app
 
-- Push (MOB-06), share (MOB-07).
+- Share (MOB-07).

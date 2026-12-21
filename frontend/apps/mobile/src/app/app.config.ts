@@ -6,7 +6,14 @@ import {
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { authInterceptor, CookieTokenStore, provideAuth, TOKEN_STORE } from '@soukly/auth';
+import {
+  authInterceptor,
+  BEFORE_SIGN_OUT,
+  CookieTokenStore,
+  provideAuth,
+  PUSH_NOTIFICATIONS,
+  TOKEN_STORE,
+} from '@soukly/auth';
 import { acceptLanguageInterceptor, provideI18n, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { PHOTO_SOURCE } from '@soukly/listing-data';
 import { ExternalNavigation, SOCIAL_CONNECT_FROM_APP } from '@soukly/social-data';
@@ -17,6 +24,7 @@ import { DeepLinks } from './native/deep-links';
 import { NativeBridge } from './native/native-bridge';
 import { NativeExternalNavigation } from './native/native-external-navigation';
 import { NativePhotoSource } from './native/native-photo-source';
+import { NativePush } from './native/native-push';
 import { NativeShell } from './native/native-shell';
 import { SecureTokenStore } from './native/secure-token-store';
 
@@ -51,10 +59,32 @@ export function createAppConfig(config: MobileConfig): ApplicationConfig {
           return native.isNative() ? new NativePhotoSource(native) : null;
         },
       },
+      // MOB-06: push notifications on a device whose build has the Firebase settings only.
+      {
+        provide: PUSH_NOTIFICATIONS,
+        useFactory: () => (pushAvailable(inject(NativeBridge), config) ? inject(NativePush) : null),
+      },
+      {
+        provide: BEFORE_SIGN_OUT,
+        multi: true,
+        useFactory: () => {
+          const push = inject(PUSH_NOTIFICATIONS);
+          return () => (push instanceof NativePush ? push.forget() : Promise.resolve());
+        },
+      },
       provideAppInitializer(() => {
         inject(NativeShell).start();
         inject(DeepLinks).start();
+        const push = inject(PUSH_NOTIFICATIONS);
+        if (push instanceof NativePush) {
+          push.start();
+        }
       }),
     ],
   };
+}
+
+/** Push notifications (MOB-06) need a device and the Firebase settings of its platform. */
+function pushAvailable(native: NativeBridge, config: MobileConfig): boolean {
+  return native.isNative() && config.push[native.platform()];
 }

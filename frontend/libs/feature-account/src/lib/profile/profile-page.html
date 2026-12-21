@@ -40,6 +40,16 @@
       <svg lucideShare2 [size]="18" aria-hidden="true"></svg>
       {{ 'account.social.title' | transloco }}
     </a>
+    @if (pushAvailable) {
+    <a
+      class="profile__link"
+      [routerLink]="'/account/notifications' | localePath"
+      data-testid="profile-notifications"
+    >
+      <svg lucideBell [size]="18" aria-hidden="true"></svg>
+      {{ 'account.notifications.title' | transloco }}
+    </a>
+    }
     <button
       type="button"
       class="profile__link"

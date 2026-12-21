@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { BEFORE_SIGN_OUT } from './push-notifications';
 import { AuthUser, SESSION_URLS, SessionResponse } from './session';
 import { CLIENT_HEADER, MOBILE_CLIENT, TOKEN_STORE } from './token-store';
 
@@ -23,6 +24,8 @@ interface OpenSession {
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly store = inject(TOKEN_STORE);
+  // Read at sign-out only: a hook may need services that inject this one.
+  private readonly injector = inject(Injector);
   private readonly session = signal<OpenSession | null>(null);
   private refreshing: Promise<boolean> | null = null;
   private restoring: Promise<void> | null = null;
@@ -107,9 +110,14 @@ export class AuthService {
 
   /**
    * Closes the session on the server (revokes the refresh token) and here, even if the call fails:
-   * the app wipes its stored token in every case.
+   * the app wipes its stored token in every case. The `BEFORE_SIGN_OUT` hooks of the app run
+   * first, while the session is still open.
    */
   async logout(): Promise<void> {
+    const hooks = this.injector.get(BEFORE_SIGN_OUT, [], { optional: true }) ?? [];
+    if (hooks.length > 0) {
+      await Promise.allSettled(hooks.map((hook) => hook()));
+    }
     try {
       const body = this.native() ? { refreshToken: await this.store.read() } : null;
       await firstValueFrom(

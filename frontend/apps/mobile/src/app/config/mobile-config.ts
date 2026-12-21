@@ -2,11 +2,17 @@
 export interface MobileConfig {
   /** Origin of the web site and of its API ("https://soukly.tn"), from PUBLIC_BASE_URL. */
   publicOrigin: string;
+  /**
+   * Platforms whose build has the settings of the Firebase project (MOB-06): push notifications
+   * only there. Both false in a browser and in a build without them.
+   */
+  push: { android: boolean; ios: boolean };
 }
 
 /** Contents of `app-config.json`, written at build time by scripts/write-app-config.mjs. */
 interface AppConfigFile {
   publicBaseUrl?: string;
+  push?: { android?: unknown; ios?: unknown };
 }
 
 /**
@@ -24,5 +30,8 @@ export async function loadMobileConfig(
   }
   const file = (await response.json()) as AppConfigFile;
   const base = file.publicBaseUrl?.trim();
-  return { publicOrigin: base ? new URL(base).origin : pageOrigin };
+  return {
+    publicOrigin: base ? new URL(base).origin : pageOrigin,
+    push: { android: file.push?.android === true, ios: file.push?.ios === true },
+  };
 }

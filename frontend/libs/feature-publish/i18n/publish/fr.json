@@ -209,7 +209,13 @@
     "title": "Votre annonce est en ligne",
     "text": "Elle restera visible pendant 60 jours. Nous vous préviendrons 3 jours avant la fin.",
     "view": "Voir l'annonce",
-    "another": "Déposer une autre annonce"
+    "another": "Déposer une autre annonce",
+    "push": {
+      "title": "Soyez prévenu tout de suite",
+      "text": "Recevez une notification quand votre annonce est publiée sur Facebook ou Instagram, ou quand elle va expirer.",
+      "enable": "Activer les notifications",
+      "later": "Plus tard"
+    }
   },
   "edit": {
     "title": "Modifier l'annonce",

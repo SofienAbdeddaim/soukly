@@ -128,17 +128,18 @@ Check: `https://<host>/.well-known/assetlinks.json` and `https://<host>/.well-kn
 
 Both forms must match the privacy policy. What the app and the site do today:
 
-| Data                                       | Collected | Why                                         | Linked to the user | Shared                                                                                                 |
-| ------------------------------------------ | --------- | ------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| Email address, display name, phone number  | Yes       | Account, contact between members            | Yes                | No (the phone number is shown only to signed-in members who ask for it)                                |
-| Photos and texts of listings, place, price | Yes       | The listings themselves                     | Yes                | Published on Facebook / Instagram only when the member links a network and chooses it (user-initiated) |
-| Numbers revealed (listing and date)        | Yes       | Limit abuse (30 numbers a day)              | Yes                | No                                                                                                     |
-| Facebook / Instagram access to the Page    | Yes       | Publishing the member's listings            | Yes                | No (encrypted on the server)                                                                           |
-| Device location, contacts, advertising id  | No        |                                             |                    |                                                                                                        |
-| Analytics, crash reports, ads              | No        | No audience measurement or advertising tool |                    |                                                                                                        |
+| Data                                       | Collected                                   | Why                                         | Linked to the user | Shared                                                                                                 |
+| ------------------------------------------ | ------------------------------------------- | ------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| Email address, display name, phone number  | Yes                                         | Account, contact between members            | Yes                | No (the phone number is shown only to signed-in members who ask for it)                                |
+| Photos and texts of listings, place, price | Yes                                         | The listings themselves                     | Yes                | Published on Facebook / Instagram only when the member links a network and chooses it (user-initiated) |
+| Numbers revealed (listing and date)        | Yes                                         | Limit abuse (30 numbers a day)              | Yes                | No                                                                                                     |
+| Facebook / Instagram access to the Page    | Yes                                         | Publishing the member's listings            | Yes                | No (encrypted on the server)                                                                           |
+| Notification id of the device, app version | Yes, once the member turns notifications on | Push notifications (MOB-06)                 | Yes                | No (Firebase Cloud Messaging delivers them as a service provider)                                      |
+| Device location, contacts, advertising id  | No                                          |                                             |                    |                                                                                                        |
+| Analytics, crash reports, ads              | No                                          | No audience measurement or advertising tool |                    |                                                                                                        |
 
 - **Play Data safety**: data encrypted in transit (HTTPS); members can ask for deletion (in the app, _My profile > Delete my account_, and the account deletion URL above); no data shared with third parties under Google's definition (transfers that the member starts are exempt).
-- **Apple App Privacy**: Contact Info (Name, Email Address, Phone Number), User Content (Photos, Other User Content), Usage Data (Product Interaction, for the revealed numbers), Identifiers (User ID): all _App Functionality_, linked to the user, **not used for tracking**.
+- **Apple App Privacy**: Contact Info (Name, Email Address, Phone Number), User Content (Photos, Other User Content), Usage Data (Product Interaction, for the revealed numbers), Identifiers (User ID, Device ID for push notifications): all _App Functionality_, linked to the user, **not used for tracking**.
 - **Account deletion in the app** (required by both stores): _My profile > Delete my account_ (`/{lang}/account/profile/delete`, AUTH-05); check it on a device before the review.
 - **Play App content** also asks: ads (none), app access (the demo account below), content rating questionnaire, target audience (adults), and no news, government, financial or health features.
 
@@ -149,7 +150,38 @@ Both forms must match the privacy policy. What the app and the site do today:
 - **Sign in with Apple** is not required: members sign in with a Soukly account; Facebook and Instagram are only linked for publishing, not for signing in.
 - **Production**: once the internal / TestFlight build is tested, promote it in Play Console (_Production > Create new release_ from the tested bundle) and submit it for review in App Store Connect (_App Store > iOS App > + Version_, then pick the TestFlight build).
 
-## 10. Checklist
+## 10. Push notifications (MOB-06)
+
+The app and the server read the Firebase settings from configuration: while they are missing, the app never asks for the permission and hides _Notifications_ in the profile, and the server sends emails only. Nothing in this section is in the repository.
+
+1. **Firebase project** ([console.firebase.google.com](https://console.firebase.google.com)): _Create a project_ `Soukly` (Google Analytics off: the app has no analytics). One project serves the dev and production builds, which share the app id.
+2. **Android app**: _Project settings > General > Add app > Android_, package `tn.soukly.app` (section 1). Download `google-services.json`.
+3. **iOS app**: _Add app > Apple_, bundle id `tn.soukly.app`, your Team ID. Download `GoogleService-Info.plist`.
+4. **APNs key** (Apple delivers the iOS notifications, Firebase calls it with this key): [developer.apple.com](https://developer.apple.com/account/resources/authkeys/list) _Keys > +_, tick _Apple Push Notifications service (APNs)_, download the `.p8` (only once) and note its Key ID. In Firebase, _Project settings > Cloud Messaging > Apple app configuration > APNs Authentication Key > Upload_: the `.p8`, the Key ID and the Team ID. One key works for development and production builds.
+5. **Push capability on the App ID**: _Identifiers > tn.soukly.app > Capabilities_, tick _Push Notifications_, save. Adding a capability makes the App Store provisioning profile invalid: edit it, save it again, download it, and replace `IOS_PROVISIONING_PROFILE_BASE64` (section 4).
+6. **GitHub environment `mobile-release`**: two more secrets, optional (a build without them has no push notifications, the run says so):
+
+   | Secret                    | Value                                              |
+   | ------------------------- | -------------------------------------------------- |
+   | `FIREBASE_ANDROID_CONFIG` | content of `google-services.json` (not base64)     |
+   | `FIREBASE_IOS_CONFIG`     | content of `GoogleService-Info.plist` (not base64) |
+
+   These two files only identify the app to Firebase (they are inside every published app), but they stay out of the repository.
+
+7. **Server key** (user-service sends through the FCM HTTP v1 API): in the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts) of the Firebase project, _Service accounts > Create service account_ `soukly-push` with the single role _Firebase Cloud Messaging API Admin_, then _Keys > Add key > JSON_. Make one key for dev and one for prod. Check that _APIs & Services_ shows _Firebase Cloud Messaging API_ enabled (it is for new projects).
+8. **On the VM**, for each environment (admin account), then redeploy it:
+
+   ```bash
+   sudo install -m 0600 -o 10001 -g 10001 soukly-push-<env>.json /opt/soukly/<env>/secrets/firebase-service-account.json
+   # in /opt/soukly/<env>/.env
+   FCM_CREDENTIALS_FILE=/run/secrets/jwt/firebase-service-account.json
+   ```
+
+   Delete the key from your computer afterwards. At start, user-service logs `Push notifications through Firebase Cloud Messaging, project …` (or `Push notifications are turned off` when the variable is empty).
+
+9. **Test on devices** (a build of step 6 from `build-mobile`): publish a listing, accept the invitation, then check the three notifications and that a tap opens the right page: _listing posted on Facebook / Instagram_ (opens the listing), _post failed_ or _connect again_ (opens _My networks_), _listing expires in 3 days_ (opens _My listings_; in dev, the expiry date of a listing can be moved in the database). Then turn a type off in _My profile > Notifications_, sign out (no more notifications on that device), and delete the test account.
+
+## 11. Checklist
 
 - [ ] App id confirmed (section 1)
 - [ ] Play Console account and app; Apple Developer Program, App ID and App Store Connect app (section 2)
@@ -161,4 +193,5 @@ Both forms must match the privacy policy. What the app and the site do today:
 - [ ] `CORS_ALLOWED_ORIGINS` and the photo bucket CORS of each environment include the app origins
 - [ ] Privacy policy final; store listings, screenshots, Data safety and App Privacy filled (sections 7 and 8)
 - [ ] Builds installed from internal testing and TestFlight and tested on real devices: sign in, kill and reopen, take and pick photos, a listing link and an email link open the app, Facebook and Instagram connection from the app, account deletion
+- [ ] Push notifications: Firebase project, APNs key, Push capability and new profile, 2 secrets, server key on the VM, tested on devices (section 10)
 - [ ] Demo account and reviewer notes; promotion to production (section 9)

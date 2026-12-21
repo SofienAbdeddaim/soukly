@@ -542,5 +542,28 @@
       "not-online": "L’annonce n’est plus en ligne : elle ne peut pas être publiée.",
       "failed": "La nouvelle tentative n’a pas pu être lancée. Réessayez."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "app-only": "Les notifications sont disponibles dans l'application Soukly pour Android et iPhone.",
+    "denied": "Les notifications de Soukly sont désactivées sur ce téléphone.",
+    "settings-android": "Pour les activer : Paramètres du téléphone > Applications > Soukly > Notifications.",
+    "settings-ios": "Pour les activer : Réglages de l'iPhone > Notifications > Soukly.",
+    "invite": "Soyez prévenu tout de suite quand votre annonce est publiée sur Facebook ou Instagram, ou quand elle va expirer.",
+    "enable": "Activer les notifications",
+    "types": "Me prévenir quand",
+    "load-error": "Vos réglages n'ont pas pu être chargés. Vérifiez votre connexion.",
+    "listingExpiring": {
+      "label": "Une annonce va expirer",
+      "hint": "3 jours avant, pour la remettre en ligne à temps."
+    },
+    "postPublished": {
+      "label": "Une annonce est publiée sur mes réseaux",
+      "hint": "Sur votre Page Facebook ou votre compte Instagram."
+    },
+    "postFailed": {
+      "label": "Une publication échoue",
+      "hint": "Ou quand un réseau doit être relié à nouveau."
+    }
   }
 }

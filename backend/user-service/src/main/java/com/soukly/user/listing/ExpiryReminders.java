@@ -14,9 +14,11 @@ import com.soukly.user.account.UserAccount;
 import com.soukly.user.account.UserAccountRepository;
 import com.soukly.user.event.ProcessedEvents;
 import com.soukly.user.mail.ListingReminderMailer;
+import com.soukly.user.push.PushNotifications;
 
 /**
- * Reminder email of a listing that expires soon (ANN-03), in the language of the seller. The event is recorded in
+ * Reminder email of a listing that expires soon (ANN-03), in the language of the seller, and its push notification
+ * to the devices of the seller (MOB-06), sent after the commit. The event is recorded in
  * {@code processed_events} in the same transaction: a second delivery sends nothing, and a failed email rolls the
  * record back so that the retry sends it.
  */
@@ -28,13 +30,15 @@ class ExpiryReminders {
     private final ProcessedEvents processed;
     private final UserAccountRepository accounts;
     private final ListingReminderMailer mailer;
+    private final PushNotifications push;
     private final Clock clock;
 
     ExpiryReminders(ProcessedEvents processed, UserAccountRepository accounts, ListingReminderMailer mailer,
-            Clock clock) {
+            PushNotifications push, Clock clock) {
         this.processed = processed;
         this.accounts = accounts;
         this.mailer = mailer;
+        this.push = push;
         this.clock = clock;
     }
 
@@ -50,5 +54,6 @@ class ExpiryReminders {
             return;
         }
         mailer.sendExpiryReminder(account, listingId, title, expiresAt);
+        push.listingExpiring(account, title, expiresAt);
     }
 }

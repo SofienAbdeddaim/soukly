@@ -11,14 +11,16 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCircleCheck } from '@lucide/angular';
 import { LocalePathPipe } from '@soukly/i18n';
 import { UiButton } from '@soukly/ui';
+import { PushInvite } from './push-invite';
 
 /**
  * Confirmation after the publication (`/{lang}/publish/{id}/done`), outside the draft page: the
- * listing is no longer a draft. Links to its public page (CATA-03) and to a new listing.
+ * listing is no longer a draft. Links to its public page (CATA-03) and to a new listing. In the
+ * mobile app, invites to turn on the notifications (MOB-06).
  */
 @Component({
   selector: 'app-done-page',
-  imports: [RouterLink, TranslocoPipe, LocalePathPipe, LucideCircleCheck, UiButton],
+  imports: [RouterLink, TranslocoPipe, LocalePathPipe, LucideCircleCheck, UiButton, PushInvite],
   template: `
     <section class="done" data-testid="publish-done">
       <svg lucideCircleCheck class="done__icon" [size]="56" aria-hidden="true"></svg>
@@ -32,6 +34,7 @@ import { UiButton } from '@soukly/ui';
           {{ 'publish.done.another' | transloco }}
         </a>
       </div>
+      <app-push-invite />
     </section>
   `,
   styles: `

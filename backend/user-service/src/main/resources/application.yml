@@ -89,6 +89,12 @@ soukly:
       retention: 7d
       purge-interval: PT1H
       partitions: 3
+    # Push notifications of the mobile app (MOB-06), through Firebase Cloud Messaging HTTP v1: path of the service
+    # account key of the Firebase project (JSON, mounted read-only, never in the repository). Empty = turned off: the
+    # devices are still recorded, nothing is sent.
+    push:
+      credentials-file: ${FCM_CREDENTIALS_FILE:}
+      max-devices-per-account: 10
     # Consumer of the listing events (ANN-03): a failed message is retried 3 times, then sent to the DLQ
     listing-events:
       retries: 3

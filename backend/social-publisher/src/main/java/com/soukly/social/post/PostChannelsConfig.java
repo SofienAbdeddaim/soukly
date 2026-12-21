@@ -51,10 +51,11 @@ class PostChannelsConfig {
     @Bean
     @Primary
     FacebookPublisher facebookPublisher(SocialPostRepository socialPostRepository, HouseProperties house,
-            SocialConnectionRepository connections, ConnectionHealth connectionHealth, FacebookGraphClient facebook,
-            FacebookProperties facebookProperties, FacebookPostingProperties properties, CaptionBuilder captions,
-            ReferentialLabels labels, PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
-        return new FacebookPublisher(socialPostRepository, house, connections, connectionHealth, facebook,
+            SocialConnectionRepository connections, ConnectionHealth connectionHealth, PostOutcomeEvents events,
+            FacebookGraphClient facebook, FacebookProperties facebookProperties, FacebookPostingProperties properties,
+            CaptionBuilder captions, ReferentialLabels labels, PostMetrics metrics, TransactionTemplate transactions,
+            Clock clock) {
+        return new FacebookPublisher(socialPostRepository, house, connections, connectionHealth, events, facebook,
                 facebookProperties, properties, captions, labels, metrics, transactions, clock);
     }
 
@@ -62,21 +63,21 @@ class PostChannelsConfig {
     @Qualifier(HOUSE)
     FacebookPublisher houseFacebookPublisher(@Qualifier(HOUSE) SocialPostRepository housePostRepository,
             HouseProperties house, SocialConnectionRepository connections, ConnectionHealth connectionHealth,
-            FacebookGraphClient facebook, FacebookProperties facebookProperties, FacebookPostingProperties properties,
-            CaptionBuilder captions, ReferentialLabels labels, PostMetrics metrics, TransactionTemplate transactions,
-            Clock clock) {
-        return new FacebookPublisher(housePostRepository, house, connections, connectionHealth, facebook,
+            PostOutcomeEvents events, FacebookGraphClient facebook, FacebookProperties facebookProperties,
+            FacebookPostingProperties properties, CaptionBuilder captions, ReferentialLabels labels,
+            PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
+        return new FacebookPublisher(housePostRepository, house, connections, connectionHealth, events, facebook,
                 facebookProperties, properties, captions, labels, metrics, transactions, clock);
     }
 
     @Bean
     @Primary
     InstagramPublisher instagramPublisher(SocialPostRepository socialPostRepository, HouseProperties house,
-            SocialConnectionRepository connections, ConnectionHealth connectionHealth, InstagramGraphClient instagram,
-            InstagramProperties instagramProperties, InstagramPostingProperties properties, CaptionBuilder captions,
-            ReferentialLabels labels, PhotoVariantService variants, PostMetrics metrics,
-            TransactionTemplate transactions, Clock clock) {
-        return new InstagramPublisher(socialPostRepository, house, connections, connectionHealth, instagram,
+            SocialConnectionRepository connections, ConnectionHealth connectionHealth, PostOutcomeEvents events,
+            InstagramGraphClient instagram, InstagramProperties instagramProperties,
+            InstagramPostingProperties properties, CaptionBuilder captions, ReferentialLabels labels,
+            PhotoVariantService variants, PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
+        return new InstagramPublisher(socialPostRepository, house, connections, connectionHealth, events, instagram,
                 instagramProperties, properties, captions, labels, variants, metrics, transactions, clock);
     }
 
@@ -84,10 +85,10 @@ class PostChannelsConfig {
     @Qualifier(HOUSE)
     InstagramPublisher houseInstagramPublisher(@Qualifier(HOUSE) SocialPostRepository housePostRepository,
             HouseProperties house, SocialConnectionRepository connections, ConnectionHealth connectionHealth,
-            InstagramGraphClient instagram, InstagramProperties instagramProperties,
+            PostOutcomeEvents events, InstagramGraphClient instagram, InstagramProperties instagramProperties,
             InstagramPostingProperties properties, CaptionBuilder captions, ReferentialLabels labels,
             PhotoVariantService variants, PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
-        return new InstagramPublisher(housePostRepository, house, connections, connectionHealth, instagram,
+        return new InstagramPublisher(housePostRepository, house, connections, connectionHealth, events, instagram,
                 instagramProperties, properties, captions, labels, variants, metrics, transactions, clock);
     }
 }

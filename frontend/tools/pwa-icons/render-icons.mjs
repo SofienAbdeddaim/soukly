@@ -4,10 +4,13 @@
 //
 //   node tools/pwa-icons/render-icons.mjs [output directory]
 //   node tools/pwa-icons/render-icons.mjs --mobile [output directory]
+//   node tools/pwa-icons/render-icons.mjs --notification [res directory]
 //
 // Default output: apps/shell/public/icons. With --mobile, the source images of the native app icons
 // and splash screens (MOB-02), default output apps/mobile/assets, from which @capacitor/assets
-// generates every size (apps/mobile/README.md). The colours repeat tokens of libs/ui (brand indigo,
+// generates every size (apps/mobile/README.md). With --notification, the small icon of the Android
+// push notifications (MOB-06): the "S" of the logo in white on transparent, as Android requires, one
+// PNG per density, default output the res directory of apps/mobile/android. The colours repeat tokens of libs/ui (brand indigo,
 // accent saffron, decorative terracotta): an icon cannot read CSS variables.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -17,9 +20,18 @@ import { chromium } from '@playwright/test';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fonts = join(root, 'libs/ui/src/assets/fonts');
 const mobile = process.argv.includes('--mobile');
+const notification = process.argv.includes('--notification');
 const outputArg = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 const output = resolve(
-  outputArg ?? join(root, mobile ? 'apps/mobile/assets' : 'apps/shell/public/icons'),
+  outputArg ??
+    join(
+      root,
+      notification
+        ? 'apps/mobile/android/app/src/main/res'
+        : mobile
+          ? 'apps/mobile/assets'
+          : 'apps/shell/public/icons',
+    ),
 );
 
 const BRAND = '#2a2140';
@@ -50,14 +62,29 @@ const MOBILE_SOURCES = [
   { name: 'splash-dark.png', size: 2732, scale: 0.3 },
 ];
 
-const ICONS = mobile ? MOBILE_SOURCES : WEB_ICONS;
+/** Small icon of the notifications: 24 dp, in each density of Android. */
+const NOTIFICATION_ICONS = [
+  ['mdpi', 24],
+  ['hdpi', 36],
+  ['xhdpi', 48],
+  ['xxhdpi', 72],
+  ['xxxhdpi', 96],
+].map(([density, size]) => ({
+  name: `drawable-${density}/ic_stat_soukly.png`,
+  size,
+  scale: 1,
+  transparent: true,
+  letter: true,
+}));
+
+const ICONS = notification ? NOTIFICATION_ICONS : mobile ? MOBILE_SOURCES : WEB_ICONS;
 
 /** A page loaded with setContent cannot read file: URLs: the fonts are inlined. */
 function fontUrl(file) {
   return `data:font/woff2;base64,${readFileSync(join(fonts, file)).toString('base64')}`;
 }
 
-function page(size, scale, { transparent = false, background = false } = {}) {
+function page(size, scale, { transparent = false, background = false, letter = false } = {}) {
   const latin = fontUrl('lalezar-latin-400-normal.woff2');
   const arabic = fontUrl('lalezar-arabic-400-normal.woff2');
   const word = Math.round(size * 0.27 * scale);
@@ -71,10 +98,14 @@ function page(size, scale, { transparent = false, background = false } = {}) {
       font-family: Lalezar; line-height: 1; }
     .latin { color: ${ACCENT}; font-size: ${word}px; }
     .arabic { color: ${DECORATIVE}; font-size: ${arabicWord}px; margin-block-start: ${Math.round(size * 0.04 * scale)}px; }
-  </style></head><body>${background ? '' : '<div class="latin">Soukly</div><div class="arabic" lang="ar" dir="rtl">سوقلي</div>'}</body></html>`;
+    .letter { color: #fff; font-size: ${Math.round(size * 0.92)}px; margin-block-start: ${Math.round(size * 0.12)}px; }
+  </style></head><body>${letter ? '<div class="letter">S</div>' : background ? '' : '<div class="latin">Soukly</div><div class="arabic" lang="ar" dir="rtl">سوقلي</div>'}</body></html>`;
 }
 
 mkdirSync(output, { recursive: true });
+for (const icon of ICONS) {
+  mkdirSync(dirname(join(output, icon.name)), { recursive: true });
+}
 // CHROMIUM_EXECUTABLE_PATH: a Chromium binary to use instead of the one of Playwright, if it is not installed.
 const browser = await chromium.launch(
   process.env.CHROMIUM_EXECUTABLE_PATH
