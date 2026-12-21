@@ -74,6 +74,11 @@
           {
             "glob": "**/*",
             "input": "apps/shell/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/layout/i18n",
+            "output": "i18n"
           }
         ],
         "styles": ["apps/shell/src/styles.css"],
@@ -106,6 +111,11 @@
             },
             {
               "glob": "**/*",
+              "input": "libs/layout/i18n",
+              "output": "i18n"
+            },
+            {
+              "glob": "**/*",
               "input": "dist/legal",
               "output": "/"
             }
@@ -135,17 +145,6 @@
           "target": "build"
         }
       ]
-    },
-    "i18n-check": {
-      "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": [
-        "{projectRoot}/public/i18n/**/*",
-        "{workspaceRoot}/tools/i18n-check/i18n-check.mjs"
-      ],
-      "options": {
-        "command": "node tools/i18n-check/i18n-check.mjs apps/shell/public/i18n"
-      }
     }
   }
 }

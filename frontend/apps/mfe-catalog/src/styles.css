@@ -3,3 +3,4 @@
 @import '../../../libs/ui/src/styles/soukly.css';
 
 @source './app';
+@source '../../../libs/feature-catalog/src';

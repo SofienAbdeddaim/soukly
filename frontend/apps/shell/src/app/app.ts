@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { BottomNav, Footer, Header, SkipLink } from '@soukly/layout';
 import { UiSkeleton } from '@soukly/ui';
 import { RemoteLoading } from './federation/remote-loading';
-import { BottomNav } from './layout/bottom-nav/bottom-nav';
-import { Footer } from './layout/footer/footer';
-import { Header } from './layout/header/header';
-import { SkipLink } from './layout/skip-link/skip-link';
 import { InstallBanner } from './pwa/install-banner';
 
 /**
