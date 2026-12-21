@@ -42,6 +42,8 @@ export interface PhotoNotice {
 /** What is kept between the attempts of one upload, so a retry restarts where it stopped. */
 interface Upload {
   file: File;
+  /** Already reduced on the device by the mobile app (MOB-04): sent as it is. */
+  prepared: boolean;
   blob?: Blob;
   ticket?: UploadTicket;
   sent?: boolean;
@@ -91,8 +93,11 @@ export class PhotoUploads {
     );
   }
 
-  /** Files chosen by the member: checked, then uploaded in the order chosen. */
-  add(files: File[]): void {
+  /**
+   * Files chosen by the member: checked, then uploaded in the order chosen. `prepared` files
+   * come from the camera or the gallery of the app, already reduced: they are not reduced again.
+   */
+  add(files: File[], prepared = false): void {
     this.notices.set([]);
     let room = MAX_PHOTOS - this.items().length;
     for (const file of files) {
@@ -103,7 +108,7 @@ export class PhotoUploads {
         this.notify(key, file.name, 'limit');
       } else {
         room--;
-        this.uploads.set(key, { file });
+        this.uploads.set(key, { file, prepared });
         this.items.update((items) => [
           ...items,
           { key, name: file.name, state: 'uploading', progress: 0, preview: preview(file) },
@@ -182,7 +187,7 @@ export class PhotoUploads {
     }
     const { file } = upload;
     try {
-      upload.blob ??= await resizeForUpload(file);
+      upload.blob ??= upload.prepared ? file : await resizeForUpload(file);
     } catch {
       return this.reject(key, file.name, 'photo.too-large');
     }

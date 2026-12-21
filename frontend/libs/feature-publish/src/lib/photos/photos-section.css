@@ -49,6 +49,15 @@
   cursor: pointer;
 }
 
+.photos__add:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.photos__add {
+  text-align: center;
+}
+
 .photos__add:hover {
   color: var(--color-primary-hover);
 }

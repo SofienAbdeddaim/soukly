@@ -10,8 +10,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucidePlus } from '@lucide/angular';
-import { MAX_PHOTOS, PHOTO_TYPES } from '@soukly/listing-data';
+import { LucideCamera, LucideImages, LucidePlus } from '@lucide/angular';
+import {
+  MAX_PHOTOS,
+  PHOTO_SOURCE,
+  PHOTO_TYPES,
+  PhotoPick,
+  PhotoSource,
+} from '@soukly/listing-data';
 import { UiAlert, UiPhotoTile } from '@soukly/ui';
 import { DraftStore } from '../draft/draft-store';
 import { PhotoItem, PhotoUploads } from './photo-uploads';
@@ -23,10 +29,22 @@ import { PhotoItem, PhotoUploads } from './photo-uploads';
  * "move before / after" buttons of each tile; the first photo is the cover. Every change is
  * applied at once by the photo endpoints (ANN-02), on the edit page too; a listing that was
  * published keeps at least one photo.
+ * In the mobile app (MOB-04) the add tile becomes two: "Take a photo" and "Choose from gallery",
+ * with the permission prompts of the phone; a refused permission is explained and the other
+ * source still works.
  */
 @Component({
   selector: 'app-photos-section',
-  imports: [CdkDrag, CdkDropList, TranslocoPipe, LucidePlus, UiAlert, UiPhotoTile],
+  imports: [
+    CdkDrag,
+    CdkDropList,
+    TranslocoPipe,
+    LucideCamera,
+    LucideImages,
+    LucidePlus,
+    UiAlert,
+    UiPhotoTile,
+  ],
   providers: [PhotoUploads],
   templateUrl: './photos-section.html',
   styleUrls: ['../shared/step-page.css', './photos-section.css'],
@@ -37,7 +55,9 @@ export class PhotosSection {
   protected readonly photos = inject(PhotoUploads);
   private readonly injector = inject(Injector);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  /** The camera and the gallery of the phone in the app; null on the web (file input). */
+  protected readonly source = inject(PHOTO_SOURCE);
 
   protected readonly max = MAX_PHOTOS;
   protected readonly accept = PHOTO_TYPES.join(',');
@@ -46,6 +66,12 @@ export class PhotosSection {
   protected readonly movedTo = signal<number | null>(null);
   /** Why the page could not go on: no photo, or uploads still running. */
   protected readonly blocked = signal<'need-one' | 'wait' | null>(null);
+  /** Why the last native pick gave nothing: a permission refused, or an error of the device. */
+  protected readonly sourceProblem = signal<'denied-camera' | 'denied-gallery' | 'failed' | null>(
+    null,
+  );
+  /** True while the camera or the gallery is open, so that a second tap opens nothing. */
+  protected readonly picking = signal(false);
 
   constructor() {
     const listing = this.store.listing();
@@ -55,7 +81,40 @@ export class PhotosSection {
   }
 
   protected chooseFiles(): void {
-    this.fileInput().nativeElement.click();
+    this.fileInput()?.nativeElement.click();
+  }
+
+  protected takePhoto(): Promise<void> {
+    return this.pickWith('denied-camera', (source) => source.takePhoto());
+  }
+
+  protected chooseFromGallery(): Promise<void> {
+    const room = Math.max(1, this.max - this.photos.items().length);
+    return this.pickWith('denied-gallery', (source) => source.chooseFromGallery(room));
+  }
+
+  private async pickWith(
+    denied: 'denied-camera' | 'denied-gallery',
+    open: (source: PhotoSource) => Promise<PhotoPick>,
+  ): Promise<void> {
+    if (!this.source || this.picking()) {
+      return;
+    }
+    this.picking.set(true);
+    try {
+      const pick = await open(this.source);
+      if (pick.status === 'picked') {
+        this.sourceProblem.set(null);
+        this.blocked.set(null);
+        this.photos.add(pick.files, true);
+      } else if (pick.status === 'denied') {
+        this.sourceProblem.set(denied);
+      } else if (pick.status === 'failed') {
+        this.sourceProblem.set('failed');
+      }
+    } finally {
+      this.picking.set(false);
+    }
   }
 
   protected picked(event: Event): void {
@@ -70,7 +129,10 @@ export class PhotosSection {
   protected async remove(item: PhotoItem): Promise<void> {
     await this.photos.remove(item.key);
     afterNextRender(
-      () => this.element.querySelector<HTMLElement>('[data-testid=add-photos]')?.focus(),
+      () =>
+        this.element
+          .querySelector<HTMLElement>('[data-testid=add-photos], [data-testid=take-photo]')
+          ?.focus(),
       {
         injector: this.injector,
       },

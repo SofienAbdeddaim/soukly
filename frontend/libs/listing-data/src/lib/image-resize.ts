@@ -3,6 +3,9 @@ import { MAX_PHOTO_BYTES } from './models';
 /** Longest side of a photo sent to the storage; the server converts it to WebP (ANN-02). */
 export const MAX_PHOTO_SIDE = 1600;
 
+/** Longest side of a photo taken or picked in the mobile app (MOB-04). */
+export const MAX_DEVICE_PHOTO_SIDE = 2048;
+
 /** JPEG quality of a reduced photo: a format every browser exports. */
 export const JPEG_QUALITY = 0.85;
 
@@ -60,6 +63,24 @@ export async function resizeForUpload(
       return file;
     }
     return await image.toJpeg(target, JPEG_QUALITY);
+  } finally {
+    image.close();
+  }
+}
+
+/**
+ * A photo of the mobile app (MOB-04), always exported again as JPEG (quality 0.85) at most
+ * 2048 px on its longest side: drawing it on a canvas drops every metadata of the original, the
+ * EXIF location first. Rejects when the image cannot be decoded.
+ */
+export async function reencodeAsJpeg(
+  file: Blob,
+  max = MAX_DEVICE_PHOTO_SIDE,
+  decode: ImageDecoder = decodeWithCanvas,
+): Promise<Blob> {
+  const image = await decode(file);
+  try {
+    return await image.toJpeg(fitWithin(image, max), JPEG_QUALITY);
   } finally {
     image.close();
   }
