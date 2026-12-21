@@ -29,7 +29,8 @@ class CorsConfig {
         cors.setAllowedOrigins(origins);
         cors.setAllowCredentials(true);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", SouklyHeaders.REQUEST_ID));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept-Language", SouklyHeaders.REQUEST_ID,
+                SouklyHeaders.CLIENT));
         cors.setExposedHeaders(List.of(SouklyHeaders.REQUEST_ID));
         cors.setMaxAge(properties.cors().maxAge());
 

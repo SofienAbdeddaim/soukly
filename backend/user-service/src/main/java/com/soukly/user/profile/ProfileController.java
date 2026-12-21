@@ -58,11 +58,15 @@ class ProfileController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(profiles.update(userId(jwt), patch));
     }
 
-    /** The refresh cookie (path {@code /api/users}) tells which device asked: it stays signed in. */
+    /**
+     * The refresh cookie (path {@code /api/users}) tells which device asked: it stays signed in. The mobile app
+     * (MOB-03) has no cookie and sends its refresh token in the body instead.
+     */
     @PostMapping("/me/password")
-    ResponseEntity<Void> changePassword(@AuthenticationPrincipal Jwt jwt,
+    ResponseEntity<Void> changePassword(HttpServletRequest request, @AuthenticationPrincipal Jwt jwt,
             @RequestBody ProfileRequests.ChangePassword body,
-            @CookieValue(name = RefreshCookies.NAME, required = false) String refreshToken) {
+            @CookieValue(name = RefreshCookies.NAME, required = false) String cookieToken) {
+        String refreshToken = origins.mobileClient(request) ? body.refreshToken() : cookieToken;
         profiles.changePassword(userId(jwt), body.currentPassword(), body.newPassword(), refreshToken);
         return ResponseEntity.noContent().build();
     }

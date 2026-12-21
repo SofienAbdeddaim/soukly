@@ -5,6 +5,23 @@ import { provideRouter } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 import { sessionResponse } from './testing';
+import { TOKEN_STORE, TokenStore } from './token-store';
+
+/** The secure storage of the app, in memory. */
+class MemoryTokenStore implements TokenStore {
+  readonly mode = 'body' as const;
+  value: string | null = null;
+  read = vi.fn(async () => this.value);
+  write = vi.fn(async (token: string) => {
+    this.value = token;
+  });
+  clear = vi.fn(async () => {
+    this.value = null;
+  });
+}
+
+/** Lets the awaited reads of the store run before the next HTTP call is expected. */
+const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('AuthService', () => {
   let auth: AuthService;
@@ -32,6 +49,7 @@ describe('AuthService', () => {
       password: 'Jasmin-de-Carthage-2026',
     });
     expect(request.request.withCredentials).toBe(true);
+    expect(request.request.headers.has('X-Soukly-Client')).toBe(false);
     request.flush(sessionResponse('token-1', true));
 
     expect(await login).toEqual({ firstLogin: true });
@@ -161,5 +179,161 @@ describe('AuthService', () => {
     await logout;
 
     expect(auth.isAuthenticated()).toBe(false);
+  });
+});
+
+describe('AuthService in the mobile app (native flow, MOB-03)', () => {
+  let auth: AuthService;
+  let http: HttpTestingController;
+  let store: MemoryTokenStore;
+
+  beforeEach(() => {
+    store = new MemoryTokenStore();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        { provide: TOKEN_STORE, useValue: store },
+      ],
+    });
+    auth = TestBed.inject(AuthService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  function native(accessToken: string, refreshToken: string, firstLogin = false) {
+    return { ...sessionResponse(accessToken, firstLogin), refreshToken };
+  }
+
+  async function signIn(): Promise<void> {
+    const login = auth.login('amira@example.tn', 'secret-password');
+    http.expectOne('/api/users/login').flush(native('token-1', 'refresh-1', true));
+    await login;
+  }
+
+  it('signs in with the mobile header and stores the refresh token of the body', async () => {
+    const login = auth.login('amira@example.tn', 'secret-password');
+    const request = http.expectOne('/api/users/login');
+    expect(request.request.headers.get('X-Soukly-Client')).toBe('mobile');
+    request.flush(native('token-1', 'refresh-1', true));
+
+    expect(await login).toEqual({ firstLogin: true });
+    expect(store.value).toBe('refresh-1');
+    expect(auth.accessToken()).toBe('token-1');
+  });
+
+  it('keeps the tokens out of localStorage, sessionStorage and cookies', async () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    await signIn();
+
+    expect(setItem).not.toHaveBeenCalled();
+    const stored = JSON.stringify({ ...localStorage, ...sessionStorage }) + document.cookie;
+    expect(stored).not.toContain('refresh-1');
+    expect(stored).not.toContain('token-1');
+    setItem.mockRestore();
+  });
+
+  it('restores the session when the app opens again, with the stored token and no cookie', async () => {
+    store.value = 'refresh-1';
+
+    const restore = auth.restore();
+    await settle();
+    const request = http.expectOne('/api/users/refresh');
+    expect(request.request.body).toEqual({ refreshToken: 'refresh-1' });
+    expect(request.request.headers.get('X-Soukly-Client')).toBe('mobile');
+    request.flush(native('token-2', 'refresh-2'));
+    await restore;
+
+    expect(auth.isAuthenticated()).toBe(true);
+    expect(auth.accessToken()).toBe('token-2');
+    expect(store.value).toBe('refresh-2');
+  });
+
+  it('calls nothing at start-up when no token is stored', async () => {
+    expect(await auth.refresh()).toBe(false);
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  it('shares one refresh between concurrent callers', async () => {
+    store.value = 'refresh-1';
+    const first = auth.refresh();
+    const second = auth.refresh();
+    await settle();
+    const requests = http.match('/api/users/refresh');
+    expect(requests).toHaveLength(1);
+    requests[0].flush(native('token-2', 'refresh-2'));
+
+    expect(await Promise.all([first, second])).toEqual([true, true]);
+  });
+
+  it('wipes the stored token when user-service ended the session', async () => {
+    store.value = 'refresh-1';
+    const refresh = auth.refresh();
+    await settle();
+    http
+      .expectOne('/api/users/refresh')
+      .flush(
+        { type: 'urn:soukly:problem:session-revoked' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+
+    expect(await refresh).toBe(false);
+    expect(store.value).toBeNull();
+  });
+
+  it('keeps the stored token after a network error, for the next start', async () => {
+    store.value = 'refresh-1';
+    const refresh = auth.refresh();
+    await settle();
+    http.expectOne('/api/users/refresh').error(new ProgressEvent('error'));
+
+    expect(await refresh).toBe(false);
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(store.value).toBe('refresh-1');
+  });
+
+  it('revokes the stored token on logout and wipes it even when the call fails', async () => {
+    await signIn();
+
+    const logout = auth.logout();
+    await settle();
+    const request = http.expectOne('/api/users/logout');
+    expect(request.request.body).toEqual({ refreshToken: 'refresh-1' });
+    expect(request.request.headers.get('X-Soukly-Client')).toBe('mobile');
+    request.flush(null, { status: 503, statusText: 'Unavailable' });
+    await logout;
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(store.value).toBeNull();
+  });
+
+  it('wipes the stored token when the session is cleared (account deleted)', async () => {
+    await signIn();
+
+    await auth.clear();
+
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(store.value).toBeNull();
+  });
+
+  it('stores the new token of a password reset', async () => {
+    const reset = auth.resetPassword('reset-token', 'Sidi-Bou-Said-bleu-42');
+    const request = http.expectOne('/api/users/password/reset');
+    expect(request.request.headers.get('X-Soukly-Client')).toBe('mobile');
+    request.flush(native('token-3', 'refresh-3'));
+    await reset;
+
+    expect(store.value).toBe('refresh-3');
+  });
+
+  it('gives the header and the stored token to tell this device apart', async () => {
+    await signIn();
+
+    expect(await auth.deviceSession()).toEqual({
+      headers: { 'X-Soukly-Client': 'mobile' },
+      refreshToken: 'refresh-1',
+    });
   });
 });

@@ -6,3 +6,4 @@ export * from './lib/provide-auth';
 export * from './lib/return-url';
 export * from './lib/session';
 export * from './lib/testing';
+export * from './lib/token-store';

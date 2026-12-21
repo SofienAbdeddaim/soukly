@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { API_PREFIX } from '@soukly/auth';
+import { API_PREFIX, AuthService } from '@soukly/auth';
 import { Lang } from '@soukly/i18n';
 import { firstValueFrom } from 'rxjs';
 
@@ -31,6 +31,7 @@ const MERGE_PATCH = new HttpHeaders({ 'Content-Type': 'application/merge-patch+j
 @Injectable({ providedIn: 'root' })
 export class ProfileApi {
   private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
   get(): Promise<Profile> {
     return firstValueFrom(this.http.get<Profile>(`${USERS}/me`));
@@ -43,11 +44,16 @@ export class ProfileApi {
     );
   }
 
-  /** `204`; every other device is signed out, this one keeps its session. */
-  changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    return firstValueFrom(
-      this.http.post<void>(`${USERS}/me/password`, { currentPassword, newPassword }),
-    );
+  /**
+   * `204`; every other device is signed out, this one keeps its session (the refresh cookie on the
+   * web, the stored refresh token in the app, MOB-03).
+   */
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    const { headers, refreshToken } = await this.auth.deviceSession();
+    const body = refreshToken
+      ? { currentPassword, newPassword, refreshToken }
+      : { currentPassword, newPassword };
+    return firstValueFrom(this.http.post<void>(`${USERS}/me/password`, body, { headers }));
   }
 
   /**

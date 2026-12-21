@@ -10,6 +10,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import com.jayway.jsonpath.JsonPath;
 
 import jakarta.servlet.http.Cookie;
 
@@ -17,6 +20,7 @@ import jakarta.servlet.http.Cookie;
 public final class SessionCalls {
 
     public static final String COOKIE = "soukly_rt";
+    public static final String MOBILE_HEADER = "X-Soukly-Client";
     private static final Pattern COOKIE_VALUE = Pattern.compile("^" + COOKIE + "=([^;]*)");
 
     private final MockMvc mockMvc;
@@ -52,6 +56,43 @@ public final class SessionCalls {
             request.cookie(new Cookie(COOKIE, refreshToken));
         }
         return mockMvc.perform(request);
+    }
+
+    /** Login from the mobile app (MOB-03): {@code X-Soukly-Client: mobile}, from the given origin. */
+    public ResultActions mobileLogin(String email, String password, String origin) throws Exception {
+        return mockMvc.perform(post("/users/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.USER_AGENT, "Soukly app tests")
+                .header(HttpHeaders.ORIGIN, origin)
+                .header(MOBILE_HEADER, "mobile")
+                .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    /** Refresh from the mobile app: the token in the body, no cookie. */
+    public ResultActions mobileRefresh(String refreshToken, String origin) throws Exception {
+        return mockMvc.perform(mobile(post("/users/refresh"), origin, refreshToken));
+    }
+
+    /** Logout from the mobile app: the token in the body, no cookie. */
+    public ResultActions mobileLogout(String refreshToken, String origin) throws Exception {
+        return mockMvc.perform(mobile(post("/users/logout"), origin, refreshToken));
+    }
+
+    private static MockHttpServletRequestBuilder mobile(MockHttpServletRequestBuilder request, String origin,
+            String refreshToken) {
+        request.header(MOBILE_HEADER, "mobile").header(HttpHeaders.USER_AGENT, "Soukly app tests");
+        if (origin != null) {
+            request.header(HttpHeaders.ORIGIN, origin);
+        }
+        if (refreshToken != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content("{\"refreshToken\":\"" + refreshToken + "\"}");
+        }
+        return request;
+    }
+
+    /** The refresh token returned in the body to the mobile app. */
+    public static String bodyRefreshToken(MvcResult result) throws Exception {
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.refreshToken");
     }
 
     /** The raw {@code Set-Cookie} header of the refresh cookie, or {@code null}. */

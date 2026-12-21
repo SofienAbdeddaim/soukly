@@ -130,7 +130,7 @@ export class DeleteAccountPage implements OnInit {
     });
     this.submitting.set(false);
     if (deleted) {
-      this.auth.clear();
+      await this.auth.clear();
       await this.router.navigateByUrl(`/${this.locale.lang()}`);
       this.toasts.success('delete.deleted');
       return;
