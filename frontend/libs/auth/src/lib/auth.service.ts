@@ -1,7 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthUser, SESSION_URLS, SessionResponse } from './session';
+import { CLIENT_HEADER, MOBILE_CLIENT, TOKEN_STORE } from './token-store';
+
+/** The app has no stored refresh token: nothing to refresh. */
+class NoStoredSession extends Error {}
 
 interface OpenSession {
   accessToken: string;
@@ -11,12 +15,14 @@ interface OpenSession {
 /**
  * Session of the visitor on the front end, shared by the shell and every remote (singleton of the
  * federation). The access token lives in memory only: never in localStorage, sessionStorage or a
- * readable cookie. The session itself is the HttpOnly refresh cookie set by user-service, so a
- * page reload restores it with `refresh`.
+ * readable cookie. The session itself is the refresh token: on the web site, the HttpOnly cookie
+ * set by user-service; in the mobile app (MOB-03), the token kept by the `TOKEN_STORE` in the
+ * device secure storage. A page reload, or the app opened again, restores it with `refresh`.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly store = inject(TOKEN_STORE);
   private readonly session = signal<OpenSession | null>(null);
   private refreshing: Promise<boolean> | null = null;
   private restoring: Promise<void> | null = null;
@@ -35,9 +41,13 @@ export class AuthService {
    */
   async login(email: string, password: string): Promise<{ firstLogin: boolean }> {
     const response = await firstValueFrom(
-      this.http.post<SessionResponse>(SESSION_URLS.login, { email, password }),
+      this.http.post<SessionResponse>(
+        SESSION_URLS.login,
+        { email, password },
+        { headers: this.clientHeaders() },
+      ),
     );
-    this.open(response);
+    await this.open(response);
     return { firstLogin: response.firstLogin === true };
   }
 
@@ -48,31 +58,40 @@ export class AuthService {
    */
   async resetPassword(token: string, newPassword: string): Promise<void> {
     const response = await firstValueFrom(
-      this.http.post<SessionResponse>(SESSION_URLS.resetPassword, { token, newPassword }),
+      this.http.post<SessionResponse>(
+        SESSION_URLS.resetPassword,
+        { token, newPassword },
+        { headers: this.clientHeaders() },
+      ),
     );
-    this.open(response);
+    await this.open(response);
   }
 
   /**
-   * Renews the access token with the refresh cookie; resolves to false, with the session cleared,
-   * when the cookie is missing, expired or revoked. Calls made while a refresh is running share it:
-   * two refreshes in parallel with the same cookie would look like a stolen token to user-service,
-   * which then revokes the session.
+   * Renews the access token with the refresh token (the cookie on the web, the stored token in the
+   * app); resolves to false, with the session cleared, when it is missing, expired or revoked. Calls
+   * made while a refresh is running share it: two refreshes in parallel with the same token would
+   * look like a stolen token to user-service, which then revokes the session.
+   *
+   * In the app, the stored token is wiped only when user-service ended the session (401): after a
+   * network error it stays, so the next start (or the next call) can still restore the session.
    */
   refresh(): Promise<boolean> {
-    this.refreshing ??= firstValueFrom(this.http.post<SessionResponse>(SESSION_URLS.refresh, null))
-      .then(
-        (response) => {
-          this.open(response);
-          return true;
-        },
-        () => {
-          this.clear();
-          return false;
-        },
-      )
-      .finally(() => (this.refreshing = null));
+    this.refreshing ??= this.renewAndOpen().finally(() => (this.refreshing = null));
     return this.refreshing;
+  }
+
+  private async renewAndOpen(): Promise<boolean> {
+    try {
+      await this.open(await this.renew());
+      return true;
+    } catch (error: unknown) {
+      this.session.set(null);
+      if (sessionEnded(error)) {
+        await this.store.clear();
+      }
+      return false;
+    }
   }
 
   /** Restores the session of a previous visit, once, when the app starts. */
@@ -86,15 +105,34 @@ export class AuthService {
     return this.restoring ?? Promise.resolve();
   }
 
-  /** Closes the session on the server (revokes the cookie) and in this page, even if the call fails. */
+  /**
+   * Closes the session on the server (revokes the refresh token) and here, even if the call fails:
+   * the app wipes its stored token in every case.
+   */
   async logout(): Promise<void> {
     try {
-      await firstValueFrom(this.http.post<void>(SESSION_URLS.logout, null));
+      const body = this.native() ? { refreshToken: await this.store.read() } : null;
+      await firstValueFrom(
+        this.http.post<void>(SESSION_URLS.logout, body, { headers: this.clientHeaders() }),
+      );
     } catch {
       // The access token is forgotten anyway; the cookie expires on its own.
     } finally {
-      this.clear();
+      await this.clear();
     }
+  }
+
+  /**
+   * What tells this device apart to the endpoints that keep it signed in, such as the change of
+   * password (AUTH-05): on the web the cookie travels by itself, so nothing; in the app, the header
+   * of the native flow and the stored refresh token, to put in the body.
+   */
+  async deviceSession(): Promise<{ headers: Record<string, string>; refreshToken?: string }> {
+    if (!this.native()) {
+      return { headers: {} };
+    }
+    const refreshToken = await this.store.read();
+    return { headers: this.clientHeaders(), ...(refreshToken ? { refreshToken } : {}) };
   }
 
   /**
@@ -107,12 +145,55 @@ export class AuthService {
     );
   }
 
-  /** Forgets the session in this page only. */
-  clear(): void {
+  /**
+   * Forgets the session here without calling the server, for a session that the server already
+   * ended (account deleted): the app also wipes its stored refresh token.
+   */
+  clear(): Promise<void> {
     this.session.set(null);
+    return this.store.clear();
   }
 
-  private open(response: SessionResponse): void {
+  private native(): boolean {
+    return this.store.mode === 'body';
+  }
+
+  private clientHeaders(): Record<string, string> {
+    return this.native() ? { [CLIENT_HEADER]: MOBILE_CLIENT } : {};
+  }
+
+  private async renew(): Promise<SessionResponse> {
+    if (!this.native()) {
+      return firstValueFrom(this.http.post<SessionResponse>(SESSION_URLS.refresh, null));
+    }
+    const refreshToken = await this.store.read();
+    if (!refreshToken) {
+      throw new NoStoredSession();
+    }
+    return firstValueFrom(
+      this.http.post<SessionResponse>(
+        SESSION_URLS.refresh,
+        { refreshToken },
+        { headers: this.clientHeaders() },
+      ),
+    );
+  }
+
+  /** In the app, the new refresh token is stored before the session counts as open. */
+  private async open(response: SessionResponse): Promise<void> {
+    if (this.native()) {
+      if (!response.refreshToken) {
+        throw new Error('No refresh token in the session response of the native flow');
+      }
+      await this.store.write(response.refreshToken);
+    }
     this.session.set({ accessToken: response.accessToken, user: response.user });
   }
+}
+
+/** user-service ended the session (expired, revoked, reused), or the app has none stored. */
+function sessionEnded(error: unknown): boolean {
+  return (
+    error instanceof NoStoredSession || (error instanceof HttpErrorResponse && error.status === 401)
+  );
 }

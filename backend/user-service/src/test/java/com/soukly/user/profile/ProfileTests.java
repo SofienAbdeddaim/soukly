@@ -169,6 +169,38 @@ class ProfileTests extends IntegrationTest {
     }
 
     @Test
+    void theMobileAppSendsItsRefreshTokenInTheBodyToStaySignedIn() throws Exception {
+        MvcResult app = calls.mobileLogin(EMAIL, PASSWORD, APP_ORIGIN).andExpect(status().isOk()).andReturn();
+        String appRefresh = SessionCalls.bodyRefreshToken(app);
+        String laptopRefresh = SessionCalls.refreshToken(login());
+
+        authorized(post("/users/me/password").contentType(MediaType.APPLICATION_JSON)
+                .header(SessionCalls.MOBILE_HEADER, "mobile").header(HttpHeaders.ORIGIN, APP_ORIGIN)
+                .content("{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"" + NEW_PASSWORD
+                        + "\", \"refreshToken\": \"" + appRefresh + "\"}"), accessToken(app))
+                .andExpect(status().isNoContent());
+
+        calls.mobileRefresh(appRefresh, APP_ORIGIN).andExpect(status().isOk());
+        calls.refresh(laptopRefresh, FRONT_ORIGIN).andExpect(status().isUnauthorized());
+        SMTP.awaitEmails(1);
+    }
+
+    @Test
+    void aRefreshTokenInTheBodyIsIgnoredOutsideTheMobileApp() throws Exception {
+        MvcResult phone = login();
+        String phoneRefresh = SessionCalls.refreshToken(phone);
+
+        authorized(post("/users/me/password").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\": \"" + PASSWORD + "\", \"newPassword\": \"" + NEW_PASSWORD
+                        + "\", \"refreshToken\": \"" + phoneRefresh + "\"}"), accessToken(phone))
+                .andExpect(status().isNoContent());
+
+        // No cookie: every device, this one included, is signed out.
+        calls.refresh(phoneRefresh, FRONT_ORIGIN).andExpect(status().isUnauthorized());
+        SMTP.awaitEmails(1);
+    }
+
+    @Test
     void aWrongCurrentPasswordIsRefusedThenThrottled() throws Exception {
         String accessToken = accessToken(login());
 

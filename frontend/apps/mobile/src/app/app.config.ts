@@ -6,13 +6,15 @@ import {
 } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { authInterceptor, provideAuth } from '@soukly/auth';
+import { authInterceptor, CookieTokenStore, provideAuth, TOKEN_STORE } from '@soukly/auth';
 import { acceptLanguageInterceptor, provideI18n, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { SOCIAL_CONNECT_AVAILABLE } from '@soukly/social-data';
 import { appRoutes } from './app.routes';
 import { apiOriginInterceptor } from './config/api-origin.interceptor';
 import { MobileConfig } from './config/mobile-config';
+import { NativeBridge } from './native/native-bridge';
 import { NativeShell } from './native/native-shell';
+import { SecureTokenStore } from './native/secure-token-store';
 
 export function createAppConfig(config: MobileConfig): ApplicationConfig {
   return {
@@ -25,6 +27,13 @@ export function createAppConfig(config: MobileConfig): ApplicationConfig {
         withInterceptors([acceptLanguageInterceptor, authInterceptor, apiOriginInterceptor]),
       ),
       provideI18n(),
+      // MOB-03: on a device the refresh token lives in the secure storage (Keychain, Keystore) and
+      // travels in the bodies; in a browser (`nx serve mobile`, e2e) the web flow and its cookie.
+      {
+        provide: TOKEN_STORE,
+        useFactory: () =>
+          inject(NativeBridge).isNative() ? new SecureTokenStore() : new CookieTokenStore(),
+      },
       provideAuth(),
       { provide: PUBLIC_ORIGIN, useValue: config.publicOrigin },
       // Until the Meta login can return to the app by deep link (MOB-05).

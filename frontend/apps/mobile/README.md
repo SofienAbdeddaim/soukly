@@ -12,6 +12,15 @@ The Soukly app for Android and iOS (MOB-02), built with [Capacitor](https://capa
 | Capacitor settings  | `capacitor.config.ts`: app id `tn.soukly.app` (**to be confirmed by Sofien before the first store upload, it can never change**), name "Soukly", brand indigo splash                                   |
 | Native projects     | `android/` and `ios/` (committed, written by the Capacitor CLI; iOS uses Swift Package Manager)                                                                                                        |
 
+## Session (MOB-03)
+
+In the app, the refresh cookie of the web site is cross-site for the API and unreliable (Safari ITP), so the app uses the native flow of user-service instead: `login`, `refresh`, `logout` and `password/reset` are sent with `X-Soukly-Client: mobile`, the refresh token comes back in the JSON body and goes back in the body of `refresh` and `logout`, never in a cookie (same rotation, reuse detection and 30-day lifetime as the web).
+
+- The refresh token is kept by `SecureTokenStore` (`src/app/native/secure-token-store.ts`) with [`@capgo/capacitor-secure-storage`](https://github.com/Cap-go/capacitor-secure-storage): iOS Keychain (`afterFirstUnlockThisDeviceOnly`, no iCloud sync) and Android Keystore (AES-256-GCM). `android:dataExtractionRules` and `android:fullBackupContent` leave its encrypted copy out of Android backups. Never `localStorage`, Capacitor `Preferences` or a file; the access token stays in memory, as on the web.
+- `TOKEN_STORE` (`@soukly/auth`) is the secure store on a device and the cookie store in a browser (`nx serve mobile`, e2e), where the web flow applies.
+- Logout, account deletion and a password reset wipe or replace the stored token; a `401` on refresh wipes it, a network error keeps it for the next start.
+- user-service honours the header only from an origin of `MOBILE_APP_ORIGINS` (default `https://localhost,capacitor://localhost`) that is also in `CORS_ALLOWED_ORIGINS`.
+
 The app is served from `https://localhost` on Android and `capacitor://localhost` on iOS: both origins must be listed in `CORS_ALLOWED_ORIGINS` of the environment it calls (gateway CORS and the origin check of user-service).
 
 ## Requirements

@@ -11,6 +11,15 @@ public final class SouklyHeaders {
      */
     public static final String REQUEST_ID = "X-Request-Id";
 
+    /**
+     * Kind of client opening a session (MOB-03): {@value #MOBILE_CLIENT} for the Capacitor app, which keeps the
+     * refresh token in the device secure storage and exchanges it in the JSON bodies instead of a cookie.
+     */
+    public static final String CLIENT = "X-Soukly-Client";
+
+    /** Value of {@link #CLIENT} sent by the mobile app. */
+    public static final String MOBILE_CLIENT = "mobile";
+
     private SouklyHeaders() {
     }
 }

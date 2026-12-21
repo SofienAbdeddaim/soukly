@@ -15,13 +15,17 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param cookieSecure    {@code Secure} attribute of the refresh cookie ({@code REFRESH_COOKIE_SECURE})
  * @param allowedOrigins  exact origins allowed to call refresh and logout, same list as the CORS of the gateway
  *                        ({@code ALLOWED_ORIGINS})
+ * @param mobileOrigins   origins of the mobile app (MOB-03): {@code X-Soukly-Client: mobile} is honoured only from one
+ *                        of them that is also in {@code allowedOrigins} ({@code MOBILE_APP_ORIGINS})
  * @param purgeRetention  how long expired or revoked refresh tokens are kept before the daily purge
  * @param throttle        delays after repeated login failures
  */
 @ConfigurationProperties("soukly.user.session")
 public record SessionProperties(@DefaultValue("30d") Duration refreshTokenTtl,
         @DefaultValue("/api/users") String cookiePath, @DefaultValue("true") boolean cookieSecure,
-        List<String> allowedOrigins, @DefaultValue("7d") Duration purgeRetention,
+        List<String> allowedOrigins,
+        @DefaultValue({ "https://localhost", "capacitor://localhost" }) List<String> mobileOrigins,
+        @DefaultValue("7d") Duration purgeRetention,
         @DefaultValue Throttle throttle) {
 
     /**
