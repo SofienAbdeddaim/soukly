@@ -4,6 +4,7 @@
 #   /                         shell (/srv/shell), index.html for every application route
 #   /remotes/<mfe>/           remotes (/srv/remotes/<mfe>), never index.html: 404 if absent
 #   /federation.manifest.json written at startup by entrypoint.sh (/srv/runtime)
+#   /sw.js, /manifest.webmanifest, /offline.html, /icons/   installable web app (MOB-01), in /srv/shell
 #   /<lang>/legal/<slug>      legal pages (LEG-01), static HTML written at startup by entrypoint.sh
 #                             (/srv/runtime/legal/<lang>/legal/<slug>.html); an unknown slug falls
 #                             back to the shell, which shows its 404 page
@@ -26,6 +27,11 @@
 	# translations keep their name from one version to the next.
 	@revalidate not path_regexp -[A-Z0-9]{8}\.(js|css|woff2)$|\.[A-Za-z0-9_-]{10}\.js$
 	header @revalidate Cache-Control "no-cache"
+
+	# Installable web app (MOB-01): the manifest has its own media type, unknown to Go's table.
+	# sw.js, offline.html and the icons keep their name: revalidated like the rule above.
+	@manifest path /manifest.webmanifest
+	header @manifest Content-Type "application/manifest+json"
 
 	handle /federation.manifest.json {
 		root * /srv/runtime

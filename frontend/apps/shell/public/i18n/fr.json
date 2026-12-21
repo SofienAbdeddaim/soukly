@@ -52,5 +52,12 @@
     "loading": "Nous ouvrons l'annonce…",
     "error": "L'annonce n'a pas pu être ouverte. Vérifiez votre réseau, puis réessayez.",
     "retry": "Réessayer"
+  },
+  "install": {
+    "title": "Installez l'application Soukly",
+    "text": "Ouvrez Soukly d'un geste depuis l'écran d'accueil de votre téléphone.",
+    "ios-text": "Touchez « Partager », puis « Sur l'écran d'accueil ».",
+    "install": "Installer",
+    "later": "Plus tard"
   }
 }
