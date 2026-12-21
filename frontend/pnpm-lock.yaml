@@ -385,6 +385,9 @@ importers:
       '@soukly/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@soukly/social-data':
+        specifier: workspace:*
+        version: link:../social-data
       '@soukly/ui':
         specifier: workspace:*
         version: link:../ui

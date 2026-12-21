@@ -6,7 +6,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AuthService, authInterceptor, sessionResponse } from '@soukly/auth';
-import { shellI18nTesting } from '../testing/shell-i18n-testing';
+import { SOCIAL_CONNECT_FROM_APP } from '@soukly/social-data';
+import { rootI18nTesting } from '../../../testing';
 import { FacebookCallback } from './facebook-callback';
 
 @Component({ template: '' })
@@ -15,9 +16,9 @@ class BlankPage {}
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
 describe('FacebookCallback', () => {
-  async function setup(signedIn = true) {
+  async function setup(signedIn = true, inApp = false) {
     TestBed.configureTestingModule({
-      imports: [shellI18nTesting()],
+      imports: [rootI18nTesting()],
       providers: [
         provideRouter([
           { path: 'oauth/facebook/callback', component: FacebookCallback },
@@ -25,6 +26,7 @@ describe('FacebookCallback', () => {
         ]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
+        { provide: SOCIAL_CONNECT_FROM_APP, useValue: inApp },
       ],
     });
     const http = TestBed.inject(HttpTestingController);
@@ -114,5 +116,46 @@ describe('FacebookCallback', () => {
     expect(TestBed.inject(Router).url).toMatch(
       /^\/(fr|ar|en)\/account\/login\?returnUrl=%2F(fr|ar|en)%2Faccount%2Fsocial$/,
     );
+  });
+  describe('a connection started in the mobile app (MOB-05)', () => {
+    it('offers to go back to the app on the web, never posting the code', async () => {
+      const { http, harness, replaceState } = await setup();
+      await harness.navigateByUrl('/oauth/facebook/callback?code=the-code&state=app.the-state');
+      await settle();
+      harness.detectChanges();
+
+      http.expectNone('/api/social/facebook/callback');
+      expect(replaceState).toHaveBeenCalledWith('/oauth/facebook/callback');
+      const element = harness.routeNativeElement as HTMLElement;
+      expect(element.textContent).toContain(
+        "Cette connexion a été lancée dans l'application Soukly",
+      );
+      expect(
+        element.querySelector('[data-testid=oauth-app-return-link]')?.getAttribute('href'),
+      ).toBe('soukly://oauth/facebook/callback?code=the-code&state=app.the-state');
+    });
+
+    it('hands a refusal over to the app too', async () => {
+      const { http, harness } = await setup(false);
+      await harness.navigateByUrl('/oauth/facebook/callback?error=access_denied&state=app.s');
+      await settle();
+      harness.detectChanges();
+
+      http.expectNone('/api/social/facebook/callback');
+      expect(
+        (harness.routeNativeElement as HTMLElement)
+          .querySelector('[data-testid=oauth-app-return-link]')
+          ?.getAttribute('href'),
+      ).toBe('soukly://oauth/facebook/callback?state=app.s&error=access_denied');
+    });
+
+    it('ends the connection in the app itself', async () => {
+      const { http, harness } = await setup(true, true);
+      await harness.navigateByUrl('/oauth/facebook/callback?code=c&state=app.s');
+      await settle();
+
+      const request = http.expectOne('/api/social/facebook/callback');
+      expect(request.request.body).toEqual({ code: 'c', state: 'app.s', error: null });
+    });
   });
 });

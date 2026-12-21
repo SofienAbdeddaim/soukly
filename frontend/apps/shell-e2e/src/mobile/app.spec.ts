@@ -3,7 +3,6 @@ import { fakeAccountApi } from '../support/fake-api';
 import { fakeDetailApi, PUBLIC_ID } from '../support/fake-detail-api';
 import { fakeListingApi } from '../support/fake-listing-api';
 import { fakeSearchApi } from '../support/fake-search-api';
-import { fakeSocialApi } from '../support/fake-social-api';
 
 /** Every URL the app requests, to prove that nothing is loaded through federation. */
 function recordRequests(page: Page): string[] {
@@ -64,19 +63,5 @@ test.describe('mobile app (MOB-02)', () => {
 
     const terms = page.getByRole('contentinfo').getByRole('link').first();
     await expect(terms).toHaveAttribute('href', '/fr/legal/terms');
-  });
-
-  test('my networks: connecting is done from the web site until MOB-05', async ({ page }) => {
-    await fakeAccountApi(page, { signedIn: true });
-    await fakeSocialApi(page);
-
-    await page.goto('/fr/account/social');
-
-    await expect(page.getByTestId('connect-on-web')).toContainText(
-      'connectez-vous sur localhost:4300 depuis un navigateur',
-    );
-    await expect(page.getByTestId('facebook-card')).toHaveAttribute('data-state', 'not-connected');
-    await expect(page.getByTestId('facebook-connect')).toHaveCount(0);
-    await expect(page.getByTestId('instagram-connect')).toHaveCount(0);
   });
 });

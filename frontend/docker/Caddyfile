@@ -9,6 +9,9 @@
 #                             (/srv/runtime/legal/<lang>/legal/<slug>.html); an unknown slug falls
 #                             back to the shell, which shows its 404 page
 #   /legal-assets/            stylesheet and fonts of the legal pages (/srv/runtime/legal/legal-assets)
+#   /.well-known/assetlinks.json, /.well-known/apple-app-site-association
+#                             association files of the mobile app (MOB-05), written at startup by
+#                             write-well-known.sh (/srv/runtime/.well-known); 404 when not configured
 {
 	admin off
 	auto_https off
@@ -39,6 +42,23 @@
 	}
 
 	# Legal pages: readable without JavaScript, for the crawlers of Meta and of search engines.
+	# Mobile app (MOB-05): JSON, never a redirect, never the shell (a missing file is a 404). The
+	# stores and the systems fetch them again from time to time: revalidated like the rule above.
+	@well_known {
+		path /.well-known/assetlinks.json /.well-known/apple-app-site-association
+		file {
+			root /srv/runtime
+		}
+	}
+	handle @well_known {
+		root * /srv/runtime
+		header Content-Type "application/json"
+		file_server
+	}
+	handle /.well-known/* {
+		error 404
+	}
+
 	@legal {
 		path_regexp ^/(fr|ar|en)/legal/[a-z0-9-]+$
 		file {

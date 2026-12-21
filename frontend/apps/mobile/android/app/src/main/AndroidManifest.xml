@@ -21,6 +21,38 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Deep links (MOB-05): links to these pages of the site open the app, checked by
+                 Android against /.well-known/assetlinks.json of the site. The host is the one of
+                 PUBLIC_BASE_URL, written by scripts/write-app-config.mjs to deep-links.properties.
+                 Same paths as the association files (frontend/docker/write-well-known.sh). -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${appLinksHost}" />
+                <data android:pathPrefix="/fr/listings/" />
+                <data android:pathPrefix="/fr/account/verify-email" />
+                <data android:pathPrefix="/fr/account/reset-password" />
+                <data android:pathPrefix="/ar/listings/" />
+                <data android:pathPrefix="/ar/account/verify-email" />
+                <data android:pathPrefix="/ar/account/reset-password" />
+                <data android:pathPrefix="/en/listings/" />
+                <data android:pathPrefix="/en/account/verify-email" />
+                <data android:pathPrefix="/en/account/reset-password" />
+                <data android:pathPrefix="/r/" />
+                <data android:path="/oauth/facebook/callback" />
+                <data android:path="/oauth/instagram/callback" />
+            </intent-filter>
+
+            <!-- Way back to the app when the return page of Meta opened in the in-app browser
+                 instead (soukly://oauth/facebook/callback, MOB-05). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="soukly" android:host="oauth" />
+            </intent-filter>
         </activity>
 
         <provider
