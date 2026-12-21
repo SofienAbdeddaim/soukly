@@ -29,13 +29,15 @@ final class PostAttempts {
     private final SocialPostRepository posts;
     private final PostMetrics metrics;
     private final RetrySchedule retries;
+    private final PostOutcomeEvents events;
     private final Clock clock;
 
-    PostAttempts(Network network, SocialPostRepository posts, PostMetrics metrics, List<Duration> retryDelays,
-            Clock clock) {
+    PostAttempts(Network network, SocialPostRepository posts, PostMetrics metrics, PostOutcomeEvents events,
+            List<Duration> retryDelays, Clock clock) {
         this.network = network;
         this.posts = posts;
         this.metrics = metrics;
+        this.events = events;
         this.retries = new RetrySchedule(retryDelays);
         this.clock = clock;
     }
@@ -71,6 +73,11 @@ final class PostAttempts {
         return Outcome.POSTPONED;
     }
 
+    /** Published: {@code social.post.published} for the seller (MOB-06), in the transaction of the post. */
+    void published(SocialPost post) {
+        events.published(posts.channel(), post, network);
+    }
+
     Outcome failed(SocialPost post, String reason, Duration elapsed) {
         return failed(post, reason, post.attempts() + 1, elapsed);
     }
@@ -79,6 +86,7 @@ final class PostAttempts {
         posts.markEnded(post.id(), PostStatus.FAILED, reason, attempts);
         metrics.entered(posts.channel(), network, PostStatus.FAILED);
         metrics.published(posts.channel(), network, "failed", elapsed);
+        events.failed(posts.channel(), post, network, reason);
         log.warn("{}{} post of listing {} failed: {}", network.displayName(), posts.channel().label(),
                 post.listingId(), reason);
         return Outcome.ENDED;

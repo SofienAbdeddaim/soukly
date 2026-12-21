@@ -10,3 +10,4 @@ onlyBuiltDependencies:
 publicHoistPattern:
   - '@capacitor/*'
   - '@capgo/capacitor-secure-storage'
+  - '@capacitor-firebase/messaging'

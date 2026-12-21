@@ -21,7 +21,8 @@
           { "glob": "**/*", "input": "libs/feature-catalog/i18n", "output": "i18n" },
           { "glob": "**/*", "input": "libs/feature-publish/i18n", "output": "i18n" }
         ],
-        "styles": ["apps/mobile/src/styles.css"]
+        "styles": ["apps/mobile/src/styles.css"],
+        "externalDependencies": ["firebase"]
       },
       "configurations": {
         "production": {

@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, PermissionState } from '@capacitor/core';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
 
@@ -92,4 +93,52 @@ export class NativeBridge {
   hideSplash(): void {
     void SplashScreen.hide();
   }
+
+  /** Version of the app in the store ("1.4.0"), for the devices of the account (MOB-06). */
+  async appVersion(): Promise<string> {
+    return (await App.getInfo()).version;
+  }
+
+  /**
+   * Permission of the notifications (MOB-06); `prompt` until the member answered. Only called
+   * by a build with the Firebase settings: without them, Firebase stops the app on Android.
+   */
+  async pushPermission(): Promise<'granted' | 'denied' | 'prompt'> {
+    return permission((await FirebaseMessaging.checkPermissions()).receive);
+  }
+
+  /** The system prompt, once: later calls give the answer of the member. */
+  async requestPushPermission(): Promise<'granted' | 'denied' | 'prompt'> {
+    return permission((await FirebaseMessaging.requestPermissions()).receive);
+  }
+
+  /**
+   * Registers the app with Firebase Cloud Messaging; its Firebase Installation ID comes through
+   * `onPushRegistered`, after every call.
+   */
+  registerPush(): Promise<void> {
+    return FirebaseMessaging.register();
+  }
+
+  /** Stops the notifications of this installation (sign-out). */
+  unregisterPush(): Promise<void> {
+    return FirebaseMessaging.unregister();
+  }
+
+  onPushRegistered(listener: (installationId: string) => void): void {
+    void FirebaseMessaging.addListener('registered', ({ installationId }) =>
+      listener(installationId),
+    );
+  }
+
+  /** A notification was tapped, also the one that opened the app; `data` of the message. */
+  onPushTapped(listener: (data: unknown) => void): void {
+    void FirebaseMessaging.addListener('notificationActionPerformed', ({ notification }) =>
+      listener(notification.data),
+    );
+  }
+}
+
+function permission(state: PermissionState): 'granted' | 'denied' | 'prompt' {
+  return state === 'granted' || state === 'denied' ? state : 'prompt';
 }

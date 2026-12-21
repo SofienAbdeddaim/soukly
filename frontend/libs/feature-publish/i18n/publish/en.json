@@ -209,7 +209,13 @@
     "title": "Your listing is online",
     "text": "It stays visible for 60 days. We will remind you 3 days before the end.",
     "view": "See the listing",
-    "another": "Post another listing"
+    "another": "Post another listing",
+    "push": {
+      "title": "Know at once",
+      "text": "Get a notification when your listing is posted on Facebook or Instagram, or is about to expire.",
+      "enable": "Turn on notifications",
+      "later": "Not now"
+    }
   },
   "edit": {
     "title": "Edit the listing",

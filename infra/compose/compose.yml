@@ -139,6 +139,9 @@ services:
       JWT_PREVIOUS_PUBLIC_KEY_PATH: ${JWT_PREVIOUS_KEY_ID:+/run/secrets/jwt/jwt-previous-public.pem}
       REFRESH_COOKIE_SECURE: "true"
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is not set}
+      # Push notifications (MOB-06): path of the Firebase service account key in the container, for example
+      # /run/secrets/jwt/firebase-service-account.json (file copied next to the JWT keys). Empty: push turned off.
+      FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
     volumes:
       # Keys generated on the VM by infra/vm/gen-jwt-keys.sh <env>.
       - ${JWT_SECRETS_DIR:?JWT_SECRETS_DIR is not set}:/run/secrets/jwt:ro

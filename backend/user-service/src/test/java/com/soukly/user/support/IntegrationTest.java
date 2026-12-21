@@ -26,12 +26,14 @@ import com.soukly.common.event.SocialEvents;
 /**
  * Base of the integration tests: one Spring context for every class, a PostgreSQL container (Testcontainers), an
  * in-memory SMTP server (GreenMail), JWT keys generated for the run (active {@code k2}, previous {@code k1}), a
- * Redpanda container for the listing and user events ({@link TestRedpanda}) and a clock that tests can move. Each test starts
+ * Redpanda container for the listing and user events ({@link TestRedpanda}), a push provider that records the
+ * notifications ({@link TestPushSender}, MOB-06) and a clock that tests can move. Each test starts
  * with empty tables, an empty mailbox and the clock at the real time.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({ PostgresContainerConfig.class, IntegrationTest.ClockConfig.class, IntegrationTest.TopicsConfig.class })
+@Import({ PostgresContainerConfig.class, IntegrationTest.ClockConfig.class, IntegrationTest.TopicsConfig.class,
+        IntegrationTest.PushConfig.class })
 public abstract class IntegrationTest {
 
     protected static final TestSmtpServer SMTP = new TestSmtpServer();
@@ -52,6 +54,9 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected MutableClock clock;
+
+    @Autowired
+    protected TestPushSender push;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -80,6 +85,7 @@ public abstract class IntegrationTest {
         SMTP.ensureRunning();
         SMTP.purge();
         clock.reset();
+        push.reset();
         jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events CASCADE");
     }
 
@@ -118,6 +124,17 @@ public abstract class IntegrationTest {
         @Bean
         NewTopic socialEventsDlqTopic() {
             return TopicBuilder.name(SocialEvents.DLQ_TOPIC).partitions(1).replicas(1).build();
+        }
+    }
+
+    /** Firebase Cloud Messaging is never called by the tests. */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class PushConfig {
+
+        @Bean
+        @Primary
+        TestPushSender testPushSender() {
+            return new TestPushSender();
         }
     }
 

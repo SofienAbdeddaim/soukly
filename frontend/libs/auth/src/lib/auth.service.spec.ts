@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
+import { BEFORE_SIGN_OUT } from './push-notifications';
 import { sessionResponse } from './testing';
 import { TOKEN_STORE, TokenStore } from './token-store';
 
@@ -335,5 +336,46 @@ describe('AuthService in the mobile app (native flow, MOB-03)', () => {
       headers: { 'X-Soukly-Client': 'mobile' },
       refreshToken: 'refresh-1',
     });
+  });
+});
+
+describe('AuthService sign-out hooks (MOB-06)', () => {
+  it('runs every hook while the session is open, then signs out even when one fails', async () => {
+    const calls: string[] = [];
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+        {
+          provide: BEFORE_SIGN_OUT,
+          multi: true,
+          useValue: async () => {
+            calls.push(
+              `forget device, signed in: ${TestBed.inject(AuthService).isAuthenticated()}`,
+            );
+          },
+        },
+        {
+          provide: BEFORE_SIGN_OUT,
+          multi: true,
+          useValue: () => Promise.reject(new Error('offline')),
+        },
+      ],
+    });
+    const auth = TestBed.inject(AuthService);
+    const http = TestBed.inject(HttpTestingController);
+    const login = auth.login('amira@example.tn', 'secret-password');
+    http.expectOne('/api/users/login').flush(sessionResponse('token-1'));
+    await login;
+
+    const logout = auth.logout();
+    await settle();
+    http.expectOne('/api/users/logout').flush(null);
+    await logout;
+
+    expect(calls).toEqual(['forget device, signed in: true']);
+    expect(auth.isAuthenticated()).toBe(false);
+    http.verify();
   });
 });

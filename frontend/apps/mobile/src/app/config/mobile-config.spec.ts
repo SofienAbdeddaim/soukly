@@ -20,6 +20,17 @@ describe('loadMobileConfig', () => {
     expect(config.publicOrigin).toBe('http://localhost:4300');
   });
 
+  it('turns push on only for the platforms whose build has the Firebase settings', async () => {
+    const config = await loadMobileConfig(
+      answer({ publicBaseUrl: '', push: { android: true, ios: 'yes' } }),
+      'https://localhost',
+    );
+    expect(config.push).toEqual({ android: true, ios: false });
+
+    const older = await loadMobileConfig(answer({ publicBaseUrl: '' }), 'https://localhost');
+    expect(older.push).toEqual({ android: false, ios: false });
+  });
+
   it('fails loudly when the file is missing', async () => {
     await expect(loadMobileConfig(answer({}, 404), 'https://localhost')).rejects.toThrow(
       'HTTP 404',

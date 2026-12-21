@@ -542,5 +542,28 @@
       "not-online": "The listing is no longer online: it cannot be posted.",
       "failed": "The new try could not start. Please try again."
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "app-only": "Notifications are available in the Soukly app for Android and iPhone.",
+    "denied": "Soukly notifications are turned off on this phone.",
+    "settings-android": "To turn them on: phone Settings > Apps > Soukly > Notifications.",
+    "settings-ios": "To turn them on: iPhone Settings > Notifications > Soukly.",
+    "invite": "Know at once when your listing is posted on Facebook or Instagram, or is about to expire.",
+    "enable": "Turn on notifications",
+    "types": "Notify me when",
+    "load-error": "Your settings could not be loaded. Check your connection.",
+    "listingExpiring": {
+      "label": "A listing is about to expire",
+      "hint": "3 days before, to put it back online in time."
+    },
+    "postPublished": {
+      "label": "A listing is posted on my networks",
+      "hint": "On your Facebook Page or your Instagram account."
+    },
+    "postFailed": {
+      "label": "A post fails",
+      "hint": "Or when a network must be connected again."
+    }
   }
 }

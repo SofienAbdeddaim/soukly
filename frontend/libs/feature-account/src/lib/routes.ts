@@ -7,6 +7,7 @@ import { AccountComingSoon } from './coming-soon/account-coming-soon';
 import { ForgotPasswordPage } from './forgot-password/forgot-password-page';
 import { ResetLinkSentPage } from './forgot-password/reset-link-sent-page';
 import { MyListingsPage } from './listings/my-listings-page';
+import { NotificationsPage } from './notifications/notifications-page';
 import { LoginPage } from './login/login-page';
 import { ChangeEmailPage } from './profile/change-email-page';
 import { ChangePasswordPage } from './profile/change-password-page';
@@ -53,6 +54,8 @@ export const accountRoutes: Routes = [
       // My networks (SOC-01): the Facebook Page, and the choice when the member manages several.
       { path: 'social', component: SocialPage, canActivate: [authGuard] },
       { path: 'social/facebook/page', component: PageChoicePage, canActivate: [authGuard] },
+      // Push notifications of the mobile app (MOB-06): permission and one switch per type.
+      { path: 'notifications', component: NotificationsPage, canActivate: [authGuard] },
       // Former waiting pages of the welcome screen (AUTH-03).
       { path: 'networks/:network', redirectTo: 'social' },
       { path: '**', component: AccountComingSoon },

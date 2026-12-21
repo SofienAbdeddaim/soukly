@@ -63,6 +63,28 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Push notifications (MOB-06), @capacitor-firebase/messaging README: the small white
+             "S" of tools/pwa-icons/render-icons.mjs, tinted with the brand indigo; Firebase
+             Installation IDs (the app registers with register(), the server sends to the FID);
+             no automatic registration nor Analytics: the app registers only for a signed-in
+             member who allowed notifications. Without google-services.json the app never calls
+             the plugin. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_stat_soukly" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/soukly_brand" />
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+
         <!-- Photo step (MOB-04): installs the backported Android photo picker through Google Play
              services on older devices (@capacitor/camera README). The camera itself is opened by
              an intent, so the app declares no CAMERA permission. -->
