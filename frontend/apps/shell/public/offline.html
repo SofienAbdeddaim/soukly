@@ -1,0 +1,122 @@
+<!doctype html>
+<!--
+  Offline page of the installable web app (MOB-01), served by sw.js in place of a page that could
+  not be loaded. Self-contained: no stylesheet, font or script file, since the network is down.
+  The language comes from the prefix of the address that failed (/fr/, /ar/, /en/), else French.
+  The colours repeat tokens of libs/ui (a static page cannot read them).
+-->
+<html lang="fr" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2a2140" />
+    <title>Soukly</title>
+    <style>
+      html {
+        font-family:
+          system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          'Noto Sans Arabic',
+          sans-serif;
+        background: #fff8ec;
+        color: #2a2140;
+      }
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      header {
+        background: #2a2140;
+        padding-block: 0.75rem;
+        padding-inline: 1rem;
+      }
+      header span {
+        color: #f2b33d;
+        font-size: 1.75rem;
+        font-weight: 800;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 2rem 1.5rem;
+        text-align: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0;
+        max-inline-size: 28rem;
+        color: #6a5f7e;
+        line-height: 1.5;
+      }
+      button {
+        min-block-size: 2.75rem;
+        padding-inline: 1.5rem;
+        border: 0;
+        border-radius: 10px;
+        background: #b4441f;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #8e3416;
+      }
+      button:focus-visible {
+        outline: 3px solid #f2b33d;
+        outline-offset: 2px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>Soukly</span></header>
+    <main>
+      <section lang="fr" data-lang="fr">
+        <h1>Vous êtes hors ligne</h1>
+        <p>Soukly n'arrive pas à charger cette page. Vérifiez votre connexion, puis réessayez.</p>
+      </section>
+      <section lang="ar" data-lang="ar" hidden>
+        <h1>أنت غير متصل بالإنترنت</h1>
+        <p>تعذّر على سوقلي تحميل هذه الصفحة. تحقّق من اتصالك ثم أعد المحاولة.</p>
+      </section>
+      <section lang="en" data-lang="en" hidden>
+        <h1>You are offline</h1>
+        <p>Soukly cannot load this page. Check your connection, then try again.</p>
+      </section>
+      <button type="button" data-retry="fr">Réessayer</button>
+      <button type="button" data-retry="ar" hidden>أعد المحاولة</button>
+      <button type="button" data-retry="en" hidden>Try again</button>
+    </main>
+    <script>
+      (function () {
+        var match = /^\/(fr|ar|en)(\/|$)/.exec(location.pathname);
+        var lang = match ? match[1] : 'fr';
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.querySelectorAll('[data-lang], [data-retry]').forEach(function (element) {
+          var own = element.getAttribute('data-lang') || element.getAttribute('data-retry');
+          element.hidden = own !== lang;
+        });
+        document.querySelectorAll('[data-retry]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            location.reload();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
