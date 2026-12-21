@@ -2,15 +2,16 @@
 
 The Soukly app for Android and iOS (MOB-02), built with [Capacitor](https://capacitorjs.com) 9. It is an Angular application that bundles the same pages as the web site, without Native Federation: a store app starts from files packaged inside it.
 
-| What                | Where                                                                                                                                                                                                  |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Pages               | `@soukly/feature-account`, `@soukly/feature-catalog`, `@soukly/feature-publish`, lazy-loaded from the app's own files (`src/app/app.routes.ts`); same addresses as the web site, under `/{lang}/`      |
-| Layout and 404 page | `@soukly/layout`                                                                                                                                                                                       |
-| Translations        | copied from the libraries to `i18n/` (`assets` in `project.json`)                                                                                                                                      |
-| Native behaviour    | `src/app/native/`: splash screen hidden after the first page, light status bar, Android back button (history, then leaves the app from the home page), legal pages opened in the in-app browser        |
-| API address         | `app-config.json`, written at build time from `PUBLIC_BASE_URL` (`scripts/write-app-config.mjs`); `/api/…` calls go to that origin (`apiOriginInterceptor`), shared links use it too (`PUBLIC_ORIGIN`) |
-| Capacitor settings  | `capacitor.config.ts`: app id `tn.soukly.app` (**to be confirmed by Sofien before the first store upload, it can never change**), name "Soukly", brand indigo splash                                   |
-| Native projects     | `android/` and `ios/` (committed, written by the Capacitor CLI; iOS uses Swift Package Manager)                                                                                                        |
+| What                | Where                                                                                                                                                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages               | `@soukly/feature-account`, `@soukly/feature-catalog`, `@soukly/feature-publish`, lazy-loaded from the app's own files (`src/app/app.routes.ts`); same addresses as the web site, under `/{lang}/`                       |
+| Layout and 404 page | `@soukly/layout`                                                                                                                                                                                                        |
+| Translations        | copied from the libraries to `i18n/` (`assets` in `project.json`)                                                                                                                                                       |
+| Native behaviour    | `src/app/native/`: splash screen hidden after the first page, light status bar, Android back button (history, then leaves the app from the home page), legal pages opened in the in-app browser                         |
+| API address         | `app-config.json`, written at build time from `PUBLIC_BASE_URL` (`scripts/write-app-config.mjs`); `/api/…` calls go to that origin (`apiOriginInterceptor`), shared links use it too (`PUBLIC_ORIGIN`)                  |
+| App id and name     | `app-identity.json`, the only place where they are written: `tn.soukly.app` (**to be confirmed by Sofien before the first store upload, it can never change**), "Soukly"; read by Capacitor, Gradle and the iOS project |
+| Capacitor settings  | `capacitor.config.ts`: brand indigo splash, status bar                                                                                                                                                                  |
+| Native projects     | `android/` and `ios/` (committed, written by the Capacitor CLI; iOS uses Swift Package Manager)                                                                                                                         |
 
 ## Session (MOB-03)
 
@@ -36,7 +37,7 @@ The app is served from `https://localhost` on Android and `capacitor://localhost
 Links to the site open the app when it is installed, and the web site otherwise: `/{lang}/listings/{id}`, `/r/{ref}`, `/{lang}/account/verify-email`, `/{lang}/account/reset-password` and the Meta returns `/oauth/facebook/callback` and `/oauth/instagram/callback`. Everything else, the legal pages in particular, stays on the web.
 
 - The site proves the link between the domain and the app with `/.well-known/assetlinks.json` (Android) and `/.well-known/apple-app-site-association` (iOS), written by the frontend image at startup from `ANDROID_PACKAGE`, `ANDROID_CERT_SHA256` and `IOS_APP_IDS` (`frontend/docker/write-well-known.sh`, `infra/compose/.env.example`); empty variables, no files.
-- The host of the links is the one of `PUBLIC_BASE_URL`: `nx run mobile:cap-sync` writes it to `android/app/deep-links.properties` (intent filters with `autoVerify`) and `ios/App/App/DeepLinks.generated.xcconfig` (Associated Domains in `App.entitlements`), neither committed.
+- The host of the links is the one of `PUBLIC_BASE_URL`: `nx run mobile:cap-sync` writes it to `android/app/deep-links.properties` (intent filters with `autoVerify`) and `ios/App/App/App.generated.xcconfig` (Associated Domains in `App.entitlements`, with the app id as bundle identifier), neither committed. Run it before opening Xcode.
 - `DeepLinks` (`src/app/native/deep-links.ts`) maps the link of the App plugin's `appUrlOpen` to the same route of the app; an unknown address opens the home page.
 - Facebook and Instagram: "Connect" opens the Meta login in the in-app browser (`NativeExternalNavigation`; Meta refuses logins in a web view) and tells social-publisher (`app: true`, state `app.…`). The redirect to `/oauth/<network>/callback` opens the app, which ends the connection with its own session and closes the in-app browser. If the system shows the return page in the in-app browser instead, that page offers "Open the Soukly app", a `soukly://oauth/<network>/callback?…` link (URL scheme `soukly` on both platforms).
 
@@ -56,7 +57,7 @@ pnpm exec cap run android                                   # or straight to a r
 pnpm exec cap open ios                                      # Xcode (macOS): Run on a simulator
 ```
 
-`PUBLIC_BASE_URL` must be https (the app refuses mixed content): use the dev environment, whose `CORS_ALLOWED_ORIGINS` must include the two app origins. The debug build is signed with the local debug key only; release signing and store builds come with MOB-08. No keystore, certificate, `google-services.json` or `GoogleService-Info.plist` is ever committed (`.gitignore`).
+`PUBLIC_BASE_URL` must be https (the app refuses mixed content): use the dev environment, whose `CORS_ALLOWED_ORIGINS` must include the two app origins. The debug build is signed with the local debug key only; store builds are made by the `build-mobile` workflow (below). No keystore, certificate, `google-services.json` or `GoogleService-Info.plist` is ever committed (`.gitignore`).
 
 CI (`mobile-android`, `mobile-ios` in `.github/workflows/ci.yml`) syncs with a placeholder address and builds an Android debug APK and an unsigned iOS simulator app, to prove both projects compile.
 
@@ -75,6 +76,17 @@ pnpm dlx @capacitor/assets@4.0.0 generate --android --ios --assetPath assets \
 
 Run them again only when the brand changes, and commit the generated native resources.
 
+## Store release (MOB-08)
+
+`.github/workflows/build-mobile.yml`, by hand only, signs and uploads the store builds: Android App Bundle to the Google Play internal testing track, iOS archive to TestFlight. Never to production. The accounts, keys, secrets and store forms are listed in [`docs/mobile-release.md`](../../../docs/mobile-release.md), the store texts in [`docs/mobile-store-listing.md`](../../../docs/mobile-store-listing.md).
+
+- Version: `versionName` / `CFBundleShortVersionString` from the git tag, `versionCode` / `CFBundleVersion` from the run number (`scripts/release/mobile-version.sh`), given to Gradle as `-PsouklyVersionName` / `-PsouklyVersionCode` and to Xcode in `Signing.generated.xcconfig`. Local builds stay 1.0 (1).
+- Android signing: `android/app/build.gradle` signs a release build with the upload key only when `SOUKLY_UPLOAD_KEYSTORE` (and its passwords and alias) are set; otherwise the release build is unsigned.
+- iOS signing: the workflow writes `ios/App/App/Signing.generated.xcconfig` (manual signing, team, provisioning profile, version), included by `ios/App/App/App.xcconfig` for the App target only; locally, Xcode signs automatically with your own team.
+- Google Play upload: `scripts/play-upload.mjs` (Google Play Developer API, no dependency). Tests: `node --test apps/mobile/scripts/*.test.mjs` from `frontend/`.
+
+CI builds a release App Bundle signed with a throwaway key made in the job, to prove the signing path.
+
 ## Not yet in the app
 
-- Push (MOB-06), share (MOB-07), store release (MOB-08).
+- Push (MOB-06), share (MOB-07).

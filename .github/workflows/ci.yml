@@ -38,6 +38,7 @@ jobs:
           filters: |
             frontend:
               - 'frontend/**'
+              - 'scripts/release/mobile-version*'
               - '.github/**'
             mobile:
               - 'frontend/apps/mobile/**'
@@ -110,7 +111,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: gradle
           cache-dependency-path: frontend/apps/mobile/android/**/*.gradle*
       - run: pnpm install --frozen-lockfile
@@ -120,6 +121,27 @@ jobs:
       - name: Debug build (unsigned for release, debug key of the runner)
         working-directory: frontend/apps/mobile/android
         run: ./gradlew --no-daemon assembleDebug
+      # Store build path of build-mobile.yml (MOB-08) with a throwaway key made here: signing from
+      # environment variables, version from Gradle properties. Never uploaded.
+      - name: Release App Bundle signed with a throwaway key
+        working-directory: frontend/apps/mobile/android
+        run: |
+          export SOUKLY_UPLOAD_KEYSTORE="$RUNNER_TEMP/throwaway.jks"
+          SOUKLY_UPLOAD_KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+          export SOUKLY_UPLOAD_KEYSTORE_PASSWORD SOUKLY_UPLOAD_KEY_PASSWORD="$SOUKLY_UPLOAD_KEYSTORE_PASSWORD"
+          export SOUKLY_UPLOAD_KEY_ALIAS=ci
+          keytool -genkeypair -keystore "$SOUKLY_UPLOAD_KEYSTORE" -storetype PKCS12 \
+            -storepass "$SOUKLY_UPLOAD_KEYSTORE_PASSWORD" -alias ci -keyalg RSA -keysize 2048 \
+            -validity 1 -dname "CN=Soukly CI throwaway"
+          ./gradlew --no-daemon bundleRelease -PsouklyVersionCode=4242 -PsouklyVersionName=9.8.7
+          certificate="$(keytool -printcert -jarfile app/build/outputs/bundle/release/app-release.aab)"
+          grep -q 'CN=Soukly CI throwaway' <<< "$certificate"
+          rm -f "$SOUKLY_UPLOAD_KEYSTORE"
+      - name: Tests of the store build scripts
+        working-directory: .
+        run: |
+          node --test frontend/apps/mobile/scripts/*.test.mjs
+          bash scripts/release/mobile-version.test.sh
 
   mobile-ios:
     name: mobile-ios
@@ -167,7 +189,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: "21"
           cache: maven
           cache-dependency-path: backend/**/pom.xml
       # libvips command-line tools for the photo conversion of listing-service (ANN-02) and the Instagram versions of

@@ -12,5 +12,7 @@ capacitor-cordova-ios-plugins
 App/App/capacitor.config.json
 App/App/config.xml
 
-# Host of the deep links (MOB-05), written by scripts/write-app-config.mjs
-App/App/DeepLinks.generated.xcconfig
+# App id and host of the deep links (MOB-05), written by scripts/write-app-config.mjs
+App/App/App.generated.xcconfig
+# Release signing and version (MOB-08), written by the build-mobile workflow
+App/App/Signing.generated.xcconfig

@@ -15,7 +15,7 @@ frontend/   # Nx (pnpm only): apps shell, mfe-account, mfe-catalog, mfe-publish,
 backend/    # Maven: common, gateway (8080), user-service (8081), listing-service (8082), social-publisher (8083), e2e-tests (tests only)
 infra/      # vm/, edge/, compose/, backup/ (DEP-02 to DEP-04)
 docs/events/  # event contracts (listing-events.md, user-events.md, social-events.md)
-.github/workflows/  # ci.yml, build-images.yml, deploy-dev.yml, deploy-prod.yml
+.github/workflows/  # ci.yml, build-images.yml, build-mobile.yml, deploy-dev.yml, deploy-prod.yml
 docker-compose.yml  # local infrastructure (SETUP-02)
 ```
 
@@ -45,7 +45,7 @@ Before opening a PR, all these checks must be green for what you touched.
 ## Guardrails
 
 - Only work on the requested ticket; report what is out of scope instead of doing it.
-- Never create an automatic deployment: `build-images`, `deploy-dev` and `deploy-prod` stay `workflow_dispatch`.
+- Never create an automatic deployment: `build-images`, `build-mobile`, `deploy-dev` and `deploy-prod` stay `workflow_dispatch`.
 - No secret, token, password or `.env` file in the repository; only `.env.example` files.
 - Never log a token, a password or personal data; no personal data in texts published to social networks.
 - Never call the real Meta APIs in automated tests.

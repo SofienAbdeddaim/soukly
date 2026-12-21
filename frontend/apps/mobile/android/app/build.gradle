@@ -15,14 +15,29 @@ if (deepLinksFile.exists()) {
     deepLinksFile.withInputStream { deepLinks.load(it) }
 }
 
+// App id (MOB-08): written only in app-identity.json, shared with Capacitor and the iOS project.
+// The namespace below is the Java package of the code, not the store id: it can stay as it is
+// when the app id changes.
+def appIdentity = new groovy.json.JsonSlurper().parse(file('../../app-identity.json'))
+
+// Store version (MOB-08), given by the build-mobile workflow: versionName = git tag without "v",
+// versionCode = run number. Local builds keep 1 / "1.0".
+def souklyVersionCode = (project.findProperty('souklyVersionCode') ?: '1') as Integer
+def souklyVersionName = (project.findProperty('souklyVersionName') ?: '1.0') as String
+
+// Release signing (MOB-08) with the upload key of Google Play App Signing, only from environment
+// variables set by the build-mobile workflow from GitHub secrets; the keystore is never committed.
+// Without SOUKLY_UPLOAD_KEYSTORE, a release build is left unsigned.
+def uploadKeystore = System.getenv('SOUKLY_UPLOAD_KEYSTORE')
+
 android {
     namespace = "tn.soukly.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "tn.soukly.app"
+        applicationId appIdentity.appId
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode souklyVersionCode
+        versionName souklyVersionName
         manifestPlaceholders = [appLinksHost: deepLinks.getProperty('appLinksHost', 'soukly.invalid')]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -31,8 +46,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeystore) {
+            upload {
+                storeFile file(uploadKeystore)
+                storePassword System.getenv('SOUKLY_UPLOAD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('SOUKLY_UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('SOUKLY_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (uploadKeystore) {
+                signingConfig signingConfigs.upload
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
