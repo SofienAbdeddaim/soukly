@@ -1,0 +1,8 @@
+# Signing files and Firebase settings never go to the repository (MOB-02 guardrails, MOB-08).
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist

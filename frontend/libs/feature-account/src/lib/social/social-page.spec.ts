@@ -2,8 +2,12 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { LocaleService } from '@soukly/i18n';
-import { ExternalNavigation, SocialConnection } from '@soukly/social-data';
+import { LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
+import {
+  ExternalNavigation,
+  SOCIAL_CONNECT_AVAILABLE,
+  SocialConnection,
+} from '@soukly/social-data';
 import { ToastService } from '@soukly/ui';
 import { accountI18nTesting, accountTestingProviders } from '../testing/account-testing';
 import { SocialPage } from './social-page';
@@ -35,6 +39,7 @@ describe('SocialPage', () => {
     url = '/fr/account/social',
     connections: SocialConnection[] = [],
     lang: 'fr' | 'ar' = 'fr',
+    mobileApp = false,
   ) {
     go.mockReset();
     TestBed.configureTestingModule({
@@ -42,6 +47,12 @@ describe('SocialPage', () => {
       providers: [
         ...accountTestingProviders([{ path: `${lang}/account/social`, component: SocialPage }]),
         { provide: ExternalNavigation, useValue: { go } },
+        ...(mobileApp
+          ? [
+              { provide: SOCIAL_CONNECT_AVAILABLE, useValue: false },
+              { provide: PUBLIC_ORIGIN, useValue: 'https://soukly.example' },
+            ]
+          : []),
       ],
     });
     TestBed.inject(LocaleService).use(lang);
@@ -69,6 +80,40 @@ describe('SocialPage', () => {
     expect(instagram().textContent).toContain(
       'Compte professionnel (Business ou Créateur) requis. Vous le choisissez dans la fenêtre Facebook.',
     );
+  });
+
+  describe('in the mobile app, before MOB-05', () => {
+    it('asks to connect from the web site and hides the buttons that open Meta', async () => {
+      const { element, card, instagram } = await setup('/fr/account/social', [], 'fr', true);
+
+      expect(element().querySelector('[data-testid=connect-on-web]')?.textContent).toContain(
+        'connectez-vous sur soukly.example depuis un navigateur',
+      );
+      expect(card().dataset['state']).toBe('not-connected');
+      expect(card().querySelector('[data-testid=facebook-connect]')).toBeNull();
+      expect(instagram().querySelector('[data-testid=instagram-connect]')).toBeNull();
+    });
+
+    it('keeps the disconnection and the switch of a connected network', async () => {
+      const { card, instagram } = await setup(
+        '/ar/account/social',
+        [SFAX_AUTO, { ...SFAX_INSTAGRAM, status: 'NEEDS_RECONNECT' }],
+        'ar',
+        true,
+      );
+
+      expect(card().querySelector('[data-testid=facebook-change]')).toBeNull();
+      expect(card().querySelector('[data-testid=facebook-disconnect]')).not.toBeNull();
+      expect(card().querySelector('[data-testid=facebook-auto-share]')).not.toBeNull();
+      expect(instagram().querySelector('[data-testid=instagram-reconnect]')).toBeNull();
+    });
+  });
+
+  it('shows no notice about the web site on the web site', async () => {
+    const { element, card } = await setup();
+
+    expect(element().querySelector('[data-testid=connect-on-web]')).toBeNull();
+    expect(card().querySelector('[data-testid=facebook-connect]')).not.toBeNull();
   });
 
   it('starts an Instagram connection in the language of the page', async () => {

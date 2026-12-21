@@ -11,7 +11,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { problemCode } from '@soukly/auth';
-import { LocaleService } from '@soukly/i18n';
+import { LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import {
   BlockedListings,
   ExternalNavigation,
@@ -19,6 +19,7 @@ import {
   FacebookFailure,
   INSTAGRAM_RESULT_PARAM,
   InstagramFailure,
+  SOCIAL_CONNECT_AVAILABLE,
   SocialApi,
   SocialConnection,
   SocialNetwork,
@@ -79,6 +80,11 @@ export class SocialPage implements OnInit {
   private readonly locale = inject(LocaleService);
   private readonly toasts = inject(AccountToasts);
   private readonly navigation = inject(ExternalNavigation);
+
+  /** False in the mobile app until MOB-05: connecting a network is done on the web site. */
+  protected readonly canConnect = inject(SOCIAL_CONNECT_AVAILABLE);
+  /** Host of the web site, named in the notice of the mobile app ("soukly.tn"). */
+  protected readonly webHost = new URL(inject(PUBLIC_ORIGIN)).host;
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly connections = signal<SocialConnection[]>([]);

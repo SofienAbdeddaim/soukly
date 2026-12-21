@@ -7,14 +7,18 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 
 import org.springframework.test.web.reactive.server.EntityExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient.ResponseSpec;
 
 import com.soukly.gateway.support.GatewayIntegrationTest;
 
-// These tests use up the login, register, resend, password, email confirmation and search budgets of the shared
-// gateway context: a fresh context afterwards keeps later test classes (RoutingTests registers once) from getting a 429.
+// These tests use up the login, register, resend, password, email confirmation and search budgets of the gateway.
+// Their own context (the extra property changes the context cache key) keeps requests of the other test classes
+// (CorsTests and RoutingTests search) out of these budgets whatever the class order, and leaves the budgets of the
+// shared context untouched; it is closed afterwards.
+@TestPropertySource(properties = "soukly.test.context=rate-limit")
 @DirtiesContext
 class RateLimitTests extends GatewayIntegrationTest {
 

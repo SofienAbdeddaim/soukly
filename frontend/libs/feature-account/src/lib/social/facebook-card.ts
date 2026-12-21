@@ -25,15 +25,17 @@ import { NetworkCard } from './network-card';
           data-testid="facebook-card"
           data-state="needs-reconnect"
         >
-          <button
-            ui-button
-            type="button"
-            [loading]="busy()"
-            data-testid="facebook-reconnect"
-            (click)="connectRequested.emit()"
-          >
-            {{ 'account.social.facebook.reconnect' | transloco }}
-          </button>
+          @if (canConnect()) {
+            <button
+              ui-button
+              type="button"
+              [loading]="busy()"
+              data-testid="facebook-reconnect"
+              (click)="connectRequested.emit()"
+            >
+              {{ 'account.social.facebook.reconnect' | transloco }}
+            </button>
+          }
         </app-network-card>
       } @else {
         <app-network-card
@@ -44,16 +46,18 @@ import { NetworkCard } from './network-card';
           data-state="connected"
         >
           <div class="facebook-card__actions">
-            <button
-              ui-button
-              variant="ghost"
-              type="button"
-              [loading]="busy()"
-              data-testid="facebook-change"
-              (click)="connectRequested.emit()"
-            >
-              {{ 'account.social.facebook.change' | transloco }}
-            </button>
+            @if (canConnect()) {
+              <button
+                ui-button
+                variant="ghost"
+                type="button"
+                [loading]="busy()"
+                data-testid="facebook-change"
+                (click)="connectRequested.emit()"
+              >
+                {{ 'account.social.facebook.change' | transloco }}
+              </button>
+            }
             <button
               ui-button
               variant="ghost"
@@ -84,18 +88,22 @@ import { NetworkCard } from './network-card';
         data-testid="facebook-card"
         data-state="not-connected"
       >
-        <button
-          ui-button
-          cardAction
-          type="button"
-          [loading]="busy()"
-          aria-describedby="network-card-facebook"
-          data-testid="facebook-connect"
-          (click)="connectRequested.emit()"
-        >
-          {{ 'account.social.connect' | transloco }}
-        </button>
-        <p class="facebook-card__hint">{{ 'account.social.facebook.hint' | transloco }}</p>
+        @if (canConnect()) {
+          <button
+            ui-button
+            cardAction
+            type="button"
+            [loading]="busy()"
+            aria-describedby="network-card-facebook"
+            data-testid="facebook-connect"
+            (click)="connectRequested.emit()"
+          >
+            {{ 'account.social.connect' | transloco }}
+          </button>
+        }
+        @if (canConnect()) {
+          <p class="facebook-card__hint">{{ 'account.social.facebook.hint' | transloco }}</p>
+        }
       </app-network-card>
     }
   `,
@@ -133,6 +141,8 @@ export class FacebookCard {
   readonly connection = input<SocialConnection | null>(null);
   /** A connection is starting: the buttons that open Facebook wait. */
   readonly busy = input(false);
+  /** False in the mobile app until MOB-05: the buttons that open Meta are hidden. */
+  readonly canConnect = input(true);
   readonly connectRequested = output<void>();
   readonly disconnectRequested = output<void>();
   /** The preference "tick by default for every new listing" is being saved (SOC-03). */

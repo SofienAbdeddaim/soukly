@@ -189,7 +189,8 @@ Fill in each file. Every secret is generated separately for dev and for prod, fo
 | Variable | dev | prod |
 |---|---|---|
 | `ENV_NAME` | `dev` | `prod` |
-| `PUBLIC_BASE_URL`, `FRONT_BASE_URL`, `CORS_ALLOWED_ORIGINS` | `https://<DEV_HOST>` | `https://soukly.tn` |
+| `PUBLIC_BASE_URL`, `FRONT_BASE_URL` | `https://<DEV_HOST>` | `https://soukly.tn` |
+| `CORS_ALLOWED_ORIGINS` | `https://<DEV_HOST>,https://localhost,capacitor://localhost` | `https://soukly.tn,https://localhost,capacitor://localhost` |
 | `GATEWAY_TRUSTED_PROXIES` | `172.30.10.0/24` | `172.30.20.0/24` |
 | `JWT_SECRETS_DIR` | `/opt/soukly/dev/secrets` | `/opt/soukly/prod/secrets` |
 | `S3_ENDPOINT` | `http://garage:3900` | object storage S3 endpoint (section 5) |
@@ -256,8 +257,8 @@ nmap -Pn -p 1-65535 <vm-ip>                                       # only 22, 80,
    ```bash
    docker compose -p soukly-edge --env-file /opt/soukly/edge/.env -f infra/edge/compose.yml up -d --wait
    ```
-3. In `/opt/soukly/prod/.env`: `PUBLIC_BASE_URL`, `FRONT_BASE_URL` and `CORS_ALLOWED_ORIGINS`
-   set to `https://soukly.tn`, then restart the prod stack (same `up -d --wait` command). Do the
+3. In `/opt/soukly/prod/.env`: `PUBLIC_BASE_URL`, `FRONT_BASE_URL` and the first origin of
+   `CORS_ALLOWED_ORIGINS` set to `https://soukly.tn` (keep the two mobile app origins), then restart the prod stack (same `up -d --wait` command). Do the
    same in the dev file if dev moved, and update the Garage CORS origin by running the dev stack
    again (`garage-init` applies the new `PUBLIC_BASE_URL`).
 4. Update the addresses declared in the Meta apps (SOC-01, SOC-02): site URL, OAuth redirect

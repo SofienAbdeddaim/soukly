@@ -16,7 +16,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
-import { LocalePathPipe, LocaleService, localizePath } from '@soukly/i18n';
+import { LocalePathPipe, LocaleService, localizePath, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { ListingsApi, OwnListingCard } from '@soukly/listing-data';
 import { RetryFailure, SocialNetwork } from '@soukly/social-data';
 import { ToastService, UiAlert, UiButton, UiSkeleton, UiToastType } from '@soukly/ui';
@@ -82,6 +82,7 @@ export class MyListingsPage {
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
+  private readonly publicOrigin = inject(PUBLIC_ORIGIN);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly tab = toSignal(
@@ -249,7 +250,7 @@ export class MyListingsPage {
 
   /** Web Share API when the device has one, else the link is copied with a toast. */
   private async share(card: OwnListingCard): Promise<void> {
-    const url = `${this.document.location.origin}${localizePath(
+    const url = `${this.publicOrigin}${localizePath(
       `/listings/${encodeURIComponent(card.id)}`,
       this.locale.lang(),
     )}`;
