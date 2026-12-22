@@ -77,9 +77,9 @@ public class FacebookPublisher {
     private final AtomicBoolean running = new AtomicBoolean();
 
     FacebookPublisher(SocialPostRepository posts, HouseProperties house, SocialConnectionRepository connections,
-            ConnectionHealth connectionHealth, FacebookGraphClient facebook, FacebookProperties facebookProperties,
-            FacebookPostingProperties properties, CaptionBuilder captions, ReferentialLabels labels,
-            PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
+            ConnectionHealth connectionHealth, PostOutcomeEvents events, FacebookGraphClient facebook,
+            FacebookProperties facebookProperties, FacebookPostingProperties properties, CaptionBuilder captions,
+            ReferentialLabels labels, PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
         this.posts = posts;
         this.channel = posts.channel();
         this.house = house;
@@ -96,7 +96,7 @@ public class FacebookPublisher {
         this.limiter = channel == PostChannel.HOUSE
                 ? new PublishRateLimiter(house.pageInterval(), house.callsPerMinute(), clock)
                 : new PublishRateLimiter(properties.pageInterval(), properties.callsPerMinute(), clock);
-        this.attempts = new PostAttempts(Network.FACEBOOK, posts, metrics, properties.retryDelays(), clock);
+        this.attempts = new PostAttempts(Network.FACEBOOK, posts, metrics, events, properties.retryDelays(), clock);
     }
 
     /** What a run did. */
@@ -173,6 +173,7 @@ public class FacebookPublisher {
             String postId = facebook.createPost(page.externalId(), page.token(), message, photoIds);
             limiter.posted(page.externalId());
             posts.markPublished(post.id(), page.externalId(), postId, permalink(postId, page.token()));
+            attempts.published(post);
             metrics.entered(channel, Network.FACEBOOK, PostStatus.PUBLISHED);
             metrics.published(channel, Network.FACEBOOK, "published", elapsed(start));
             log.info("Listing {} published on Facebook{} with {} photo(s)", post.listingId(),

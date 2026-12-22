@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { BottomNav, Footer, Header, SkipLink } from '@soukly/layout';
 import { UiSkeleton } from '@soukly/ui';
 import { RemoteLoading } from './federation/remote-loading';
-import { BottomNav } from './layout/bottom-nav/bottom-nav';
-import { Footer } from './layout/footer/footer';
-import { Header } from './layout/header/header';
-import { SkipLink } from './layout/skip-link/skip-link';
+import { InstallBanner } from './pwa/install-banner';
 
-/** Common layout: header, content area where the remotes are rendered, footer, mobile bar. */
+/**
+ * Common layout: header, content area where the remotes are rendered, footer, mobile bar, and the
+ * offer to install the app (MOB-01).
+ */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, UiSkeleton, SkipLink, Header, Footer, BottomNav],
+  imports: [RouterOutlet, UiSkeleton, SkipLink, Header, Footer, BottomNav, InstallBanner],
   template: `
     <div class="flex min-h-dvh flex-col pb-16 md:pb-0">
       <app-skip-link />
@@ -37,6 +38,7 @@ import { SkipLink } from './layout/skip-link/skip-link';
       </main>
       <app-footer />
       <app-bottom-nav />
+      <app-install-banner />
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

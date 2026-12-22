@@ -77,7 +77,7 @@ class SocialReconnectEmailTests extends IntegrationTest {
 
         send(event);
         send(event);
-        send(envelope(UUID.randomUUID(), "social.post.failed", member, "{ \"network\": \"FACEBOOK\" }"));
+        send(envelope(UUID.randomUUID(), "social.something-else", member, "{ \"network\": \"FACEBOOK\" }"));
         UUID marker = UUID.randomUUID();
         send(needsReconnect(marker, member, "FACEBOOK", null));
 

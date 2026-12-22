@@ -56,6 +56,20 @@ describe('SocialApi', () => {
     expect(await url).toBe('https://www.facebook.com/dialog');
   });
 
+  it('tells social-publisher that a connection starts in the mobile app', async () => {
+    const facebook = api.connectFacebook('fr', true);
+    const start = http.expectOne('/api/social/facebook/connect');
+    expect(start.request.body).toEqual({ lang: 'fr', app: true });
+    start.flush({ authorizeUrl: 'https://www.facebook.com/dialog' });
+    await facebook;
+
+    const instagram = api.connectInstagram('en', true);
+    const instagramStart = http.expectOne('/api/social/instagram/connect');
+    expect(instagramStart.request.body).toEqual({ lang: 'en', app: true });
+    instagramStart.flush({ authorizeUrl: 'https://www.facebook.com/dialog' });
+    await instagram;
+  });
+
   it('forwards the redirect of Facebook and tells a connection from a choice', async () => {
     const redirect = { code: 'the-code', state: 'the-state', error: null };
     const connected = api.facebookCallback(redirect);

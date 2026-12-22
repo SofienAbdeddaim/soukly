@@ -1,11 +1,7 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
 import { withLangPrefix } from '@soukly/i18n';
-import { FACEBOOK_CALLBACK_PATH, INSTAGRAM_CALLBACK_PATH } from '@soukly/social-data';
+import { NotFound, entryRoutes } from '@soukly/layout';
 import { loadRemoteRoutes } from './federation/load-remote-routes';
-import { NotFound } from './not-found/not-found';
-import { FacebookCallback, preferredLangGuard } from './oauth/facebook-callback';
-import { InstagramCallback } from './oauth/instagram-callback';
-import { SHORT_REF_PATH, ShortRefRedirect } from './short-ref/short-ref-redirect';
 
 /**
  * Routes of the shell, under the language prefix: "/fr/account/login", "/ar/publish/new"…
@@ -14,25 +10,12 @@ import { SHORT_REF_PATH, ShortRefRedirect } from './short-ref/short-ref-redirect
  * unknown one reaches the shell and shows its 404 page. The return routes of Facebook
  * (`/oauth/facebook/callback`, SOC-01) and Instagram (`/oauth/instagram/callback`, SOC-02) are
  * pages without a prefix, since a single redirect URI per network is declared at Meta, with the
- * short address of a listing (`/r/{ref}`, SOC-05), written in the Instagram captions.
+ * short address of a listing (`/r/{ref}`, SOC-05), written in the Instagram captions: all three
+ * come from `entryRoutes` of @soukly/layout, shared with the mobile app (MOB-05).
  */
 export function createShellRoutes(): Routes {
   return [
-    {
-      path: FACEBOOK_CALLBACK_PATH,
-      component: FacebookCallback,
-      canActivate: [preferredLangGuard],
-    },
-    {
-      path: INSTAGRAM_CALLBACK_PATH,
-      component: InstagramCallback,
-      canActivate: [preferredLangGuard],
-    },
-    {
-      path: `${SHORT_REF_PATH}/:ref`,
-      component: ShortRefRedirect,
-      canActivate: [preferredLangGuard],
-    },
+    ...entryRoutes(),
     ...withLangPrefix([
       { matcher: catalogPaths, loadChildren: loadRemoteRoutes('mfe-catalog') },
       { path: 'account', loadChildren: loadRemoteRoutes('mfe-account') },

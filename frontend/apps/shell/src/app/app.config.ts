@@ -12,6 +12,7 @@ import { acceptLanguageInterceptor, AlternateLinks, provideI18n } from '@soukly/
 import { createShellRoutes } from './app.routes';
 import { SHELL_ROUTES } from './shell-routes';
 import { FEDERATION } from './federation/remote-module-loader';
+import { provideServiceWorker } from './pwa/service-worker';
 
 export function createAppConfig(federation: NativeFederationResult | null): ApplicationConfig {
   return {
@@ -25,6 +26,7 @@ export function createAppConfig(federation: NativeFederationResult | null): Appl
       provideI18n(),
       provideAuth(),
       provideAppInitializer(() => inject(AlternateLinks).start()),
+      provideServiceWorker(),
       { provide: SHELL_ROUTES, useValue: createShellRoutes },
       { provide: FEDERATION, useValue: federation },
     ],

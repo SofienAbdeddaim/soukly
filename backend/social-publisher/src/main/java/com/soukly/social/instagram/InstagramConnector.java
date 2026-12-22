@@ -52,15 +52,16 @@ public class InstagramConnector {
     }
 
     /**
-     * Starts a connection: the URL of the login dialog, with a new single-use state. The configuration carries the
+     * Starts a connection: the URL of the login dialog, with a new single-use state (marked when it
+     * starts in the mobile app, MOB-05). The configuration carries the
      * permissions and the choice of the account, so no {@code scope}; it gives a system-user token, which comes only
      * with the authorization code grant ({@code override_default_response_type}).
      */
-    public String start(UUID userId, String lang) {
+    public String start(UUID userId, String lang, boolean fromApp) {
         if (!properties.configured()) {
             throw new NetworkNotConfiguredException(Network.INSTAGRAM);
         }
-        String state = states.create(userId, Network.INSTAGRAM, lang, properties.stateTtl());
+        String state = states.create(userId, Network.INSTAGRAM, lang, properties.stateTtl(), fromApp);
         return UriComponentsBuilder.fromUri(properties.dialogBaseUrl())
                 .path("/" + properties.graphVersion() + "/dialog/oauth")
                 .queryParam("client_id", properties.appId())

@@ -99,6 +99,7 @@ services:
       GATEWAY_TRUSTED_PROXIES: ${GATEWAY_TRUSTED_PROXIES:?GATEWAY_TRUSTED_PROXIES is not set}
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
       RATE_LIMIT_SEARCH_PER_MINUTE: ${RATE_LIMIT_SEARCH_PER_MINUTE:-120}
+      RATE_LIMIT_VIEWS_PER_MINUTE: ${RATE_LIMIT_VIEWS_PER_MINUTE:-60}
     networks:
       default:
       edge:
@@ -139,6 +140,9 @@ services:
       JWT_PREVIOUS_PUBLIC_KEY_PATH: ${JWT_PREVIOUS_KEY_ID:+/run/secrets/jwt/jwt-previous-public.pem}
       REFRESH_COOKIE_SECURE: "true"
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is not set}
+      # Push notifications (MOB-06): path of the Firebase service account key in the container, for example
+      # /run/secrets/jwt/firebase-service-account.json (file copied next to the JWT keys). Empty: push turned off.
+      FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
     volumes:
       # Keys generated on the VM by infra/vm/gen-jwt-keys.sh <env>.
       - ${JWT_SECRETS_DIR:?JWT_SECRETS_DIR is not set}:/run/secrets/jwt:ro
@@ -229,6 +233,10 @@ services:
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL is not set}
       # Contact address of the legal pages (LEG-01); empty: privacy@<host of PUBLIC_BASE_URL>
       LEGAL_CONTACT_EMAIL: ${LEGAL_CONTACT_EMAIL:-}
+      # Association files of the mobile app (MOB-05); empty: not served (404)
+      ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
+      ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
+      IOS_APP_IDS: ${IOS_APP_IDS:-}
     networks:
       default:
       edge:

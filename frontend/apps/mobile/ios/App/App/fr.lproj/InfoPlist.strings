@@ -1,0 +1,4 @@
+/* Permission texts of the photo step (MOB-04), shown by iOS in the language of the phone. */
+"NSCameraUsageDescription" = "Soukly utilise l’appareil photo pour prendre les photos de vos annonces.";
+"NSPhotoLibraryUsageDescription" = "Soukly ouvre vos photos pour que vous puissiez les ajouter à vos annonces.";
+"NSPhotoLibraryAddUsageDescription" = "Soukly n’enregistre jamais de photos dans votre photothèque.";

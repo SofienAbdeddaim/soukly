@@ -85,9 +85,10 @@ public class InstagramPublisher {
     private final AtomicBoolean running = new AtomicBoolean();
 
     InstagramPublisher(SocialPostRepository posts, HouseProperties house, SocialConnectionRepository connections,
-            ConnectionHealth connectionHealth, InstagramGraphClient instagram, InstagramProperties instagramProperties,
-            InstagramPostingProperties properties, CaptionBuilder captions, ReferentialLabels labels,
-            PhotoVariantService variants, PostMetrics metrics, TransactionTemplate transactions, Clock clock) {
+            ConnectionHealth connectionHealth, PostOutcomeEvents events, InstagramGraphClient instagram,
+            InstagramProperties instagramProperties, InstagramPostingProperties properties, CaptionBuilder captions,
+            ReferentialLabels labels, PhotoVariantService variants, PostMetrics metrics,
+            TransactionTemplate transactions, Clock clock) {
         this.posts = posts;
         this.channel = posts.channel();
         this.house = house;
@@ -102,7 +103,7 @@ public class InstagramPublisher {
         this.metrics = metrics;
         this.transactions = transactions;
         this.clock = clock;
-        this.attempts = new PostAttempts(Network.INSTAGRAM, posts, metrics, properties.retryDelays(), clock);
+        this.attempts = new PostAttempts(Network.INSTAGRAM, posts, metrics, events, properties.retryDelays(), clock);
     }
 
     /** What a run did. */
@@ -185,6 +186,7 @@ public class InstagramPublisher {
             }
             String mediaId = instagram.publish(account.externalId(), account.token(), container);
             posts.markPublished(post.id(), account.externalId(), mediaId, permalink(mediaId, account.token()));
+            attempts.published(post);
             metrics.entered(channel, Network.INSTAGRAM, PostStatus.PUBLISHED);
             metrics.published(channel, Network.INSTAGRAM, "published", FacebookPublisher.elapsed(start));
             log.info("Listing {} published on Instagram{} with {} photo(s)", post.listingId(),

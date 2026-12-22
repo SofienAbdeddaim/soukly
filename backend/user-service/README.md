@@ -127,6 +127,14 @@ with `Cache-Control: no-store` and the cookie
 - **Logout** revokes the family of the cookie and deletes the cookie, `204` even without a cookie.
 - **CSRF**: on top of `SameSite=Strict`, `refresh` and `logout` require an `Origin` header equal to one of
   `ALLOWED_ORIGINS` (the CORS origins of the gateway); a missing or other origin gets `403` before the cookie is read.
+- **Mobile app** (MOB-03): in the Capacitor app the cookie is cross-site for the API and unreliable (Safari ITP), so
+  `login`, `refresh`, `logout`, `password/reset` and `POST /users/me/password` accept `X-Soukly-Client: mobile`. It is
+  honoured only when `Origin` is one of `MOBILE_APP_ORIGINS` that is also in `ALLOWED_ORIGINS` (else `403
+  forbidden-origin`). The response then sets **no cookie** and returns the new refresh token in the body
+  (`refreshToken`); `refresh` and `logout` read it from the body (`{"refreshToken": "..."}`), never from a cookie, and
+  `me/password` reads it from its body to keep this device signed in. Rotation, reuse detection and lifetime are the
+  same as above. The app keeps the token in the device secure storage (iOS Keychain, Android Keystore). Without the
+  header nothing changes: the web flow never returns the refresh token in a body.
 - **First login** (AUTH-03): `firstLogin` is `true` on the very first successful login of an account only, so the
   front end shows its optional welcome screen once; it is always `false` on a refresh. Every successful login sets
   `users.last_login_at` (`NULL` until the first one); failed and refused logins do not.
@@ -290,6 +298,7 @@ type.
 | `REFRESH_COOKIE_PATH`                                 | `/api/users`                                         | cookie path seen by the browser (the gateway removes `/api`)                    |
 | `REFRESH_COOKIE_SECURE`                               | `true`                                               | `Secure` attribute of the cookie, see below                                     |
 | `ALLOWED_ORIGINS`                                     | `CORS_ALLOWED_ORIGINS`, else `http://localhost:4200` | origins allowed on `refresh`, `logout`, `password/reset` and `DELETE /users/me` |
+| `MOBILE_APP_ORIGINS`                                  | `https://localhost,capacitor://localhost`            | origins of the mobile app allowed to use `X-Soukly-Client: mobile` (MOB-03)     |
 | `KAFKA_BOOTSTRAP_SERVERS`                             | `localhost:19092`                                    | Kafka API of Redpanda (listing and user events)                                 |
 | `INTERNAL_API_TOKEN`                                  | empty (internal endpoints refused)                   | shared token of `/internal/**` (CATA-03)                                        |
 | `PASSWORD_RESET_TOKEN_TTL`                            | `1h`                                                 | validity of a password reset link (AUTH-04)                                     |

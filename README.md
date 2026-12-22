@@ -11,22 +11,23 @@ All documentation, comments, commits and PR descriptions in this repository are 
 
 ## Prerequisites and pinned versions
 
-| Tool                                      | Version                                                                          |
-| ----------------------------------------- | -------------------------------------------------------------------------------- |
-| Node.js                                   | 24 LTS (`frontend/.nvmrc`); 22.12 minimum                                        |
-| pnpm                                      | 10.28.0 (`packageManager` in `frontend/package.json`); npm and yarn are not used |
-| Nx                                        | 23.3.0                                                                           |
-| Angular (devkit, schematics, build, CLI)  | 22.2.2                                                                           |
-| Angular (framework, CDK)                  | 22.2.3                                                                           |
-| Tailwind CSS                              | 4.3.3                                                                            |
-| Transloco (`@jsverse/transloco`)          | 8.4.0                                                                            |
-| angular-eslint                            | 22.6.0                                                                           |
-| TypeScript                                | 6.0.x                                                                            |
-| Java                                      | 21                                                                               |
-| Maven                                     | 3.9.16 through the Maven Wrapper (`backend/mvnw`)                                |
-| Spring Boot                               | 4.0.8                                                                            |
-| Spring Cloud                              | 2025.1.3                                                                         |
-| libvips tools (photos of listing-service) | 8.15 (`apt install libvips-tools`; `brew install vips` on macOS)                 |
+| Tool                                      | Version                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Node.js                                   | 24 LTS (`frontend/.nvmrc`); 22.12 minimum for the web apps, 24 for the Capacitor CLI         |
+| Capacitor (mobile app)                    | 9.2.0 (core, CLI, android, ios); plugins 9.0.2; Xcode 27+, Android Studio 2026.1.4+, Java 21 |
+| pnpm                                      | 10.28.0 (`packageManager` in `frontend/package.json`); npm and yarn are not used             |
+| Nx                                        | 23.3.0                                                                                       |
+| Angular (devkit, schematics, build, CLI)  | 22.2.2                                                                                       |
+| Angular (framework, CDK)                  | 22.2.3                                                                                       |
+| Tailwind CSS                              | 4.3.3                                                                                        |
+| Transloco (`@jsverse/transloco`)          | 8.4.0                                                                                        |
+| angular-eslint                            | 22.6.0                                                                                       |
+| TypeScript                                | 6.0.x                                                                                        |
+| Java                                      | 21                                                                                           |
+| Maven                                     | 3.9.16 through the Maven Wrapper (`backend/mvnw`)                                            |
+| Spring Boot                               | 4.0.8                                                                                        |
+| Spring Cloud                              | 2025.1.3                                                                                     |
+| libvips tools (photos of listing-service) | 8.15 (`apt install libvips-tools`; `brew install vips` on macOS)                             |
 
 Nx and Angular versions are pinned (no `^`). No milestone or RC version is used.
 
@@ -46,21 +47,23 @@ pnpm nx run-many -t i18n-check   # same translation keys in fr, ar and en, for e
 pnpm prettier --check .
 ```
 
-| Project                                      | Role                                                                                                                                                      | Commands                                                                                                                                     |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `libs/auth` (`@soukly/auth`)                 | front-end session: `AuthService` (access token in memory), `authInterceptor`, `authGuard`, session restore ([README](frontend/libs/auth/README.md))       | `pnpm nx test auth`, `pnpm nx lint auth`                                                                                                     |
-| `libs/i18n` (`@soukly/i18n`)                 | languages, URL prefix, Transloco setup, `price`/`localDate`/`relativeTime` pipes ([README](frontend/libs/i18n/README.md))                                 | `pnpm nx test i18n`, `pnpm nx lint i18n`                                                                                                     |
-| `libs/listing-data` (`@soukly/listing-data`) | listing API clients (drafts, photos, referentials), photo reduction before upload, test fixtures ([README](frontend/libs/listing-data/README.md))         | `pnpm nx test listing-data`, `pnpm nx lint listing-data`                                                                                     |
-| `libs/social-data` (`@soukly/social-data`)   | social-publisher API client (connections, Facebook connection and Page choice), routes of the OAuth return ([README](frontend/libs/social-data/README.md)) | `pnpm nx test social-data`, `pnpm nx lint social-data` |
-| `libs/ui` (`@soukly/ui`)                     | design system: tokens, Tailwind theme, fonts, base components, RTL lint rule ([README](frontend/libs/ui/README.md))                                       | `pnpm nx test ui`, `pnpm nx lint ui`                                                                                                         |
-| `apps/ui-showcase`                           | visual check page of the components in LTR and RTL, never deployed                                                                                        | `pnpm nx serve ui-showcase` (http://localhost:4200), `pnpm nx test ui-showcase` (axe test)                                                   |
-| `apps/shell`                                 | host: header, footer, mobile bottom bar, loading of the remotes, error and 404 pages                                                                      | `pnpm nx serve shell` (http://localhost:4200)                                                                                                |
-| `apps/mfe-account`                           | remote, account area (AUTH): registration, email verification, login, welcome screen, forgotten password, my listings, profile and account deletion       | `pnpm nx serve mfe-account` (http://localhost:4201)                                                                                          |
-| `apps/mfe-catalog`                           | remote, home page, search results with filters (CATA-02) and listing page with contact (CATA-03)                                                          | `pnpm nx serve mfe-catalog` (http://localhost:4202)                                                                                          |
-| `apps/mfe-publish`                           | remote, publishing and management of listings (ANN, SOC): publish form in 5 steps and its confirmation (ANN-04), dev server proxies `/api` to the gateway | `pnpm nx serve mfe-publish` (http://localhost:4203)                                                                                          |
-| `apps/shell-e2e`                             | Playwright end-to-end tests of the shell and its remotes (Chromium)                                                                                       | `pnpm nx e2e shell-e2e` (starts the 4 dev servers, fakes the API), `pnpm nx run shell-e2e:e2e-stack` (against the local back end, see below) |
-| `tools/i18n-check`                           | translation key check, run by the `i18n-check` target of the shell and of each remote                                                                     | `pnpm nx run-many -t i18n-check`, `pnpm nx test i18n-check`                                                                                  |
-| `legal/`, `tools/build-legal`                | legal pages (LEG-01): Markdown texts and their generator to static HTML, see [Legal pages](#legal-pages)                                                  | `pnpm nx build build-legal` (into `dist/legal`), `pnpm nx test build-legal`                                                                  |
+| Project                                                                | Role                                                                                                                                                                                                           | Commands                                                                                                                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `libs/auth` (`@soukly/auth`)                                           | front-end session: `AuthService` (access token in memory), `authInterceptor`, `authGuard`, session restore ([README](frontend/libs/auth/README.md))                                                            | `pnpm nx test auth`, `pnpm nx lint auth`                                                                                                     |
+| `libs/i18n` (`@soukly/i18n`)                                           | languages, URL prefix, Transloco setup, `price`/`localDate`/`relativeTime` pipes ([README](frontend/libs/i18n/README.md))                                                                                      | `pnpm nx test i18n`, `pnpm nx lint i18n`                                                                                                     |
+| `libs/listing-data` (`@soukly/listing-data`)                           | listing API clients (drafts, photos, referentials), photo reduction before upload, test fixtures ([README](frontend/libs/listing-data/README.md))                                                              | `pnpm nx test listing-data`, `pnpm nx lint listing-data`                                                                                     |
+| `libs/social-data` (`@soukly/social-data`)                             | social-publisher API client (connections, Facebook connection and Page choice), routes of the OAuth return ([README](frontend/libs/social-data/README.md))                                                     | `pnpm nx test social-data`, `pnpm nx lint social-data`                                                                                       |
+| `libs/layout` (`@soukly/layout`)                                       | app chrome shared by the shell and the mobile app: header, footer, mobile bottom bar, skip link, and the root translations (`i18n/`) ([README](frontend/libs/layout/README.md))                                | `pnpm nx test layout`, `pnpm nx lint layout`                                                                                                 |
+| `libs/feature-account`, `libs/feature-catalog`, `libs/feature-publish` | pages and routes of the 3 remotes, with their translation scope (`i18n/<scope>/`); the remotes expose them through federation, the mobile app bundles them ([README](frontend/libs/feature-catalog/README.md)) | `pnpm nx test feature-catalog` (same for the others)                                                                                         |
+| `libs/ui` (`@soukly/ui`)                                               | design system: tokens, Tailwind theme, fonts, base components, RTL lint rule ([README](frontend/libs/ui/README.md))                                                                                            | `pnpm nx test ui`, `pnpm nx lint ui`                                                                                                         |
+| `apps/ui-showcase`                                                     | visual check page of the components in LTR and RTL, never deployed                                                                                                                                             | `pnpm nx serve ui-showcase` (http://localhost:4200), `pnpm nx test ui-showcase` (axe test)                                                   |
+| `apps/shell`                                                           | host: layout of `@soukly/layout`, loading of the remotes, error and 404 pages, OAuth return pages, PWA                                                                                                         | `pnpm nx serve shell` (http://localhost:4200)                                                                                                |
+| `apps/mfe-account`                                                     | remote exposing `@soukly/feature-account`, account area (AUTH): registration, email verification, login, welcome screen, forgotten password, my listings, profile and account deletion                         | `pnpm nx serve mfe-account` (http://localhost:4201)                                                                                          |
+| `apps/mfe-catalog`                                                     | remote exposing `@soukly/feature-catalog`, home page, search results with filters (CATA-02) and listing page with contact (CATA-03)                                                                            | `pnpm nx serve mfe-catalog` (http://localhost:4202)                                                                                          |
+| `apps/mfe-publish`                                                     | remote exposing `@soukly/feature-publish`, publishing and management of listings (ANN, SOC): publish form in 5 steps and its confirmation (ANN-04), dev server proxies `/api` to the gateway                   | `pnpm nx serve mfe-publish` (http://localhost:4203)                                                                                          |
+| `apps/shell-e2e`                                                       | Playwright end-to-end tests of the shell and its remotes (Chromium)                                                                                                                                            | `pnpm nx e2e shell-e2e` (starts the 4 dev servers, fakes the API), `pnpm nx run shell-e2e:e2e-stack` (against the local back end, see below) |
+| `tools/i18n-check`                                                     | translation key check, run by the `i18n-check` target of `layout` and of each feature library                                                                                                                  | `pnpm nx run-many -t i18n-check`, `pnpm nx test i18n-check`                                                                                  |
+| `legal/`, `tools/build-legal`                                          | legal pages (LEG-01): Markdown texts and their generator to static HTML, see [Legal pages](#legal-pages)                                                                                                       | `pnpm nx build build-legal` (into `dist/legal`), `pnpm nx test build-legal`                                                                  |
 
 The `@soukly/<lib>` aliases point to `libs/<lib>/src/index.ts` (`tsconfig.base.json`).
 
@@ -84,11 +87,11 @@ new account. Never rename a page: the addresses are declared to Meta.
 **Addresses to declare to Meta** (app settings, SOC-01), with the host of `PUBLIC_BASE_URL` (`DEV_HOST` during the
 review, then the prod host):
 
-| Meta field                    | Address                                  |
-| ----------------------------- | ---------------------------------------- |
-| Privacy policy URL            | `https://<PROD_HOST>/fr/legal/privacy`       |
-| User data deletion (URL)      | `https://<PROD_HOST>/fr/legal/data-deletion` |
-| Terms of service URL          | `https://<PROD_HOST>/fr/legal/terms`         |
+| Meta field               | Address                                      |
+| ------------------------ | -------------------------------------------- |
+| Privacy policy URL       | `https://<PROD_HOST>/fr/legal/privacy`       |
+| User data deletion (URL) | `https://<PROD_HOST>/fr/legal/data-deletion` |
+| Terms of service URL     | `https://<PROD_HOST>/fr/legal/terms`         |
 
 After each production deployment, these 3 addresses must answer `200`.
 
@@ -123,6 +126,28 @@ pnpm nx serve mfe-publish    # 4203
   ```
 
   The tests register new accounts, read the verification link in Mailpit (`http://localhost:8025`) and log in through the gateway.
+
+### Installable web app (PWA)
+
+The site can be added to the home screen of a phone (MOB-01). The files live in `frontend/apps/shell/public`:
+
+- `manifest.webmanifest` and `icons/`: name, colours and icons. The icons are drawn from the brand fonts by `node tools/pwa-icons/render-icons.mjs` (from `frontend/`; set `CHROMIUM_EXECUTABLE_PATH` to use a Chromium already installed); run it again only when the brand changes.
+- `sw.js`: a hand-written service worker, registered by the shell in production builds only (`pnpm nx serve` never installs it). Pages are always fetched from the network first, files with a content hash are served from its cache, other static files (federation manifest, `remoteEntry.json`, translations) come from the network with the cache as fallback. `/api/**`, `/oauth/**`, `/r/**`, other origins and `no-store` responses are never cached. Offline, a page that cannot load shows `offline.html` in the language of its URL.
+- To change its behaviour, edit `sw.js` and bump `VERSION`: browsers install the new file at their next visit and delete the old caches.
+- **Emergency**: to remove the service worker from every browser, replace `sw.js` by a file that only runs `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', () => self.registration.unregister());`, then deploy.
+- To try it locally: `pnpm nx run-many -t build -p shell mfe-account mfe-catalog mfe-publish`, then `pnpm nx serve-static shell` (with the remotes served on their ports), and open Chrome DevTools > Application.
+- The install banner appears from the second visit, outside the publish form and the account screens; "Not now" hides it for 30 days.
+
+### Mobile app (Capacitor)
+
+`frontend/apps/mobile` (MOB-02) bundles the pages of the feature libraries and `@soukly/layout` into an Android and iOS app, without federation. See [apps/mobile/README.md](frontend/apps/mobile/README.md) for the build, the run on an emulator and the icons.
+
+```bash
+cd frontend
+pnpm nx serve mobile                                              # the app's web bundle in a browser, http://localhost:4300
+PUBLIC_BASE_URL=https://<host> pnpm nx run mobile:cap-sync        # production build + app-config.json + cap sync
+pnpm nx run shell-e2e:e2e-mobile                                  # Playwright, phone viewport, faked API
+```
 
 ### Backend
 
@@ -202,6 +227,7 @@ Listings of Soukly (package `com.soukly.listing`, database `soukly_listing`): th
 | `PATCH /api/listings/{id}` (JWT, JSON Merge Patch, `If-Match`)                            | `200` + `ETag`, `400`, `401`, `404`, `412` `version-conflict`, `428`  |
 | `GET /api/listings/{id}` (public, owner's JWT for the full view)                          | `200`, `404` (draft of another account), `410` `listing-gone`         |
 | `POST /api/listings/{id}/contact` (JWT)                                                   | `200` `{ phone }`, `401`, `404`, `409` own listing, `410`, `429`      |
+| `POST /api/listings/{id}/views` (public, `X-Visitor-Id` or JWT)                           | `204` counted or not, `401` invalid token, `429`                      |
 | `POST /api/listings/{id}/photos` (JWT)                                                    | `201` presigned upload URL, `400`, `404`, `409` `photo-limit-reached` |
 | `POST /api/listings/{id}/photos/{photoId}/complete` (JWT)                                 | `200` READY photo, `400` `photo-rejected`, `404`                      |
 | `PUT /api/listings/{id}/photos/order`, `DELETE /api/listings/{id}/photos/{photoId}` (JWT) | `200`, `400`, `404` / `204`, `404`                                    |
@@ -212,19 +238,19 @@ listing-service validates the access tokens again with the rules of the gateway,
 
 Social networks of Soukly (package `com.soukly.social`, database `soukly_social`): the connection of a Facebook Page (SOC-01) through Facebook Login and of an Instagram professional account (SOC-02) through Instagram Login, with the tokens encrypted in AES-256-GCM and the Instagram ones refreshed daily; the preference "tick by default" of each network and the post texts (`CaptionBuilder`, SOC-03). Details, Meta set-up and the manual test with a Meta tester account: [`backend/social-publisher/README.md`](backend/social-publisher/README.md).
 
-| Endpoint (through the gateway, all with JWT) | Body                                         | Answers                                                                                                                          |
-| -------------------------------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/social/facebook/connect`          | `{ lang }` (optional)                        | `200` `{ authorizeUrl }`, `503` `facebook-not-configured`                                                                        |
-| `POST /api/social/facebook/callback`         | `{ code, state }` or `{ error, state }`      | `200` `{ lang, connection }` or `{ lang, pendingSelection }`, `400` `oauth-state-invalid` / `oauth-cancelled` / `oauth-permission-missing` / `facebook-no-page`, `502` `facebook-unavailable` |
-| `GET /api/social/facebook/page-selection`    |                                              | `200` `{ pendingSelection }`, `404` `page-selection-not-found`                                                                   |
-| `POST /api/social/facebook/page`             | `{ pageId }`                                 | `200` connection, `404` `page-selection-not-found`                                                                               |
-| `DELETE /api/social/facebook`                |                                              | `204`                                                                                                                            |
-| `POST /api/social/instagram/connect`         | `{ lang }` (optional)                        | `200` `{ authorizeUrl }`, `503` `instagram-not-configured`                                                                       |
-| `POST /api/social/instagram/callback`        | `{ code, state }` or `{ error, state }`      | `200` `{ lang, connection }`; `400` `oauth-*` or `instagram-not-professional`, `502` `instagram-unavailable`                     |
-| `DELETE /api/social/instagram`               |                                              | `204`                                                                                                                            |
-| `GET /api/social/connections`                |                                              | `200` `[{ network, status, displayName, pictureUrl, connectedAt, autoShare }]`, never a token                                    |
-| `PATCH /api/social/connections/{network}`    | `{ autoShare }` (SOC-03)                     | `200` connection, `400` `validation-failed`, `404` `connection-not-found`                                                         |
-| `POST /api/social/caption-preview`           | fields of the draft, `publicUrl`, `language` | `200` `{ text, hashtags }` (SOC-03), `400` `validation-failed`, `503` `caption-unavailable`                                      |
+| Endpoint (through the gateway, all with JWT) | Body                                                                | Answers                                                                                                                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/social/facebook/connect`          | `{ lang, app }` (optional; `app: true` from the mobile app, MOB-05) | `200` `{ authorizeUrl }`, `503` `facebook-not-configured`                                                                                                                                     |
+| `POST /api/social/facebook/callback`         | `{ code, state }` or `{ error, state }`                             | `200` `{ lang, connection }` or `{ lang, pendingSelection }`, `400` `oauth-state-invalid` / `oauth-cancelled` / `oauth-permission-missing` / `facebook-no-page`, `502` `facebook-unavailable` |
+| `GET /api/social/facebook/page-selection`    |                                                                     | `200` `{ pendingSelection }`, `404` `page-selection-not-found`                                                                                                                                |
+| `POST /api/social/facebook/page`             | `{ pageId }`                                                        | `200` connection, `404` `page-selection-not-found`                                                                                                                                            |
+| `DELETE /api/social/facebook`                |                                                                     | `204`                                                                                                                                                                                         |
+| `POST /api/social/instagram/connect`         | `{ lang, app }` (optional, as Facebook)                             | `200` `{ authorizeUrl }`, `503` `instagram-not-configured`                                                                                                                                    |
+| `POST /api/social/instagram/callback`        | `{ code, state }` or `{ error, state }`                             | `200` `{ lang, connection }`; `400` `oauth-*` or `instagram-not-professional`, `502` `instagram-unavailable`                                                                                  |
+| `DELETE /api/social/instagram`               |                                                                     | `204`                                                                                                                                                                                         |
+| `GET /api/social/connections`                |                                                                     | `200` `[{ network, status, displayName, pictureUrl, connectedAt, autoShare }]`, never a token                                                                                                 |
+| `PATCH /api/social/connections/{network}`    | `{ autoShare }` (SOC-03)                                            | `200` connection, `400` `validation-failed`, `404` `connection-not-found`                                                                                                                     |
+| `POST /api/social/caption-preview`           | fields of the draft, `publicUrl`, `language`                        | `200` `{ text, hashtags }` (SOC-03), `400` `validation-failed`, `503` `caption-unavailable`                                                                                                   |
 
 It needs `SOCIAL_TOKEN_ENC_KEY` (32 random bytes in base64, `openssl rand -base64 32`) to start, `META_APP_ID` / `META_APP_SECRET` plus the Facebook Login for Business configurations `META_FACEBOOK_LOGIN_CONFIG_ID` (Page) and `META_INSTAGRAM_LOGIN_CONFIG_ID` (Instagram account) to connect the networks (Meta "Unified login", see [social-publisher](backend/social-publisher/README.md)). It consumes `user.deleted` (group `social-publisher`) to delete the connections of a deleted account. It shows the status of each post on "My listings" (`/social/posts`, SOC-06) and produces `social.connection.needs-reconnect` on `soukly.social-events` ([contract](docs/events/social-events.md)), which user-service turns into an email. With `HOUSE_USER_ID` (the id of the Soukly account that connected Soukly's own Page and Instagram account in "My networks"), every listing is also posted there unless its seller unticks "Soukly's pages" (SOC-07, table `house_posts`, metric `social.house_posts`); empty, this is off.
 
@@ -246,18 +272,18 @@ The `/api` prefix is removed before forwarding: `GET /api/listings/42` reaches `
 
 The whitelist lives in a single class, `gateway/.../security/PublicPaths.java`. Everything not listed needs a valid JWT.
 
-| Access       | Paths                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Public       | `POST /api/users/register`, `POST /api/users/verify-email`, `POST /api/users/verify-email/resend` (AUTH-01), `POST /api/users/login`, `POST /api/users/refresh`, `POST /api/users/logout` (AUTH-02, the refresh cookie authenticates them), `POST /api/users/password/**`, `GET /api/listings/**`, `GET /api/categories/**` and `GET /api/locations/**` (referentials, CAT-01), `GET /api/actuator/info` (version of the running images, DEP-03), `GET /actuator/health` |
-| JWT required | everything else, for example `POST/PUT/PATCH/DELETE /api/listings/**` (including `POST /api/listings/{id}/contact`, CATA-03), `/api/users/me/**`, `/api/social/**`                                                                                                                                                                                                                                                                                                       |
+| Access       | Paths                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public       | `POST /api/users/register`, `POST /api/users/verify-email`, `POST /api/users/verify-email/resend` (AUTH-01), `POST /api/users/login`, `POST /api/users/refresh`, `POST /api/users/logout` (AUTH-02, the refresh cookie authenticates them), `POST /api/users/password/**`, `POST /api/listings/{id}/views` (view count), `GET /api/listings/**`, `GET /api/categories/**` and `GET /api/locations/**` (referentials, CAT-01), `GET /api/actuator/info` (version of the running images, DEP-03), `GET /actuator/health` |
+| JWT required | everything else, for example `POST/PUT/PATCH/DELETE /api/listings/**` (including `POST /api/listings/{id}/contact`, CATA-03), `/api/users/me/**`, `/api/social/**`                                                                                                                                                                                                                                                                                                                                                     |
 
 - **JWKS**: the gateway reads the public keys from `USER_SERVICE_JWKS_URI` (internal address of `user-service`); `/.well-known/jwks.json` is never routed to the outside.
 - **JWT**: RS256 only (`none`, HS256 and any other algorithm are rejected); signature checked with the public keys of the `user-service` JWKS (`USER_SERVICE_JWKS_URI`), cached and fetched again when a token carries an unknown `kid` (key rotation); `exp` with a 30 s clock skew; `iss` equal to `JWT_ISSUER`. No secret is shared between services.
 - Missing or invalid token on a protected path: `401`, `WWW-Authenticate: Bearer`, and the request never reaches the service. On a public path the token is not checked and is forwarded as is.
 - The `Authorization` header is forwarded unchanged; the services validate it again themselves (AUTH and ANN tickets). The gateway adds no identity header.
-- **CORS**: exact origins from `CORS_ALLOWED_ORIGINS` (never `*`, the gateway refuses to start otherwise), credentials allowed, methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`, headers `Authorization, Content-Type, Accept-Language, X-Request-Id`, `X-Request-Id` exposed, preflight cached 1 h.
+- **CORS**: exact origins from `CORS_ALLOWED_ORIGINS` (never `*`, the gateway refuses to start otherwise; on the VM, the site plus the mobile app origins `https://localhost` and `capacitor://localhost`, MOB-02), credentials allowed, methods `GET, POST, PUT, PATCH, DELETE, OPTIONS`, headers `Authorization, Content-Type, Accept-Language, X-Request-Id, X-Soukly-Client` (MOB-03), `X-Request-Id` exposed, preflight cached 1 h.
 - **Correlation**: the client's `X-Request-Id` is kept when it is a safe identifier (letters, digits, `.`, `_`, `-`, 128 characters at most), otherwise the gateway generates a UUID. It is forwarded to the service, returned in the response and written in the logs and error bodies.
-- **Rate limit**: `POST /api/users/login`, `POST /api/users/register`, `POST /api/users/verify-email/resend`, `POST /api/users/password/forgot`, `POST /api/users/password/reset` (AUTH-04) and `POST /api/users/email/confirm` (AUTH-05), each with its own budget of `RATE_LIMIT_AUTH_PER_MINUTE` requests per minute and per IP (10 by default), then `429` with `Retry-After`; the search `GET /api/listings` likewise with `RATE_LIMIT_SEARCH_PER_MINUTE` (120 by default, CATA-01). In memory, for a single gateway instance. `X-Forwarded-For` is only read when the connection comes from `GATEWAY_TRUSTED_PROXIES` (the reverse proxy, set by DEP); otherwise the connection IP is used.
+- **Rate limit**: `POST /api/users/login`, `POST /api/users/register`, `POST /api/users/verify-email/resend`, `POST /api/users/password/forgot`, `POST /api/users/password/reset` (AUTH-04) and `POST /api/users/email/confirm` (AUTH-05), each with its own budget of `RATE_LIMIT_AUTH_PER_MINUTE` requests per minute and per IP (10 by default), then `429` with `Retry-After`; the search `GET /api/listings` likewise with `RATE_LIMIT_SEARCH_PER_MINUTE` (120 by default, CATA-01), and the views `POST /api/listings/{id}/views` with `RATE_LIMIT_VIEWS_PER_MINUTE` (60 by default). In memory, for a single gateway instance. `X-Forwarded-For` is only read when the connection comes from `GATEWAY_TRUSTED_PROXIES` (the reverse proxy, set by DEP); otherwise the connection IP is used.
 - **Service down**: `503` when the service refuses the connection or does not accept it within `GATEWAY_CONNECT_TIMEOUT_MS` (2 s); `504` when it does not answer within `GATEWAY_RESPONSE_TIMEOUT` (10 s).
 - **Logs**: one line per request (`com.soukly.gateway.access`: method, path without query string, status, duration, `requestId`), never headers, cookies or bodies.
 
@@ -329,12 +355,14 @@ Memory budget without the `tools` profile: 2.1 GB at most (postgres 512 MB, redp
 
 The `.github/workflows/ci.yml` workflow runs on every PR to `main` and every push to `main`. It deploys nothing, builds no Docker image and uses no secret: the token is read-only, including for PRs opened from a fork.
 
-| Job        | What it checks                                                                                                                           | When                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `changes`  | which folders changed (`dorny/paths-filter`)                                                                                             | always                                   |
-| `frontend` | `pnpm install --frozen-lockfile`, `pnpm nx affected -t lint test build e2e`, `pnpm nx run-many -t i18n-check`, `pnpm prettier --check .` | if `frontend/**` or `.github/**` changed |
-| `backend`  | installs `libvips-tools` (apt), then `./mvnw -B verify` (Testcontainers integration tests included)                                      | if `backend/**` or `.github/**` changed  |
-| `ci-ok`    | aggregates the results: red if a job that ran failed, green if all succeeded or were skipped                                             | always                                   |
+| Job              | What it checks                                                                                                                                      | When                                                               |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `changes`        | which folders changed (`dorny/paths-filter`)                                                                                                        | always                                                             |
+| `frontend`       | `pnpm install --frozen-lockfile`, `pnpm nx affected -t lint test build e2e e2e-mobile`, `pnpm nx run-many -t i18n-check`, `pnpm prettier --check .` | if `frontend/**` or `.github/**` changed                           |
+| `mobile-android` | `nx run mobile:cap-sync` (placeholder `PUBLIC_BASE_URL`), then `./gradlew assembleDebug`: the Android project compiles; nothing signed or published | if `frontend/**` or `.github/**` changed                           |
+| `mobile-ios`     | same sync, then an unsigned simulator build with `xcodebuild` on the `xcode-27` runner                                                              | if `frontend/apps/mobile/**`, the lockfile or `.github/**` changed |
+| `backend`        | installs `libvips-tools` (apt), then `./mvnw -B verify` (Testcontainers integration tests included)                                                 | if `backend/**` or `.github/**` changed                            |
+| `ci-ok`          | aggregates the results: red if a job that ran failed, green if all succeeded or were skipped                                                        | always                                                             |
 
 A PR that only touches documentation skips `frontend` and `backend`, and `ci-ok` stays green. A new commit on a PR cancels the running execution. `nx affected` compares the PR with its target branch: only the touched projects are checked.
 
@@ -400,6 +428,10 @@ docker run --rm -p 8080:8080 -e PUBLIC_BASE_URL=http://localhost:8080 soukly-fro
 
 GHCR creates a package as **private** the first time it is pushed. After the first `build-images` run, for each of the 5 `soukly-*` packages: _GitHub profile > Packages > soukly-<name> > Package settings > Danger zone > Change visibility > Public_. The VM then pulls the images without credentials. The `org.opencontainers.image.source` label links each package to this repository.
 
+### Mobile store builds with `build-mobile`
+
+`.github/workflows/build-mobile.yml` only runs by hand (_Actions > build-mobile > Run workflow_): it signs the mobile app with the secrets of the GitHub environment `mobile-release` and uploads it to the Google Play internal testing track and TestFlight, never to production (MOB-08). Inputs, accounts and keys: [`docs/mobile-release.md`](docs/mobile-release.md). Tests of the version script: `bash scripts/release/mobile-version.test.sh`.
+
 ## VM (dev and prod)
 
 One Ubuntu VM (Oracle Cloud Always Free by default, or any provider) runs the `dev` and `prod` environments as two isolated Compose projects behind a shared Caddy in HTTPS. Nothing is deployed automatically.
@@ -422,7 +454,7 @@ soukly/
 ├── CLAUDE.md          # instructions for Claude Code
 ├── .editorconfig      # 2 spaces (front), 4 spaces (Java), LF, UTF-8
 ├── .env.example       # expected variables, dummy values
-├── .github/           # CI (workflows/ci.yml), images (workflows/build-images.yml), Dependabot, PR template
+├── .github/           # CI (workflows/ci.yml), images (workflows/build-images.yml), store builds (workflows/build-mobile.yml), Dependabot, PR template
 ├── docker-compose.yml # local infrastructure
 ├── infra/             # postgres/init, garage (local), vm (server setup), edge (HTTPS Caddy), compose (dev/prod stacks), backup
 ├── scripts/           # infra-check.sh, gen-jwt-key.sh (local JWT key)

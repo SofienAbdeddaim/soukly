@@ -18,19 +18,21 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * @param missingFields       required fields still empty, in form order; only for a draft
  * @param missingFieldsCount  size of {@code missingFields}; only for a draft
  * @param contactRevealsCount members who were shown the phone number on this listing (CATA-03)
+ * @param viewCount           visitors who opened its page, once a day each
  */
 public record OwnListingCard(UUID id, ListingStatus status, String title, ListingKind kind, String categoryCode,
         PriceMode priceMode, Long price, String currency, URI coverThumbnailUrl, Instant updatedAt,
         Instant publishedAt, Instant expiresAt,
         @JsonInclude(JsonInclude.Include.NON_NULL) List<String> missingFields,
-        @JsonInclude(JsonInclude.Include.NON_NULL) Integer missingFieldsCount, long contactRevealsCount) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) Integer missingFieldsCount, long contactRevealsCount,
+        long viewCount) {
 
     static OwnListingCard of(Listing listing, URI coverThumbnailUrl, List<String> missingFields,
-            long contactRevealsCount) {
+            long contactRevealsCount, long viewCount) {
         ListingContent content = listing.content();
         return new OwnListingCard(listing.id(), listing.status(), content.title(), content.kind(),
                 content.categoryCode(), content.priceMode(), content.price(), ListingResponse.CURRENCY,
                 coverThumbnailUrl, listing.updatedAt(), listing.publishedAt(), listing.expiresAt(), missingFields,
-                missingFields == null ? null : missingFields.size(), contactRevealsCount);
+                missingFields == null ? null : missingFields.size(), contactRevealsCount, viewCount);
     }
 }

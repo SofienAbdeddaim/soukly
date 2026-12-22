@@ -67,7 +67,8 @@ services:
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?S3_SECRET_ACCESS_KEY is not set}
       S3_BUCKET: ${S3_BUCKET:?S3_BUCKET is not set}
       S3_REGION: ${S3_REGION:?S3_REGION is not set}
-      S3_CORS_ORIGIN: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL is not set}
+      # The dev site and the mobile app (MOB-04), which uploads its photos from its own origins.
+      S3_CORS_ORIGINS: ${PUBLIC_BASE_URL:?PUBLIC_BASE_URL is not set},https://localhost,capacitor://localhost
       GARAGE_WEBSITE: "true"
     volumes:
       - ../garage/init.sh:/init.sh:ro

@@ -26,16 +26,23 @@ import com.soukly.common.event.SocialEvents;
 /**
  * Base of the integration tests: one Spring context for every class, a PostgreSQL container (Testcontainers), an
  * in-memory SMTP server (GreenMail), JWT keys generated for the run (active {@code k2}, previous {@code k1}), a
- * Redpanda container for the listing and user events ({@link TestRedpanda}) and a clock that tests can move. Each test starts
+ * Redpanda container for the listing and user events ({@link TestRedpanda}), a push provider that records the
+ * notifications ({@link TestPushSender}, MOB-06) and a clock that tests can move. Each test starts
  * with empty tables, an empty mailbox and the clock at the real time.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({ PostgresContainerConfig.class, IntegrationTest.ClockConfig.class, IntegrationTest.TopicsConfig.class })
+@Import({ PostgresContainerConfig.class, IntegrationTest.ClockConfig.class, IntegrationTest.TopicsConfig.class,
+        IntegrationTest.PushConfig.class })
 public abstract class IntegrationTest {
 
     protected static final TestSmtpServer SMTP = new TestSmtpServer();
     protected static final String FRONT_ORIGIN = "http://localhost:4200";
+    /**
+     * Origin of the mobile app on iOS (MOB-03), allowed like on the VM. The Android one, {@code https://localhost},
+     * is a default mobile origin left out of the allowed origins, so it never gets the native flow.
+     */
+    protected static final String APP_ORIGIN = "capacitor://localhost";
     /** Shared token of the service-to-service calls (CATA-03), generated for the run. */
     protected static final String INTERNAL_TOKEN = "test-" + UUID.randomUUID();
 
@@ -49,6 +56,9 @@ public abstract class IntegrationTest {
     protected MutableClock clock;
 
     @Autowired
+    protected TestPushSender push;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @DynamicPropertySource
@@ -59,7 +69,7 @@ public abstract class IntegrationTest {
         registry.add("soukly.user.jwt.private-key-path", TestKeys.ACTIVE_PRIVATE_PEM::toString);
         registry.add("soukly.user.jwt.previous-key-id", () -> TestKeys.PREVIOUS_KID);
         registry.add("soukly.user.jwt.previous-public-key-path", TestKeys.PREVIOUS_PUBLIC_PEM::toString);
-        registry.add("soukly.user.session.allowed-origins", () -> FRONT_ORIGIN);
+        registry.add("soukly.user.session.allowed-origins", () -> FRONT_ORIGIN + "," + APP_ORIGIN);
         registry.add("spring.kafka.bootstrap-servers", TestRedpanda::bootstrapServers);
         registry.add("soukly.user.listing-events.retry-interval", () -> "100ms");
         registry.add("soukly.user.internal-api.token", () -> INTERNAL_TOKEN);
@@ -75,6 +85,7 @@ public abstract class IntegrationTest {
         SMTP.ensureRunning();
         SMTP.purge();
         clock.reset();
+        push.reset();
         jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events CASCADE");
     }
 
@@ -113,6 +124,17 @@ public abstract class IntegrationTest {
         @Bean
         NewTopic socialEventsDlqTopic() {
             return TopicBuilder.name(SocialEvents.DLQ_TOPIC).partitions(1).replicas(1).build();
+        }
+    }
+
+    /** Firebase Cloud Messaging is never called by the tests. */
+    @TestConfiguration(proxyBeanMethods = false)
+    static class PushConfig {
+
+        @Bean
+        @Primary
+        TestPushSender testPushSender() {
+            return new TestPushSender();
         }
     }
 

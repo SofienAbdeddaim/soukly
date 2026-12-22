@@ -88,9 +88,13 @@ export async function fakeAccountApi(
     api.calls.push({ path, body });
     switch (path) {
       case '/api/users/refresh':
-        return api.signedIn
-          ? json(route, 200, session())
-          : json(route, 401, problem('session-expired', 401));
+        if (!api.signedIn) {
+          return json(route, 401, problem('session-expired', 401));
+        }
+        // The native flow of the app (MOB-03) receives its new refresh token in the body.
+        return route.request().headers()['x-soukly-client'] === 'mobile'
+          ? json(route, 200, { ...session(), refreshToken: 'refresh-token-2' })
+          : json(route, 200, session());
       case '/api/users/login': {
         const answer = api.logins[String(body?.['password'])] ?? {
           status: 401,

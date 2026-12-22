@@ -144,11 +144,32 @@ test.describe('listing page, mobile (390px)', () => {
   });
 
   test('owner: "This is your listing" and no contact button', async ({ page }) => {
-    await fakeBackEnd(page, true);
+    const { detail } = await fakeBackEnd(page, true);
     await page.goto(`/fr/listings/${OWN_ID}`);
 
     await expect(page.getByTestId('owner-banner')).toBeVisible();
     await expect(page.getByTestId('show-number')).toHaveCount(0);
+    // The owner never counts as a view
+    expect(detail.views).toEqual([]);
+  });
+
+  test('views: the visit is sent with the id the browser keeps, and the count shows', async ({
+    page,
+  }) => {
+    const { detail } = await fakeBackEnd(page);
+    await page.goto(`/fr/listings/${PUBLIC_ID}`);
+
+    await expect(page.getByTestId('views')).toHaveText('124 vues');
+    await expect.poll(() => detail.views.length).toBe(1);
+    const [first] = detail.views;
+    expect(first.id).toBe(PUBLIC_ID);
+    expect(first.authorization).toBeUndefined();
+    expect(first.visitor).toMatch(/^[0-9a-f-]{36}$/u);
+
+    await page.reload();
+    await expect(page.getByTestId('views')).toBeVisible();
+    await expect.poll(() => detail.views.length).toBe(2);
+    expect(detail.views[1].visitor).toBe(first.visitor);
   });
 
   test('expired: "no longer available" and 4 similar listings', async ({ page }) => {

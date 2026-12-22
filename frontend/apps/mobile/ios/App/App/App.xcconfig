@@ -1,0 +1,19 @@
+// Build settings of the App target (base configuration of Debug and Release).
+//
+// - SOUKLY_APP_ID (bundle identifier, from app-identity.json) and SOUKLY_APP_LINKS_HOST (host of
+//   the deep links of MOB-05, from PUBLIC_BASE_URL) are written to App.generated.xcconfig by
+//   scripts/write-app-config.mjs during `nx run mobile:cap-sync`. Neither is committed: run
+//   cap-sync before opening Xcode. Without it, the build stops with no bundle identifier.
+// - Signing.generated.xcconfig is written by the build-mobile workflow only (MOB-08): manual
+//   distribution signing, team, provisioning profile and version. Locally, Xcode signs
+//   automatically with your own team for a simulator or a device.
+// - The "Copy Firebase settings" build phase (MOB-06) copies GoogleService-Info.plist into the app
+//   only when the file exists: a script cannot declare an input that may be missing, so it runs
+//   outside the user script sandbox.
+SOUKLY_APP_LINKS_HOST = soukly.invalid
+CODE_SIGN_STYLE = Automatic
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+#include? "App.generated.xcconfig"
+#include? "Signing.generated.xcconfig"

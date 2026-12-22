@@ -1,4 +1,11 @@
-import { DecodedImage, fitWithin, JPEG_QUALITY, resizeForUpload, Size } from './image-resize';
+import {
+  DecodedImage,
+  fitWithin,
+  JPEG_QUALITY,
+  reencodeAsJpeg,
+  resizeForUpload,
+  Size,
+} from './image-resize';
 
 /** A decoder that reports the given size and records the JPEG exports asked of it. */
 function fakeDecoder(size: Size) {
@@ -65,5 +72,35 @@ describe('resizeForUpload', () => {
 
     expect(await resizeForUpload(original, failing)).toBe(original);
     await expect(resizeForUpload(file(6 * 1024 * 1024), failing)).rejects.toThrow('cannot decode');
+  });
+});
+
+describe('reencodeAsJpeg', () => {
+  it('brings a photo of the app to 2048 px on its longest side, as JPEG 0.85', async () => {
+    const decoder = fakeDecoder({ width: 3024, height: 4032 });
+
+    const result = await reencodeAsJpeg(file(3 * 1024 * 1024), undefined, decoder.decode);
+
+    expect(result.type).toBe('image/jpeg');
+    expect(decoder.exports).toEqual([
+      { size: { width: 1536, height: 2048 }, quality: JPEG_QUALITY },
+    ]);
+    expect(decoder.close).toHaveBeenCalled();
+  });
+
+  it('always exports a small photo again, so that none of its metadata is kept', async () => {
+    const original = file(200_000);
+    const decoder = fakeDecoder({ width: 800, height: 600 });
+
+    const result = await reencodeAsJpeg(original, undefined, decoder.decode);
+
+    expect(result).not.toBe(original);
+    expect(decoder.exports).toEqual([{ size: { width: 800, height: 600 }, quality: JPEG_QUALITY }]);
+  });
+
+  it('rejects an image that cannot be decoded', async () => {
+    const decode = () => Promise.reject(new Error('not an image'));
+
+    await expect(reencodeAsJpeg(file(10), undefined, decode)).rejects.toThrow('not an image');
   });
 });

@@ -1,0 +1,69 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { UiButton } from '@soukly/ui';
+import { filter, map } from 'rxjs';
+import { InstallPrompt } from './install-prompt';
+
+/** Pages where the banner would interrupt a task: the publish form and the account screens. */
+const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
+
+/**
+ * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on mobile, in
+ * the bottom corner on desktop. On Chromium, "Install" opens the browser's dialog; on iPhone and
+ * iPad, the card explains the Share menu instead.
+ */
+@Component({
+  selector: 'app-install-banner',
+  imports: [TranslocoPipe, UiButton],
+  template: `
+    @if (mode(); as mode) {
+      <section
+        aria-labelledby="install-banner-title"
+        class="fixed inset-x-3 bottom-20 z-20 flex gap-3 rounded-lg border border-border bg-surface p-4 shadow-overlay md:inset-x-auto md:end-4 md:bottom-4 md:w-96"
+        data-testid="install-banner"
+      >
+        <img src="/icons/icon-192.png" alt="" width="48" height="48" class="size-12 rounded-md" />
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
+          <h2 id="install-banner-title" class="m-0 text-base font-semibold text-text">
+            {{ 'install.title' | transloco }}
+          </h2>
+          <p class="m-0 text-sm text-text-muted">
+            {{ (mode === 'ios' ? 'install.ios-text' : 'install.text') | transloco }}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            @if (mode === 'prompt') {
+              <button ui-button type="button" (click)="install()">
+                {{ 'install.install' | transloco }}
+              </button>
+            }
+            <button ui-button variant="ghost" type="button" (click)="prompt.snooze()">
+              {{ 'install.later' | transloco }}
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InstallBanner {
+  protected readonly prompt = inject(InstallPrompt);
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event) => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  protected readonly mode = computed(() =>
+    TASK_PAGES.test(this.url()) ? null : this.prompt.mode(),
+  );
+
+  protected install(): void {
+    void this.prompt.install();
+  }
+}
