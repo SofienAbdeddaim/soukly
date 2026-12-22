@@ -4,6 +4,7 @@ import { AlertsSection } from './sections/alerts/alerts-section';
 import { ButtonsSection } from './sections/buttons/buttons-section';
 import { FieldsSection } from './sections/fields/fields-section';
 import { ListingCardsSection } from './sections/listing-cards/listing-cards-section';
+import { LogoSection } from './sections/logo/logo-section';
 import { ListingRowsSection } from './sections/listing-rows/listing-rows-section';
 import { PublishingSection } from './sections/publishing/publishing-section';
 import { SkeletonsSection } from './sections/skeletons/skeletons-section';
@@ -22,6 +23,7 @@ import { ToastsSection } from './sections/toasts/toasts-section';
     FieldsSection,
     ListingCardsSection,
     ListingRowsSection,
+    LogoSection,
     PublishingSection,
     SkeletonsSection,
     ToastsSection,
@@ -29,6 +31,7 @@ import { ToastsSection } from './sections/toasts/toasts-section';
   template: `
     <main class="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-8 md:px-8">
       <app-showcase-header />
+      <app-logo-section />
       <app-buttons-section />
       <app-fields-section />
       <app-alerts-section />

@@ -74,7 +74,7 @@ CI (`mobile-android`, `mobile-ios` in `.github/workflows/ci.yml`) syncs with a p
 
 ## Icons and splash screens
 
-The sources are `assets/*.png`, drawn from the brand fonts:
+The sources are `assets/*.png`, drawn from the Soukly mark of `libs/ui` (`libs/ui/src/lib/logo/logo-shapes.ts`):
 
 ```bash
 cd frontend
