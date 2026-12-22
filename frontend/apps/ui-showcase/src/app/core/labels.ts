@@ -58,6 +58,7 @@ export interface ShowcaseLabels {
     type: string;
   }[];
   skeletons: string;
+  logo: string;
   toasts: string;
   showInfo: string;
   showSuccess: string;
@@ -164,6 +165,7 @@ export const LABELS: Record<ShowcaseLang, ShowcaseLabels> = {
       },
     ],
     skeletons: 'Chargement (skeleton)',
+    logo: 'Logo',
     toasts: 'Notifications (toast)',
     showInfo: 'Afficher une info',
     showSuccess: 'Afficher un succès',
@@ -267,6 +269,7 @@ export const LABELS: Record<ShowcaseLang, ShowcaseLabels> = {
       },
     ],
     skeletons: 'التحميل',
+    logo: 'الشعار',
     toasts: 'الإشعارات',
     showInfo: 'إظهار معلومة',
     showSuccess: 'إظهار نجاح',

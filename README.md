@@ -131,7 +131,7 @@ pnpm nx serve mfe-publish    # 4203
 
 The site can be added to the home screen of a phone (MOB-01). The files live in `frontend/apps/shell/public`:
 
-- `manifest.webmanifest` and `icons/`: name, colours and icons. The icons are drawn from the brand fonts by `node tools/pwa-icons/render-icons.mjs` (from `frontend/`; set `CHROMIUM_EXECUTABLE_PATH` to use a Chromium already installed); run it again only when the brand changes.
+- `manifest.webmanifest` and `icons/`: name, colours and icons. The icons and `favicon.svg` are drawn from the Soukly mark (`libs/ui/src/lib/logo/logo-shapes.ts`, also used by `ui-logo-mark` in the header) by `node tools/pwa-icons/render-icons.mjs` (from `frontend/`; set `CHROMIUM_EXECUTABLE_PATH` to use a Chromium already installed); run it again only when the brand changes.
 - `sw.js`: a hand-written service worker, registered by the shell in production builds only (`pnpm nx serve` never installs it). Pages are always fetched from the network first, files with a content hash are served from its cache, other static files (federation manifest, `remoteEntry.json`, translations) come from the network with the cache as fallback. `/api/**`, `/oauth/**`, `/r/**`, other origins and `no-store` responses are never cached. Offline, a page that cannot load shows `offline.html` in the language of its URL.
 - To change its behaviour, edit `sw.js` and bump `VERSION`: browsers install the new file at their next visit and delete the old caches.
 - **Emergency**: to remove the service worker from every browser, replace `sw.js` by a file that only runs `self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', () => self.registration.unregister());`, then deploy.

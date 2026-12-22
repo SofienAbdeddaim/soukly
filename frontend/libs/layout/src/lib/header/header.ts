@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe } from '@soukly/i18n';
-import { UiButton } from '@soukly/ui';
+import { UiButton, UiLogoMark } from '@soukly/ui';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
 import { UserMenu } from '../user-menu/user-menu';
 
@@ -13,15 +13,24 @@ import { UserMenu } from '../user-menu/user-menu';
  */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, UiButton, TranslocoPipe, LocalePathPipe, LanguageSwitcher, UserMenu],
+  imports: [
+    RouterLink,
+    UiButton,
+    UiLogoMark,
+    TranslocoPipe,
+    LocalePathPipe,
+    LanguageSwitcher,
+    UserMenu,
+  ],
   template: `
     <header class="bg-brand text-on-brand">
       <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
         <a
           [routerLink]="'/' | localePath"
-          class="font-display text-3xl leading-none text-accent no-underline"
+          class="flex items-center gap-2 font-display text-3xl leading-none text-accent no-underline"
         >
-          {{ 'brand' | transloco }}
+          <ui-logo-mark [size]="40" />
+          <span class="pt-1">{{ 'brand' | transloco }}</span>
         </a>
         <div class="ms-auto flex items-center gap-3">
           <app-language-switcher />

@@ -16,7 +16,7 @@
  * Emergency: to remove the service worker from every browser, ship a sw.js that only calls
  * self.registration.unregister() (see "Installable web app" in README.md).
  */
-const VERSION = 'soukly-pwa-v1';
+const VERSION = 'soukly-pwa-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const OFFLINE_PAGE = '/offline.html';
