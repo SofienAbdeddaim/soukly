@@ -18,6 +18,7 @@ import com.soukly.social.oauth.NetworkNotConfiguredException;
 import com.soukly.social.oauth.OAuthFailedException;
 import com.soukly.social.oauth.OAuthFailure;
 import com.soukly.social.oauth.OAuthStates;
+import com.soukly.social.post.HouseRequeue;
 
 /**
  * Connection of an Instagram professional account (SOC-02) with Facebook Login for Business, the "Unified login" of
@@ -42,13 +43,15 @@ public class InstagramConnector {
     private final InstagramGraphClient instagram;
     private final OAuthStates states;
     private final SocialConnectionRepository connections;
+    private final HouseRequeue houseRequeue;
 
     InstagramConnector(InstagramProperties properties, InstagramGraphClient instagram, OAuthStates states,
-            SocialConnectionRepository connections) {
+            SocialConnectionRepository connections, HouseRequeue houseRequeue) {
         this.properties = properties;
         this.instagram = instagram;
         this.states = states;
         this.connections = connections;
+        this.houseRequeue = houseRequeue;
     }
 
     /**
@@ -106,6 +109,7 @@ public class InstagramConnector {
             ConnectionView connection = connections.save(userId, new NewConnection(Network.INSTAGRAM, account.id(),
                     null, "@" + account.username(), account.pictureUrl(), token, null));
             log.info("Instagram account {} connected to {}", account.id(), userId);
+            houseRequeue.connected(userId, Network.INSTAGRAM);
             return new InstagramCallbackResult(lang, connection);
         } catch (GraphApiException e) {
             log.warn("Instagram connection of {} failed: {}", userId, e.getMessage());

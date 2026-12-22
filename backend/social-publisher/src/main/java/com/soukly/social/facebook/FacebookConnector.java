@@ -19,6 +19,7 @@ import com.soukly.social.oauth.NetworkNotConfiguredException;
 import com.soukly.social.oauth.OAuthFailedException;
 import com.soukly.social.oauth.OAuthFailure;
 import com.soukly.social.oauth.OAuthStates;
+import com.soukly.social.post.HouseRequeue;
 
 /**
  * Connection of a Facebook Page (SOC-01): the OAuth dialog, the exchange of the code on the server only, the reading
@@ -41,17 +42,19 @@ public class FacebookConnector {
     private final OAuthStates states;
     private final PendingSelectionRepository selections;
     private final SocialConnectionRepository connections;
+    private final HouseRequeue houseRequeue;
     private final FacebookRevocation revocation;
     private final Clock clock;
 
     FacebookConnector(FacebookProperties properties, FacebookGraphClient graph, OAuthStates states,
-            PendingSelectionRepository selections, SocialConnectionRepository connections,
+            PendingSelectionRepository selections, SocialConnectionRepository connections, HouseRequeue houseRequeue,
             FacebookRevocation revocation, Clock clock) {
         this.properties = properties;
         this.graph = graph;
         this.states = states;
         this.selections = selections;
         this.connections = connections;
+        this.houseRequeue = houseRequeue;
         this.revocation = revocation;
         this.clock = clock;
     }
@@ -149,6 +152,7 @@ public class FacebookConnector {
         ConnectionView connection = connections.save(userId, new NewConnection(Network.FACEBOOK, page.id(),
                 externalUserId, page.name(), page.pictureUrl(), page.accessToken(), null));
         log.info("Facebook Page {} connected to {}", page.id(), userId);
+        houseRequeue.connected(userId, Network.FACEBOOK);
         return connection;
     }
 
