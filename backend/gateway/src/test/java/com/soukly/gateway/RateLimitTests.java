@@ -7,14 +7,18 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 
 import org.springframework.test.web.reactive.server.EntityExchangeResult;
 import org.springframework.test.web.reactive.server.WebTestClient.ResponseSpec;
 
 import com.soukly.gateway.support.GatewayIntegrationTest;
 
-// These tests use up the login, register, resend, password, email confirmation and search budgets of the shared
-// gateway context: a fresh context afterwards keeps later test classes (RoutingTests registers once) from getting a 429.
+// These tests use up the login, register, resend, password, email confirmation, search and view budgets of the gateway.
+// Their own context (the extra property changes the context cache key) keeps requests of the other test classes
+// (CorsTests and RoutingTests search) out of these budgets whatever the class order, and leaves the budgets of the
+// shared context untouched; it is closed afterwards.
+@TestPropertySource(properties = "soukly.test.context=rate-limit")
 @DirtiesContext
 class RateLimitTests extends GatewayIntegrationTest {
 
@@ -91,6 +95,33 @@ class RateLimitTests extends GatewayIntegrationTest {
         assertThat(refused.getResponseBody()).contains("urn:soukly:problem:too-many-requests");
         client.get().uri("/api/listings/42").exchange().expectStatus().isOk();
         assertThat(LISTING_SERVICE.received()).hasSize(120 + extra + 1);
+    }
+
+    @Test
+    void viewsArePublicAndLimitedToSixtyPerMinuteWithTheirOwnBudget() {
+        for (int i = 0; i < 60; i++) {
+            view().expectStatus().isOk();
+        }
+        // The bucket refills by 1 per second while the 60 views run: a few more may pass before the 429
+        int extra = 0;
+        EntityExchangeResult<String> refused = view().expectBody(String.class).returnResult();
+        while (refused.getStatus().is2xxSuccessful()) {
+            extra++;
+            assertThat(extra).isLessThan(10);
+            refused = view().expectBody(String.class).returnResult();
+        }
+
+        assertThat(refused.getStatus()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(refused.getResponseHeaders().getFirst(HttpHeaders.RETRY_AFTER)).isNotBlank();
+        assertThat(LISTING_SERVICE.received()).hasSize(60 + extra);
+        assertThat(LISTING_SERVICE.received().getFirst().headers().getFirst("X-Visitor-Id"))
+                .isEqualTo("9b2f4c1e-7a3d-4e8b-9c0a-1f2e3d4c5b6a");
+    }
+
+    private ResponseSpec view() {
+        return client.post().uri("/api/listings/42/views")
+                .header("X-Visitor-Id", "9b2f4c1e-7a3d-4e8b-9c0a-1f2e3d4c5b6a")
+                .exchange();
     }
 
     private ResponseSpec search() {

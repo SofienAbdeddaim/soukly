@@ -1,0 +1,195 @@
+{
+  "search": {
+    "label": "ابحث عن إعلان",
+    "placeholder": "عمّا تبحث؟",
+    "submit": "بحث"
+  },
+  "home": {
+    "title": "السوق كلّه، قريب منك",
+    "tagline": "اشترِ وبِع وابحث عن خدمة قريبة منك، في كل أنحاء تونس.",
+    "families": "الأصناف",
+    "latest": "أحدث الإعلانات",
+    "place-label": "مكان أحدث الإعلانات",
+    "see-all": "عرض كل الإعلانات",
+    "no-listing": "لا توجد إعلانات منشورة هنا حاليًا."
+  },
+  "place": {
+    "everywhere": "كل تونس"
+  },
+  "card": {
+    "on-quote": "حسب الطلب",
+    "per-month": " / شهر",
+    "per-night": " / ليلة",
+    "photos": {
+      "zero": "لا صور",
+      "one": "صورة واحدة",
+      "two": "صورتان",
+      "few": "{{count}} صور",
+      "many": "{{count}} صورة",
+      "other": "{{count}} صورة"
+    }
+  },
+  "filters": {
+    "button": "الفلاتر",
+    "title": "الفلاتر",
+    "clear": "مسح الكل",
+    "category": "الصنف",
+    "all-categories": "كل الأصناف",
+    "subcategory": "الصنف الفرعي",
+    "whole-family": "كل الصنف",
+    "governorate": "الولاية",
+    "delegation": "المعتمدية",
+    "all-delegations": "الكل",
+    "price": "السعر ({{currency}})",
+    "min": "الأدنى",
+    "max": "الأقصى",
+    "show": {
+      "zero": "لا إعلانات",
+      "one": "عرض إعلان واحد",
+      "two": "عرض إعلانين",
+      "few": "عرض {{count}} إعلانات",
+      "many": "عرض {{count}} إعلانًا",
+      "other": "عرض {{count}} إعلان"
+    },
+    "show-none": "لا إعلانات",
+    "show-unknown": "عرض الإعلانات"
+  },
+  "sort": {
+    "label": "ترتيب حسب",
+    "recent": "الأحدث",
+    "relevance": "الأكثر صلة",
+    "price-asc": "السعر تصاعديًا",
+    "price-desc": "السعر تنازليًا"
+  },
+  "chips": {
+    "remove": "إزالة الفلتر {{label}}",
+    "price-between": "{{min}} – {{max}}",
+    "price-from": "من {{min}}",
+    "price-up-to": "حتى {{max}}",
+    "range-between": "{{label}}: {{min}} – {{max}}",
+    "range-from": "{{label}}: من {{min}}",
+    "range-up-to": "{{label}}: حتى {{max}}",
+    "not": "{{label}}: لا",
+    "text": "{{label}}: {{value}}"
+  },
+  "results": {
+    "title": "نتائج البحث",
+    "list": "الإعلانات",
+    "count": {
+      "zero": "لا إعلانات",
+      "one": "إعلان واحد",
+      "two": "إعلانان",
+      "few": "{{count}} إعلانات",
+      "many": "{{count}} إعلانًا",
+      "other": "{{count}} إعلان"
+    },
+    "query": "«{{q}}»",
+    "in-category-place": "في {{category}}، {{place}}",
+    "in-category": "في {{category}}، في كل تونس",
+    "in-place": "في {{place}}",
+    "everywhere": "في كل تونس",
+    "more": "عرض المزيد"
+  },
+  "empty": {
+    "title": "لا توجد إعلانات مطابقة",
+    "suggestions": "جرّب بدلًا من ذلك:",
+    "remove-price": "إزالة فلتر السعر",
+    "everywhere": "البحث في كل تونس",
+    "remove-specific": "إزالة الفلاتر الخاصة",
+    "remove-query": "إلغاء البحث عن «{{q}}»"
+  },
+  "errors": {
+    "network": "فشل الاتصال. تحقّق من الشبكة ثم أعد المحاولة.",
+    "more": "تعذّر تحميل الإعلانات التالية.",
+    "invalid": "هذا البحث غير صالح: ربما تم تعديل الرابط."
+  },
+  "actions": {
+    "retry": "أعد المحاولة",
+    "close": "إغلاق",
+    "new-search": "بحث جديد"
+  },
+  "seo": {
+    "home-title": "سوقلي · إعلانات مبوّبة في تونس",
+    "home-description": "اشترِ وبِع وابحث عن خدمة قريبة منك: سيارات وعقارات وشغل وصفقات جيدة في ولايات تونس الأربع والعشرين.",
+    "results-title-what-where": "{{what}} في {{where}} · سوقلي",
+    "results-title-what": "{{what}} في تونس · سوقلي",
+    "results-title-where": "إعلانات في {{where}} · سوقلي",
+    "results-title-all": "كل الإعلانات في تونس · سوقلي",
+    "results-description": "تصفّح الإعلانات المبوّبة في سوقلي وصفِّها حسب الصنف والمكان والسعر والخصائص.",
+    "listing-title": "{{title}} · {{price}} · {{place}} · سوقلي",
+    "listing-title-no-price": "{{title}} · {{place}} · سوقلي",
+    "listing-description": "{{description}}",
+    "gone-title": "إعلان غير متاح · سوقلي",
+    "not-found-title": "إعلان غير موجود · سوقلي",
+    "gone-description": "تصفّح الإعلانات المبوّبة على سوقلي في كامل تونس."
+  },
+  "detail": {
+    "loading": "جارٍ تحميل الإعلان…",
+    "photos": "صور الإعلان",
+    "thumbnails": "الصور المصغّرة",
+    "open-photo": "تكبير الصورة {{n}} من {{count}}",
+    "show-photo": "عرض الصورة {{n}} من {{count}}",
+    "photo-alt": "الصورة {{n}} من {{count}}: {{title}}",
+    "no-photo": "لا توجد صورة",
+    "previous-photo": "الصورة السابقة",
+    "next-photo": "الصورة التالية",
+    "back": "رجوع",
+    "share": "مشاركة",
+    "link-copied": "تم نسخ الرابط",
+    "link-copy-failed": "تعذّر نسخ الرابط.",
+    "negotiable": "قابل للتفاوض",
+    "published": "نُشر {{when}}",
+    "facts": "المواصفات",
+    "yes": "نعم",
+    "no": "لا",
+    "description": "الوصف",
+    "read-more": "اقرأ المزيد",
+    "read-less": "عرض أقل",
+    "seller": "البائع",
+    "member-since": "عضو منذ {{since}}",
+    "contact-area": "السعر والتواصل مع البائع",
+    "reference": "المرجع",
+    "views": {
+      "zero": "لا مشاهدات",
+      "one": "مشاهدة واحدة",
+      "two": "مشاهدتان",
+      "few": "{{count}} مشاهدات",
+      "many": "{{count}} مشاهدة",
+      "other": "{{count}} مشاهدة"
+    },
+    "views-none": "لا مشاهدات بعد"
+  },
+  "contact": {
+    "show": "إظهار الرقم",
+    "login-required": "يجب تسجيل الدخول لرؤية رقم البائع",
+    "title": "التواصل مع {{name}}",
+    "call": "اتصال",
+    "whatsapp": "واتساب",
+    "whatsapp-message": "مرحبًا، أنا مهتم بإعلانك «{{title}}» على سوقلي: {{url}}",
+    "copy": "نسخ الرقم",
+    "copied": "تم نسخ الرقم",
+    "copy-failed": "تعذّر نسخ الرقم.",
+    "safety-title": "نصيحة أمان:",
+    "safety": "عاين السلعة قبل الدفع ولا ترسل أي مبلغ مسبقًا.",
+    "limit": "لقد أظهرت أرقامًا كثيرة اليوم، حاول مجددًا لاحقًا.",
+    "error": "تعذّر إظهار الرقم. تحقق من اتصالك ثم أعد المحاولة."
+  },
+  "owner": {
+    "title": "هذا إعلانك",
+    "expired": "انتهت صلاحيته: لم يعد يظهر في نتائج البحث.",
+    "draft": "هذه مسودة: لا يمكن لأحد غيرك رؤيتها.",
+    "my-listings": "عرض إعلاناتي"
+  },
+  "gone": {
+    "title": "هذا الإعلان لم يعد متاحًا",
+    "text": "انتهت صلاحيته أو سحبه صاحبه.",
+    "see-all-place": "عرض {{category}} في {{place}}",
+    "see-all": "عرض {{category}}",
+    "similar": "إعلانات مشابهة"
+  },
+  "not-found": {
+    "title": "الإعلان غير موجود",
+    "text": "ربما الرابط غير مكتمل، أو أن هذا الإعلان لم يُنشر أبدًا.",
+    "home": "العودة إلى الصفحة الرئيسية"
+  }
+}

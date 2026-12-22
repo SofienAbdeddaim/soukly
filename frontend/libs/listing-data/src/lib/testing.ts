@@ -72,6 +72,7 @@ export function ownListingCard(overrides: Partial<OwnListingCard> = {}): OwnList
     publishedAt: '2026-10-19T10:00:00Z',
     expiresAt: '2026-12-18T10:00:00Z',
     contactRevealsCount: 8,
+    viewCount: 57,
     ...overrides,
   };
 }
@@ -115,6 +116,7 @@ export function publicListing(overrides: Partial<PublicListing> = {}): PublicLis
       memberSince: '2026-03',
     },
     shortRef: '8F3C2K9A',
+    viewCount: 124,
     ...overrides,
   };
 }

@@ -1,0 +1,67 @@
+{
+  "brand": "Soukly",
+  "skip-link": "Skip to content",
+  "header": {
+    "login": "Log in",
+    "post-listing": "Post an ad",
+    "language-switcher": "Change language",
+    "account-menu": "Account menu",
+    "my-account": "My account",
+    "my-listings": "My listings",
+    "logout": "Log out"
+  },
+  "bottom-nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "search": "Search",
+    "publish": "Post",
+    "account": "Account"
+  },
+  "footer": {
+    "label": "Useful links",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "posting-rules": "Posting rules",
+    "notice": "Legal notice",
+    "data-deletion": "Delete my data"
+  },
+  "errors": {
+    "not-found": {
+      "title": "Page not found",
+      "text": "This address does not match any Soukly page. It may have been moved.",
+      "home": "Back to the home page"
+    },
+    "remote-unavailable": {
+      "title": "This page is temporarily unavailable",
+      "text": "We cannot load it. Check your connection, then try again.",
+      "retry": "Try again"
+    }
+  },
+  "oauth": {
+    "facebook": {
+      "title": "Connecting to Facebook",
+      "loading": "We are finishing the connection of your Facebook Page…"
+    },
+    "instagram": {
+      "title": "Connecting Instagram",
+      "loading": "We are finishing the connection of your Instagram account…"
+    },
+    "app-return": {
+      "text": "This connection was started in the Soukly app. Go back to it to finish.",
+      "open": "Open the Soukly app"
+    }
+  },
+  "short-ref": {
+    "title": "Opening the listing",
+    "loading": "We are opening the listing…",
+    "error": "The listing could not be opened. Check your network, then try again.",
+    "retry": "Try again"
+  },
+  "install": {
+    "title": "Install the Soukly app",
+    "text": "Open Soukly in one tap from your phone's home screen.",
+    "ios-text": "Tap “Share”, then “Add to Home Screen”.",
+    "install": "Install",
+    "later": "Not now"
+  }
+}

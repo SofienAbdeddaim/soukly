@@ -15,7 +15,8 @@ import org.springframework.security.web.server.util.matcher.ServerWebExchangeMat
  * {@code logout}, which rely on the refresh cookie, not on a JWT); CAT-01 added the read-only referentials
  * (categories and locations); ANN-05 keeps {@code GET /api/listings/mine} protected; AUTH-05 added the confirmation of a
  * new address ({@code email/confirm}, opened from an email, maybe on another device), while every
- * {@code /api/users/me/**} path needs a token. The JWKS of user-service is never routed: the gateway reads it
+ * {@code /api/users/me/**} path needs a token. A view of a listing page ({@code POST /api/listings/{id}/views}) is
+ * counted for anyone. The JWKS of user-service is never routed: the gateway reads it
  * internally.
  */
 public final class PublicPaths {
@@ -34,7 +35,8 @@ public final class PublicPaths {
                     "/api/users/verify-email",
                     "/api/users/verify-email/resend",
                     "/api/users/password/**",
-                    "/api/users/email/confirm"),
+                    "/api/users/email/confirm",
+                    "/api/listings/*/views"),
             ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET,
                     "/api/listings/**",
                     "/api/categories/**",

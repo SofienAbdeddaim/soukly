@@ -1,0 +1,578 @@
+{
+  "coming-soon": {
+    "title": "Soukly account area, coming soon",
+    "text": "Sign-up, login and profile are coming here soon."
+  },
+  "common": {
+    "email": "Email",
+    "password": "Password",
+    "show-password": "Show password",
+    "close": "Close",
+    "current-password": "Current password"
+  },
+  "errors": {
+    "displayName": {
+      "required": "Enter the name to display.",
+      "length": "The name must be 2 to 50 characters long."
+    },
+    "email": {
+      "required": "Enter your email address.",
+      "invalid": "Invalid email address, for example name@example.tn.",
+      "unchanged": "This is already the address of your account."
+    },
+    "phone": {
+      "required": "Enter your phone number.",
+      "invalid": "An 8-digit Tunisian number is expected."
+    },
+    "password": {
+      "required": "Enter your password.",
+      "length": "The password must be 8 to 128 characters long.",
+      "too-common": "This password is too common. Choose another one.",
+      "same-as-email": "The password must not be your email address."
+    },
+    "terms": {
+      "required": "Accept the terms to create your account."
+    },
+    "too-many-requests": "Too many requests in a short time. Wait a moment, then try again.",
+    "unexpected": "Something went wrong. Check your connection, then try again.",
+    "too-many-attempts": "Too many attempts, please try again in a few minutes.",
+    "current-password": {
+      "required": "Enter your current password.",
+      "invalid": "Incorrect current password."
+    },
+    "preferredLanguage": {
+      "required": "Choose the language of the emails.",
+      "invalid": "Choose the language of the emails."
+    },
+    "delete": {
+      "understood": "Tick the box to confirm the deletion."
+    }
+  },
+  "register": {
+    "title": "Create an account",
+    "subtitle": "Free, and it only takes a minute.",
+    "display-name": "Display name",
+    "display-name-hint": "Shown on your ads.",
+    "phone": "Phone",
+    "phone-hint": "8 digits, after the +216 code.",
+    "password-hint": "At least 8 characters.",
+    "terms-before": "I accept the ",
+    "terms-link": "terms of use",
+    "terms-middle": " and the ",
+    "privacy-link": "privacy policy",
+    "terms-after": ".",
+    "submit": "Create my account",
+    "has-account": "Already have an account?",
+    "login-link": "Log in"
+  },
+  "check-email": {
+    "title": "Check your email",
+    "sent-to": "We sent an activation link to",
+    "validity": "Click it to activate your account. The link is valid for 24 hours.",
+    "spam": "Nothing received? Look in your spam folder.",
+    "change-email": "Change the email address",
+    "no-address": "Open the link we emailed you to activate your account. It is valid for 24 hours."
+  },
+  "resend": {
+    "button": "Resend the email",
+    "countdown": "{{label}} ({{seconds}} s)",
+    "sent": "Email sent again. Remember to check your spam folder."
+  },
+  "verify": {
+    "checking": "Activating your account…",
+    "activated-title": "Your account is active",
+    "activated-text": "You can now log in and post your ads.",
+    "login": "Log in",
+    "invalid-title": "This link is no longer valid",
+    "invalid-text": "It may have expired or already been used. Enter your email address to get a new link.",
+    "resend": "Get a new link",
+    "resend-sent": "If an account with this address is waiting for activation, a new link has just been sent to it.",
+    "error-title": "The link cannot be checked right now",
+    "retry": "Try again"
+  },
+  "login": {
+    "title": "Log in",
+    "subtitle": "Welcome back to Soukly.",
+    "forgot-password": "Forgot your password?",
+    "submit": "Log in",
+    "no-account": "No account yet?",
+    "register-link": "Create an account",
+    "invalid-credentials": "Incorrect email or password.",
+    "email-not-verified": "Your email address is not verified yet. Open the link we emailed you, or ask for a new one.",
+    "resend-verification": "Resend the verification email",
+    "throttled-seconds": "Too many attempts. Try again in {{count}} s.",
+    "throttled-minutes": "Too many attempts. Try again in {{count}} min."
+  },
+  "welcome": {
+    "later": "Later",
+    "hello": "Welcome, {{name}}",
+    "title": "One ad, posted everywhere",
+    "text": "Link your Facebook Page and your Instagram account. For each ad, you choose whether to share it automatically or not.",
+    "facebook": {
+      "name": "Facebook Page",
+      "hint": "Business or shop Page"
+    },
+    "instagram": {
+      "name": "Instagram",
+      "hint": "Business or creator account"
+    },
+    "connect": "Link",
+    "note": "You can link or remove your networks at any time from your profile. Soukly never posts without your consent.",
+    "continue": "Continue to Soukly"
+  },
+  "listings": {
+    "title": "My listings",
+    "back": "Back to home",
+    "post": "Post",
+    "tabs": {
+      "label": "Listings by status",
+      "online": "Online",
+      "drafts": "Drafts",
+      "expired": "Expired",
+      "inactive": "Deactivated"
+    },
+    "badge": {
+      "online": {
+        "zero": "Online · {{ count }} days left",
+        "one": "Online · {{ count }} day left",
+        "two": "Online · {{ count }} days left",
+        "few": "Online · {{ count }} days left",
+        "many": "Online · {{ count }} days left",
+        "other": "Online · {{ count }} days left"
+      },
+      "expires": {
+        "zero": "Expires in {{ count }} days",
+        "one": "Expires in {{ count }} day",
+        "two": "Expires in {{ count }} days",
+        "few": "Expires in {{ count }} days",
+        "many": "Expires in {{ count }} days",
+        "other": "Expires in {{ count }} days"
+      },
+      "expired": "Expired on {{ date }}",
+      "inactive": "Deactivated",
+      "draft": {
+        "zero": "Draft · {{ count }} missing fields",
+        "one": "Draft · {{ count }} missing field",
+        "two": "Draft · {{ count }} missing fields",
+        "few": "Draft · {{ count }} missing fields",
+        "many": "Draft · {{ count }} missing fields",
+        "other": "Draft · {{ count }} missing fields"
+      },
+      "draft-ready": "Draft · ready to publish"
+    },
+    "reveals": {
+      "zero": "No number shown yet",
+      "one": "{{ count }} number shown",
+      "two": "{{ count }} numbers shown",
+      "few": "{{ count }} numbers shown",
+      "many": "{{ count }} numbers shown",
+      "other": "{{ count }} numbers shown"
+    },
+    "reveals-none": "No number shown yet",
+    "views": {
+      "zero": "{{ count }} views",
+      "one": "{{ count }} view",
+      "two": "{{ count }} views",
+      "few": "{{ count }} views",
+      "many": "{{ count }} views",
+      "other": "{{ count }} views"
+    },
+    "views-none": "No views yet",
+    "untitled": "Untitled listing",
+    "on-quote": "On quote",
+    "no-price": "No price yet",
+    "actions": {
+      "edit": "Edit",
+      "extend": "Extend by 60 days",
+      "renew": "Put back online",
+      "continue": "Continue"
+    },
+    "menu": {
+      "label": "More actions for “{{ title }}”",
+      "view": "View the listing",
+      "share": "Share the link",
+      "edit": "Edit",
+      "deactivate": "Deactivate",
+      "delete": "Delete"
+    },
+    "expired-note": "A listing put back online stays visible for 60 more days.",
+    "empty": {
+      "online": "No listing online",
+      "drafts": "No draft",
+      "expired": "No expired listing",
+      "inactive": "No deactivated listing",
+      "post": "Post a listing"
+    },
+    "error": "Your listings could not be loaded. Check your connection.",
+    "retry": "Try again",
+    "more": "See more",
+    "more-error": "The next listings could not be loaded.",
+    "delete": {
+      "title": "Delete this listing?",
+      "text-before": "“",
+      "text-after": "” will disappear from Soukly.",
+      "final": "This action is final.",
+      "tip": "Just sold or taking a break? Deactivate it instead: you can put it back online later.",
+      "confirm": "Delete for good",
+      "deactivate": "Deactivate instead",
+      "cancel": "Cancel"
+    },
+    "toasts": {
+      "renewed": "Listing online for 60 days",
+      "deactivated": "Listing deactivated",
+      "reactivated": "Listing back online",
+      "deleted": "Listing deleted",
+      "undo": "Undo",
+      "failed": "This action failed. Try again.",
+      "link-copied": "Link copied",
+      "link-failed": "The link could not be copied.",
+      "close": "Close"
+    }
+  },
+  "forgot": {
+    "title": "Forgot your password?",
+    "text": "Enter the email of your account. We will send you a link to choose a new password.",
+    "submit": "Send the link",
+    "back-to-login": "Back to sign in"
+  },
+  "forgot-sent": {
+    "title": "Check your email",
+    "text-before": "If an account exists for",
+    "text-after": ", you will receive a link to choose a new password. It is valid for 1 hour.",
+    "no-address": "If an account exists for this address, you will receive a link to choose a new password. It is valid for 1 hour.",
+    "resend": "Resend the link",
+    "resent": "Link sent again. Remember to check your spam folder."
+  },
+  "reset": {
+    "title": "Choose a new password",
+    "other-devices": "You will be signed out of your other devices, then signed in right here.",
+    "new-password": "New password",
+    "password-hint": "At least 8 characters. Avoid common passwords.",
+    "submit": "Save and sign me in",
+    "signed-in": "Password changed. You are signed in.",
+    "close": "Close"
+  },
+  "invalid-link": {
+    "title": "This link is no longer valid",
+    "text": "It has expired, has already been used, or a newer link was sent. Ask for a new one: it will be valid for 1 hour.",
+    "new-link": "Ask for a new link"
+  },
+  "profile": {
+    "title": "My profile",
+    "back": "Back to my profile",
+    "member-since": "Member since {{ date }}",
+    "links": "My account",
+    "logout": "Log out",
+    "load-error": "Your profile could not be loaded. Check your connection.",
+    "saved": "Profile updated",
+    "info": {
+      "title": "My details",
+      "phone-hint": "Shown to signed-in members on all your listings.",
+      "email-language": "Language of the emails",
+      "email-language-hint": "The site keeps the language of its address.",
+      "save": "Save"
+    },
+    "security": {
+      "title": "Sign-in and security",
+      "pending": "Waiting for confirmation:",
+      "cancel-change": "Cancel",
+      "change": "Change",
+      "change-email": "Change email",
+      "change-password": "Change password"
+    }
+  },
+  "email-change": {
+    "title": "Change email",
+    "current": "Current address:",
+    "new-email": "New email address",
+    "submit": "Send the confirmation link",
+    "sent-title": "Confirm your new address.",
+    "sent-before": "We sent a link to",
+    "sent-after": ", valid for 24 hours. Until then, you still sign in with the current one.",
+    "notice-sent": "Your current address received a notice.",
+    "cancel": "Cancel this change",
+    "cancelled": "Email change cancelled"
+  },
+  "password-change": {
+    "title": "Change password",
+    "other-devices": "Your other devices will be signed out. This one stays signed in.",
+    "submit": "Save the password",
+    "changed": "Password changed. Your other devices are signed out."
+  },
+  "delete": {
+    "title": "Delete my account",
+    "intro-before": "Deletion is ",
+    "intro-final": "permanent",
+    "intro-after": ". Here is what will happen:",
+    "consequences": {
+      "listings": {
+        "zero": "you have no listing at the moment;",
+        "one": "your listing disappears from the site at once;",
+        "two": "your {{ count }} listings disappear from the site at once;",
+        "few": "your {{ count }} listings disappear from the site at once;",
+        "many": "your {{ count }} listings disappear from the site at once;",
+        "other": "your {{ count }} listings disappear from the site at once;"
+      },
+      "listings-unknown": "all your listings disappear from the site at once;",
+      "sessions": "you are signed out of all your devices;",
+      "purge": "your data and photos are erased within 30 days;",
+      "networks": "the posts Soukly made on your Facebook Page or Instagram are removed as far as possible."
+    },
+    "understood": "I understand that my account and my listings will be deleted for good.",
+    "submit": "Delete my account",
+    "keep": "Keep my account",
+    "deleted": "Your account has been deleted"
+  },
+  "confirm-email": {
+    "checking": "Confirming your new address…",
+    "confirmed-title": "New address confirmed",
+    "confirmed-text": "From now on, sign in with this address. Your Soukly emails will go there.",
+    "to-profile": "Go to my profile",
+    "taken-title": "This address is already in use",
+    "taken-text": "Another account has used this address since your request. Your address has not changed.",
+    "error-title": "The link cannot be checked right now",
+    "invalid-text": "It expired (24 hours), was already used, or a newer request replaced it. Make the request again from your profile.",
+    "new-request": "Change email"
+  },
+  "social": {
+    "title": "My networks",
+    "back": "Back to the profile",
+    "back-to-networks": "Back to my networks",
+    "intro": "Connect your networks to share your listings there in one click. Soukly never posts without your consent.",
+    "connect": "Connect",
+    "not-connected": "Not connected",
+    "load-error": "Your networks could not be loaded. Check your connection and try again.",
+    "facebook": {
+      "name": "Facebook Page",
+      "hint": "You will be taken to Facebook to allow Soukly to post on a Page you manage. A personal profile is not enough.",
+      "connected-on": "Facebook Page · connected on {{date}}",
+      "change": "Change Page",
+      "disconnect": "Disconnect",
+      "needs-reconnect": "Facebook withdrew the permission. Connect the Page again.",
+      "reconnect": "Connect again"
+    },
+    "instagram": {
+      "name": "Instagram",
+      "not-connected": "Not connected",
+      "hint": "A professional account (Business or Creator) is required. You select it in the Facebook window.",
+      "connected-on": "Instagram · connected on {{date}}",
+      "change": "Change account",
+      "disconnect": "Disconnect",
+      "needs-reconnect": "Instagram withdrew the permission. Connect the account again.",
+      "reconnect": "Connect again"
+    },
+    "connected": {
+      "title": "Page connected.",
+      "text": "You can choose it when you publish a listing."
+    },
+    "instagram-connected": {
+      "title": "Instagram connected.",
+      "text": "You can choose it when you publish a listing."
+    },
+    "failure": {
+      "retry": "Try again",
+      "restart": "Start again",
+      "later": "Later",
+      "oauth-cancelled": {
+        "title": "You cancelled the connection",
+        "text": "Your Page is not connected. You can start again whenever you like."
+      },
+      "oauth-permission-missing": {
+        "title": "Soukly needs the permission to post on your Page",
+        "text": "On Facebook, keep the permissions Soukly asks for ticked, then try again."
+      },
+      "facebook-no-page": {
+        "title": "You do not manage any Facebook Page",
+        "text": "Soukly posts your listings on a Facebook Page, not on your personal profile. Create a free Page, then try again.",
+        "help": "How do I create a Facebook Page?"
+      },
+      "oauth-state-invalid": {
+        "title": "This connection link has expired",
+        "text": "Start the connection to Facebook again from this page."
+      },
+      "page-selection-not-found": {
+        "title": "The choice of Page has expired",
+        "text": "Start the connection to Facebook again to choose your Page."
+      },
+      "facebook-unavailable": {
+        "title": "Facebook did not complete the connection",
+        "text": "Try again in a moment."
+      },
+      "facebook-not-configured": {
+        "title": "Connecting to Facebook is not available yet",
+        "text": "It is coming to Soukly soon."
+      },
+      "unknown": {
+        "title": "The connection did not go through",
+        "text": "Check your internet connection, then try again."
+      }
+    },
+    "instagram-failure": {
+      "oauth-cancelled": {
+        "title": "You cancelled the connection",
+        "text": "Your Instagram account is not connected. You can start again whenever you like."
+      },
+      "oauth-permission-missing": {
+        "title": "Soukly needs the permission to post on your account",
+        "text": "On Instagram, accept every permission Soukly asks for, then try again."
+      },
+      "oauth-state-invalid": {
+        "title": "This connection link has expired",
+        "text": "Start the connection to Instagram again from this page."
+      },
+      "instagram-no-account": {
+        "title": "No Instagram account was shared",
+        "text": "Soukly did not receive any professional account. Check these 3 points, then try again:",
+        "step-1": "your Instagram account is professional (Business or Creator): in Instagram, “Settings and activity”, then “Account type and tools”;",
+        "step-2": "it is linked to your Facebook Page or to your Meta business portfolio;",
+        "step-3": "in the Facebook window, tick this Instagram account before you continue."
+      },
+      "instagram-several-accounts": {
+        "title": "Several Instagram accounts were selected",
+        "text": "Soukly connects one account only. Try again and tick a single Instagram account in the Facebook window."
+      },
+      "instagram-unavailable": {
+        "title": "Instagram did not complete the connection",
+        "text": "Try again in a moment."
+      },
+      "instagram-not-configured": {
+        "title": "Connecting to Instagram is not available yet",
+        "text": "It is coming to Soukly soon."
+      },
+      "unknown": {
+        "title": "The connection did not go through",
+        "text": "Check your internet connection, then try again."
+      }
+    },
+    "disconnect": {
+      "title": "Disconnect this Page?",
+      "text-before": "Soukly will no longer share your listings on ",
+      "text-after": ". Posts already made stay on Facebook.",
+      "confirm": "Disconnect",
+      "cancel": "Cancel",
+      "done": "Page disconnected.",
+      "error": "The Page could not be disconnected. Try again."
+    },
+    "disconnect-instagram": {
+      "title": "Disconnect this Instagram account?",
+      "text-after": ". Posts already made stay on Instagram.",
+      "done": "Instagram account disconnected.",
+      "error": "The Instagram account could not be disconnected. Try again."
+    },
+    "choose": {
+      "title": "Choose a Page",
+      "legend": "You manage several Pages. Which one should Soukly share your listings on?",
+      "submit": "Connect this Page",
+      "cancel": "Cancel",
+      "error": "The Page could not be connected. Try again."
+    },
+    "auto-share": "Tick by default for every new listing",
+    "auto-share-error": "Your preference was not saved. Try again.",
+    "return": "Back to my listing",
+    "relaunch": {
+      "title": {
+        "FACEBOOK": "Page connected again.",
+        "INSTAGRAM": "Account connected again."
+      },
+      "text": {
+        "zero": "No listing was blocked on {{ network }} during the outage.",
+        "one": "{{ count }} listing was not posted on {{ network }} during the outage. Post it now?",
+        "two": "{{ count }} listings were not posted on {{ network }} during the outage. Post them now?",
+        "few": "{{ count }} listings were not posted on {{ network }} during the outage. Post them now?",
+        "many": "{{ count }} listings were not posted on {{ network }} during the outage. Post them now?",
+        "other": "{{ count }} listings were not posted on {{ network }} during the outage. Post them now?"
+      },
+      "others": {
+        "zero": "and no other",
+        "one": "and {{ count }} other",
+        "two": "and {{ count }} others",
+        "few": "and {{ count }} others",
+        "many": "and {{ count }} others",
+        "other": "and {{ count }} others"
+      },
+      "confirm": {
+        "zero": "Post",
+        "one": "Post the listing",
+        "two": "Post the {{ count }} listings",
+        "few": "Post the {{ count }} listings",
+        "many": "Post the {{ count }} listings",
+        "other": "Post the {{ count }} listings"
+      },
+      "dismiss": "No thanks",
+      "note": "Only listings still online are offered.",
+      "error": "The listings could not be posted again. Please try again.",
+      "done": {
+        "FACEBOOK": "The listings will be posted on Facebook in the next few minutes.",
+        "INSTAGRAM": "The listings will be posted on Instagram in the next few minutes."
+      }
+    }
+  },
+  "posts": {
+    "label": "Shared on social networks",
+    "network": {
+      "FACEBOOK": "Facebook",
+      "INSTAGRAM": "Instagram"
+    },
+    "badge": {
+      "PUBLISHED": "{{ network }} · posted",
+      "PENDING": "{{ network }} · in progress",
+      "TO_RECONNECT": "{{ network }} · to connect",
+      "FAILED": "{{ network }} · failed"
+    },
+    "open": "{{ network }}: posted, open the post (new tab)",
+    "open-same-tab": "{{ network }}: posted, open the post",
+    "reconnect": {
+      "FACEBOOK": "Your Facebook Page needs to be connected again.",
+      "INSTAGRAM": "Your Instagram account needs to be connected again.",
+      "link": "Connect again"
+    },
+    "failed": "{{ network }} did not post the listing.",
+    "reason": {
+      "RETRIES_EXHAUSTED": "The service did not answer after several tries.",
+      "MEDIA_REJECTED": "{{ network }} refused one of the photos.",
+      "NOT_CONNECTED": "The network was not connected.",
+      "REJECTED": "{{ network }} refused the post."
+    },
+    "retry": "Try again",
+    "retry-label": "Try again to post on {{ network }}",
+    "retries-left": {
+      "zero": "No tries left",
+      "one": "{{ count }} try left",
+      "two": "{{ count }} tries left",
+      "few": "{{ count }} tries left",
+      "many": "{{ count }} tries left",
+      "other": "{{ count }} tries left"
+    },
+    "impossible": "This listing cannot be posted on {{ network }}.",
+    "toasts": {
+      "retried": "New try started for {{ network }}.",
+      "not-retryable": "This post cannot be tried again.",
+      "limit-reached": "No more tries on {{ network }} for this listing.",
+      "not-online": "The listing is no longer online: it cannot be posted.",
+      "failed": "The new try could not start. Please try again."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "app-only": "Notifications are available in the Soukly app for Android and iPhone.",
+    "denied": "Soukly notifications are turned off on this phone.",
+    "settings-android": "To turn them on: phone Settings > Apps > Soukly > Notifications.",
+    "settings-ios": "To turn them on: iPhone Settings > Notifications > Soukly.",
+    "invite": "Know at once when your listing is posted on Facebook or Instagram, or is about to expire.",
+    "enable": "Turn on notifications",
+    "types": "Notify me when",
+    "load-error": "Your settings could not be loaded. Check your connection.",
+    "listingExpiring": {
+      "label": "A listing is about to expire",
+      "hint": "3 days before, to put it back online in time."
+    },
+    "postPublished": {
+      "label": "A listing is posted on my networks",
+      "hint": "On your Facebook Page or your Instagram account."
+    },
+    "postFailed": {
+      "label": "A post fails",
+      "hint": "Or when a network must be connected again."
+    }
+  }
+}

@@ -204,6 +204,8 @@ export interface FakeListing {
   /** End of visibility; 60 days after the publication when absent. */
   expiresAt?: string;
   contactRevealsCount?: number;
+  /** Views of the listing page; absent from the cards when not given (older API). */
+  viewCount?: number;
   /** SOC-03: null (absent) until the seller chose. */
   shareTo?: string[] | null;
   shareLanguage?: string | null;
@@ -289,6 +291,7 @@ function view(listing: FakeListing, warnings: string[] = []) {
   const published = (listing.status ?? 'DRAFT') !== 'DRAFT';
   const fields: Partial<FakeListing> = { ...listing };
   delete fields.contactRevealsCount;
+  delete fields.viewCount;
   return {
     ...fields,
     status: listing.status ?? 'DRAFT',
@@ -324,6 +327,7 @@ function card(listing: FakeListing) {
     publishedAt: status === 'DRAFT' ? null : '2026-10-21T09:00:00Z',
     expiresAt: view(listing).expiresAt,
     contactRevealsCount: listing.contactRevealsCount ?? 0,
+    ...(listing.viewCount === undefined ? {} : { viewCount: listing.viewCount }),
     ...(status === 'DRAFT' ? { missingFields: missing, missingFieldsCount: missing.length } : {}),
   };
 }

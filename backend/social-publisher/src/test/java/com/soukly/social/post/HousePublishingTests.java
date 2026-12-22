@@ -106,6 +106,9 @@ class HousePublishingTests extends IntegrationTest {
         assertThat(row).containsEntry("status", "PUBLISHED").containsEntry("external_account_id", housePageId);
         assertThat(row.get("permalink")).isNotNull();
         assertThat(counter("PUBLISHED")).isEqualTo(published + 1);
+        // MOB-06: a post on Soukly's Page is not the seller's, no push notification
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM outbox_events WHERE aggregate_id = ? AND type LIKE "
+                + "'social.post.%'", Integer.class, member)).isZero();
     }
 
     @Test

@@ -7,7 +7,10 @@ export interface AuthUser {
   preferredLanguage: Lang;
 }
 
-/** Body of a successful `login`, `refresh` or `resetPassword`; the refresh token stays in its HttpOnly cookie. */
+/**
+ * Body of a successful `login`, `refresh` or `resetPassword`. On the web the refresh token stays in
+ * its HttpOnly cookie; only the native flow of the app (MOB-03) receives it in `refreshToken`.
+ */
 export interface SessionResponse {
   accessToken: string;
   tokenType: 'Bearer';
@@ -16,6 +19,8 @@ export interface SessionResponse {
   user: AuthUser;
   /** True on the very first login of the account only (AUTH-03), never on a refresh. */
   firstLogin: boolean;
+  /** Native flow of the mobile app only: the new refresh token, for the secure storage. */
+  refreshToken?: string;
 }
 
 /** Prefix of every call to the Soukly API, on the origin of the page (the gateway, or the dev proxy). */

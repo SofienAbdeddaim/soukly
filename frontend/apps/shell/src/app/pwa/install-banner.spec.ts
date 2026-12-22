@@ -1,0 +1,67 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { shellI18nTesting } from '../testing/shell-i18n-testing';
+import { InstallBanner } from './install-banner';
+import { InstallMode, InstallPrompt } from './install-prompt';
+
+@Component({ template: '' })
+class Page {}
+
+describe('InstallBanner', () => {
+  async function setup(url: string, mode: InstallMode, lang: 'fr' | 'ar' = 'fr') {
+    const prompt = {
+      mode: signal<InstallMode>(mode),
+      install: vi.fn(() => Promise.resolve()),
+      snooze: vi.fn(),
+    };
+    TestBed.configureTestingModule({
+      imports: [InstallBanner, shellI18nTesting(lang)],
+      providers: [
+        provideRouter([{ path: '**', component: Page }]),
+        { provide: InstallPrompt, useValue: prompt },
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(InstallBanner);
+    await fixture.whenStable();
+    return { fixture, prompt, element: fixture.nativeElement as HTMLElement };
+  }
+
+  it('offers the install with the browser dialog on a catalog page', async () => {
+    const { element, prompt } = await setup('/fr/search', 'prompt');
+
+    const banner = element.querySelector('[data-testid="install-banner"]');
+    expect(banner?.textContent).toContain("Installez l'application Soukly");
+    const buttons = Array.from(element.querySelectorAll('button'));
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['Installer', 'Plus tard']);
+
+    buttons[0].click();
+    expect(prompt.install).toHaveBeenCalledOnce();
+    buttons[1].click();
+    expect(prompt.snooze).toHaveBeenCalledOnce();
+  });
+
+  it('explains the Share menu on iPhone, without an install button', async () => {
+    const { element } = await setup('/ar', 'ios', 'ar');
+
+    expect(element.textContent).toContain('إضافة إلى الشاشة الرئيسية');
+    const buttons = Array.from(element.querySelectorAll('button'));
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['ليس الآن']);
+  });
+
+  it('never interrupts the publish form or the account screens', async () => {
+    const publish = await setup('/fr/publish/new', 'prompt');
+    expect(publish.element.querySelector('[data-testid="install-banner"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const account = await setup('/en/account/login?returnUrl=%2Fen', 'prompt');
+    expect(account.element.querySelector('[data-testid="install-banner"]')).toBeNull();
+  });
+
+  it('shows nothing when there is nothing to offer', async () => {
+    const { element } = await setup('/fr', null);
+
+    expect(element.querySelector('[data-testid="install-banner"]')).toBeNull();
+  });
+});

@@ -19,6 +19,8 @@ export interface FakeDetailApi {
   contacts: { id: string; authorization: string | undefined }[];
   /** Answers the next contacts with `429 contact-limit-reached`. */
   limitReached: boolean;
+  /** Views received, with their `X-Visitor-Id` and `Authorization` headers. */
+  views: { id: string; visitor: string | undefined; authorization: string | undefined }[];
 }
 
 function photos(count: number) {
@@ -61,6 +63,7 @@ export function publicDetail() {
     id: PUBLIC_ID,
     status: 'PUBLISHED',
     shortRef: PUBLIC_REF,
+    viewCount: 124,
     seller: {
       id: 'a1b2c3d4-0000-4000-8000-000000000001',
       displayName: 'Mohamed B.',
@@ -107,7 +110,7 @@ export async function fakeDetailApi(
   page: Page,
   listings: Record<string, unknown> = { [PUBLIC_ID]: publicDetail() },
 ): Promise<FakeDetailApi> {
-  const api: FakeDetailApi = { contacts: [], limitReached: false };
+  const api: FakeDetailApi = { contacts: [], limitReached: false, views: [] };
   await page.route(
     (url) => url.pathname.startsWith('/api/listings/by-ref/'),
     async (route) => {
@@ -128,7 +131,7 @@ export async function fakeDetailApi(
     },
   );
   await page.route(
-    (url) => /^\/api\/listings\/[^/]+(\/contact)?$/u.test(url.pathname),
+    (url) => /^\/api\/listings\/[^/]+(\/contact|\/views)?$/u.test(url.pathname),
     async (route) => {
       const request = route.request();
       const [, , , id, rest] = new URL(request.url()).pathname.split('/');
@@ -153,6 +156,15 @@ export async function fakeDetailApi(
       const listing = listings[id];
       if (!listing) {
         return json(404, problem('listing-not-found', 404));
+      }
+      if (rest === 'views' && request.method() === 'POST') {
+        const headers = request.headers();
+        api.views.push({
+          id,
+          visitor: headers['x-visitor-id'],
+          authorization: headers['authorization'],
+        });
+        return route.fulfill({ status: 204, headers: { 'Cache-Control': 'no-store' } });
       }
       if (rest === 'contact' && request.method() === 'POST') {
         api.contacts.push({ id, authorization: request.headers()['authorization'] });

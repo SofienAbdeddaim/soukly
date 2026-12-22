@@ -1,0 +1,375 @@
+name: build-mobile
+
+# Builds the signed store versions of the mobile app (MOB-08) and uploads them for testers: the
+# Android App Bundle to the Google Play internal testing track, the iOS archive to TestFlight.
+# Manual only (Actions > build-mobile > Run workflow): never on push, pull_request, schedule or
+# workflow_run. It never publishes to the public: promoting a tested build to production is done
+# by hand in Play Console and App Store Connect. Step by step: docs/mobile-release.md.
+#
+# Signing keys and store credentials are secrets of the GitHub environment "mobile-release", read
+# only by the android and ios jobs; they are written to $RUNNER_TEMP for the build and deleted
+# after it. The app id is the one of frontend/apps/mobile/app-identity.json.
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Store builds to make
+        type: choice
+        options: [both, android, ios]
+        default: both
+      environment:
+        description: Site the app calls (production builds run on a version tag vX.Y.Z only)
+        type: choice
+        options: [dev, production]
+        default: dev
+      upload:
+        description: Upload to Play internal testing and TestFlight (off = signed files as artifacts only)
+        type: boolean
+        default: true
+      play_status:
+        description: Status of the Play release ("draft" while the app was never sent for review)
+        type: choice
+        options: [completed, draft]
+        default: completed
+
+permissions:
+  contents: read
+
+# One store build at a time: two runs would race for the same version code.
+concurrency:
+  group: build-mobile
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      code: ${{ steps.version.outputs.code }}
+      app_id: ${{ steps.identity.outputs.app_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # version tags
+          persist-credentials: false
+      # versionName = tag without "v", versionCode / build number = run number (scripts/release/mobile-version.sh).
+      - id: version
+        env:
+          REF: ${{ github.ref }}
+          RUN_NUMBER: ${{ github.run_number }}
+          TARGET: ${{ inputs.environment }}
+        run: bash scripts/release/mobile-version.sh "$REF" "$RUN_NUMBER" "$TARGET" >> "$GITHUB_OUTPUT"
+      - id: identity
+        run: echo "app_id=$(node -p "require('./frontend/apps/mobile/app-identity.json').appId")" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        env:
+          NAME: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+          APP_ID: ${{ steps.identity.outputs.app_id }}
+          PLATFORM: ${{ inputs.platform }}
+          TARGET: ${{ inputs.environment }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          {
+            echo "### Mobile store build"
+            echo ""
+            echo "| App id | Version | Build | Platforms | Site | Upload |"
+            echo "| --- | --- | --- | --- | --- | --- |"
+            echo "| \`${APP_ID}\` | ${NAME} | ${CODE} | ${PLATFORM} | ${TARGET} | ${UPLOAD} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  android:
+    name: android
+    needs: prepare
+    if: inputs.platform == 'both' || inputs.platform == 'android'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: mobile-release
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check the secrets
+        working-directory: .
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          TARGET: ${{ inputs.environment }}
+          MOBILE_DEV_BASE_URL: ${{ vars.MOBILE_DEV_BASE_URL }}
+          MOBILE_PROD_BASE_URL: ${{ vars.MOBILE_PROD_BASE_URL }}
+          ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ANDROID_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          ANDROID_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          ANDROID_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          # Address of the site the app calls, never the other environment's.
+          if [[ "$TARGET" == production ]]; then base_var=MOBILE_PROD_BASE_URL; else base_var=MOBILE_DEV_BASE_URL; fi
+          echo "PUBLIC_BASE_URL=${!base_var}" >> "$GITHUB_ENV"
+          needed=("$base_var" ANDROID_UPLOAD_KEYSTORE_BASE64 ANDROID_UPLOAD_KEYSTORE_PASSWORD ANDROID_UPLOAD_KEY_ALIAS ANDROID_UPLOAD_KEY_PASSWORD)
+          if [[ "$UPLOAD" == true ]]; then needed+=(PLAY_SERVICE_ACCOUNT_JSON); fi
+          missing=()
+          for name in "${needed[@]}"; do [[ -n "${!name}" ]] || missing+=("$name"); done
+          if ((${#missing[@]} > 0)); then
+            echo "::error::Missing in the GitHub environment mobile-release: ${missing[*]}; see docs/mobile-release.md"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: pnpm install --frozen-lockfile
+      - name: Firebase settings (push notifications, MOB-06)
+        env:
+          FIREBASE_ANDROID_CONFIG: ${{ secrets.FIREBASE_ANDROID_CONFIG }}
+        run: |
+          # Optional: without it the app keeps push notifications off (write-app-config.mjs).
+          if [ -n "$FIREBASE_ANDROID_CONFIG" ]; then
+            printf '%s' "$FIREBASE_ANDROID_CONFIG" > apps/mobile/android/app/google-services.json
+          else
+            echo "::notice::FIREBASE_ANDROID_CONFIG is not set: this build has no push notifications"
+          fi
+      - run: pnpm nx run mobile:cap-sync # PUBLIC_BASE_URL set by "Check the secrets"
+      - name: Signed App Bundle (upload key)
+        working-directory: frontend/apps/mobile/android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          SOUKLY_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_PASSWORD }}
+          SOUKLY_UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          SOUKLY_UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+          VERSION_NAME: ${{ needs.prepare.outputs.name }}
+          VERSION_CODE: ${{ needs.prepare.outputs.code }}
+        run: |
+          export SOUKLY_UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SOUKLY_UPLOAD_KEYSTORE"
+          ./gradlew --no-daemon bundleRelease \
+            "-PsouklyVersionCode=$VERSION_CODE" "-PsouklyVersionName=$VERSION_NAME"
+          rm -f "$SOUKLY_UPLOAD_KEYSTORE"
+          bundle=app/build/outputs/bundle/release/app-release.aab
+          # Fails when the bundle is not signed; the SHA-256 of the upload certificate goes in the summary.
+          certificate="$(keytool -printcert -jarfile "$bundle")"
+          fingerprint="$(sed -n 's/.*SHA256: *//p' <<< "$certificate" | head -n 1)"
+          if [[ -z "$fingerprint" ]]; then
+            echo "::error::The App Bundle is not signed"
+            exit 1
+          fi
+          echo "Android upload certificate SHA-256: \`$fingerprint\`" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soukly-android-${{ needs.prepare.outputs.name }}-${{ needs.prepare.outputs.code }}
+          path: |
+            frontend/apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+            frontend/apps/mobile/android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload to Google Play internal testing
+        if: inputs.upload
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION_NAME: ${{ needs.prepare.outputs.name }}
+          VERSION_CODE: ${{ needs.prepare.outputs.code }}
+          PLAY_STATUS: ${{ inputs.play_status }}
+        run: |
+          node apps/mobile/scripts/play-upload.mjs \
+            apps/mobile/android/app/build/outputs/bundle/release/app-release.aab \
+            "$VERSION_CODE" "$VERSION_NAME ($VERSION_CODE)" internal "$PLAY_STATUS"
+      - name: Delete the keystore
+        if: always()
+        working-directory: .
+        run: rm -f "$RUNNER_TEMP/upload.jks" frontend/apps/mobile/android/app/google-services.json
+
+  ios:
+    name: ios
+    needs: prepare
+    if: inputs.platform == 'both' || inputs.platform == 'ios'
+    # Capacitor 9 needs Xcode 27 or later, as in ci.yml.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    environment: mobile-release
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check the secrets
+        working-directory: .
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          TARGET: ${{ inputs.environment }}
+          MOBILE_DEV_BASE_URL: ${{ vars.MOBILE_DEV_BASE_URL }}
+          MOBILE_PROD_BASE_URL: ${{ vars.MOBILE_PROD_BASE_URL }}
+          IOS_DISTRIBUTION_CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          IOS_DISTRIBUTION_CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          APP_STORE_CONNECT_API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          # Address of the site the app calls, never the other environment's.
+          if [[ "$TARGET" == production ]]; then base_var=MOBILE_PROD_BASE_URL; else base_var=MOBILE_DEV_BASE_URL; fi
+          echo "PUBLIC_BASE_URL=${!base_var}" >> "$GITHUB_ENV"
+          needed=("$base_var" IOS_DISTRIBUTION_CERTIFICATE_BASE64 IOS_DISTRIBUTION_CERTIFICATE_PASSWORD IOS_PROVISIONING_PROFILE_BASE64)
+          if [[ "$UPLOAD" == true ]]; then
+            needed+=(APP_STORE_CONNECT_API_KEY_ID APP_STORE_CONNECT_API_ISSUER_ID APP_STORE_CONNECT_API_KEY_BASE64)
+          fi
+          missing=()
+          for name in "${needed[@]}"; do [[ -n "${!name}" ]] || missing+=("$name"); done
+          if ((${#missing[@]} > 0)); then
+            echo "::error::Missing in the GitHub environment mobile-release: ${missing[*]}; see docs/mobile-release.md"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+        with:
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Firebase settings (push notifications, MOB-06)
+        env:
+          FIREBASE_IOS_CONFIG: ${{ secrets.FIREBASE_IOS_CONFIG }}
+        run: |
+          # Optional: without it the app keeps push notifications off (write-app-config.mjs).
+          if [ -n "$FIREBASE_IOS_CONFIG" ]; then
+            printf '%s' "$FIREBASE_IOS_CONFIG" > apps/mobile/ios/App/App/GoogleService-Info.plist
+          else
+            echo "::notice::FIREBASE_IOS_CONFIG is not set: this build has no push notifications"
+          fi
+      - run: pnpm nx run mobile:cap-sync # PUBLIC_BASE_URL set by "Check the secrets"
+      # Temporary keychain with the distribution certificate, and the App Store provisioning profile
+      # ("Installing an Apple certificate on macOS runners for Xcode development", GitHub docs).
+      - name: Signing certificate and provisioning profile
+        working-directory: frontend/apps/mobile/ios/App
+        env:
+          CERTIFICATE_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_BASE64 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERTIFICATE_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+          APP_ID: ${{ needs.prepare.outputs.app_id }}
+          VERSION_NAME: ${{ needs.prepare.outputs.name }}
+          VERSION_CODE: ${{ needs.prepare.outputs.code }}
+        run: |
+          keychain="$RUNNER_TEMP/soukly-signing.keychain-db"
+          keychain_password="$(openssl rand -base64 32)"
+          certificate="$RUNNER_TEMP/distribution.p12"
+          profile="$RUNNER_TEMP/distribution.mobileprovision"
+          printf '%s' "$CERTIFICATE_BASE64" | base64 --decode > "$certificate"
+          printf '%s' "$PROFILE_BASE64" | base64 --decode > "$profile"
+
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$certificate" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychain -d user -s "$keychain"
+          rm -f "$certificate"
+
+          # The profile must be an App Store profile of this app id.
+          security cms -D -i "$profile" > "$RUNNER_TEMP/profile.plist"
+          uuid="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")"
+          team="$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$RUNNER_TEMP/profile.plist")"
+          identifier="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:application-identifier' "$RUNNER_TEMP/profile.plist")"
+          if [[ "$identifier" != "$team.$APP_ID" ]]; then
+            echo "::error::The provisioning profile is for $identifier, not $team.$APP_ID (app-identity.json)"
+            exit 1
+          fi
+          if /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' "$RUNNER_TEMP/profile.plist" > /dev/null 2>&1; then
+            echo "::error::The provisioning profile lists devices: an App Store profile is needed"
+            exit 1
+          fi
+          for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$dir"
+            cp "$profile" "$dir/$uuid.mobileprovision"
+          done
+          rm -f "$profile" "$RUNNER_TEMP/profile.plist"
+
+          # Manual signing and the store version, for the App target only (App/App.xcconfig includes it).
+          cat > App/Signing.generated.xcconfig <<EOF
+          // Written by the build-mobile workflow (MOB-08)
+          CODE_SIGN_STYLE = Manual
+          DEVELOPMENT_TEAM = $team
+          CODE_SIGN_IDENTITY = Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER = $uuid
+          MARKETING_VERSION = $VERSION_NAME
+          CURRENT_PROJECT_VERSION = $VERSION_CODE
+          EOF
+
+          # Export options: "export" writes the IPA, "upload" sends it to App Store Connect.
+          for destination in export upload; do
+            cat > "$RUNNER_TEMP/ExportOptions-$destination.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$destination</string>
+            <key>teamID</key><string>$team</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict><key>$APP_ID</key><string>$uuid</string></dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+            plutil -lint "$RUNNER_TEMP/ExportOptions-$destination.plist"
+          done
+      - name: Archive
+        working-directory: frontend/apps/mobile/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Soukly.xcarchive" archive
+      - name: Export the IPA
+        working-directory: frontend/apps/mobile/ios/App
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Soukly.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-export.plist" -exportPath "$RUNNER_TEMP/export"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soukly-ios-${{ needs.prepare.outputs.name }}-${{ needs.prepare.outputs.code }}
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+      # Same archive, signed again and sent to App Store Connect, with an App Store Connect API key
+      # (xcodebuild -exportArchive with destination "upload", Xcode 15 and later).
+      - name: Upload to TestFlight
+        if: inputs.upload
+        working-directory: frontend/apps/mobile/ios/App
+        env:
+          API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_ISSUER_ID }}
+          API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s' "$API_KEY_BASE64" | base64 --decode > "$key"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Soukly.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-upload.plist" -exportPath "$RUNNER_TEMP/upload" \
+            -authenticationKeyPath "$key" -authenticationKeyID "$API_KEY_ID" \
+            -authenticationKeyIssuerID "$API_ISSUER_ID"
+          rm -f "$key"
+      - name: Delete the keychain and the keys
+        if: always()
+        working-directory: .
+        run: |
+          security delete-keychain "$RUNNER_TEMP/soukly-signing.keychain-db" 2> /dev/null || true
+          rm -f "$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/distribution.mobileprovision"
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision
+          rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision
+          rm -f frontend/apps/mobile/ios/App/App/Signing.generated.xcconfig
+          rm -f frontend/apps/mobile/ios/App/App/GoogleService-Info.plist

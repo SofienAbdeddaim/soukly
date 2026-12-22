@@ -110,6 +110,21 @@ class PasswordResetTests extends IntegrationTest {
     }
 
     @Test
+    void resetFromTheMobileAppReturnsTheRefreshTokenInTheBody() throws Exception {
+        MvcResult reset = mockMvc.perform(post("/users/password/reset")
+                .contentType(MediaType.APPLICATION_JSON)
+                .header(HttpHeaders.ORIGIN, APP_ORIGIN)
+                .header(SessionCalls.MOBILE_HEADER, "mobile")
+                .content("{\"token\":\"" + requestLink() + "\",\"newPassword\":\"" + NEW_PASSWORD + "\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andReturn();
+
+        assertThat(reset.getResponse().getHeaders(HttpHeaders.SET_COOKIE)).isEmpty();
+        calls.mobileRefresh(SessionCalls.bodyRefreshToken(reset), APP_ORIGIN).andExpect(status().isOk());
+    }
+
+    @Test
     void resetClearsTheLoginFailures() throws Exception {
         for (int i = 0; i < 6; i++) {
             calls.login(EMAIL, "wrong-password-" + i);

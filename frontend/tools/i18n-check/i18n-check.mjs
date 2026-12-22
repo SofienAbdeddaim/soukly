@@ -4,7 +4,7 @@
 // Usage: node tools/i18n-check/i18n-check.mjs <i18n folder>...
 //
 // An i18n folder holds the root scope (<lang>.json) and/or one folder per scope
-// (<scope>/<lang>.json), for example apps/shell/public/i18n or apps/mfe-publish/public/i18n.
+// (<scope>/<lang>.json), for example libs/layout/i18n or libs/feature-publish/i18n.
 // For each scope, every language of LANGS must have a file, every file must be valid JSON whose
 // leaves are non-empty strings, and a key present in one language must be present in all of them.
 // Exits with code 1 and lists every problem otherwise.

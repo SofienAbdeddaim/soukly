@@ -68,6 +68,11 @@
           {
             "glob": "**/*",
             "input": "apps/mfe-catalog/public"
+          },
+          {
+            "glob": "**/*",
+            "input": "libs/feature-catalog/i18n",
+            "output": "i18n"
           }
         ],
         "styles": ["apps/mfe-catalog/src/styles.css"],
@@ -110,17 +115,6 @@
         "development": {
           "buildTarget": "mfe-catalog:esbuild:development"
         }
-      }
-    },
-    "i18n-check": {
-      "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": [
-        "{projectRoot}/public/i18n/**/*",
-        "{workspaceRoot}/tools/i18n-check/i18n-check.mjs"
-      ],
-      "options": {
-        "command": "node tools/i18n-check/i18n-check.mjs apps/mfe-catalog/public/i18n"
       }
     }
   }

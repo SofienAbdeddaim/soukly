@@ -1,6 +1,7 @@
 package com.soukly.user.social;
 
 import java.util.Set;
+import java.util.UUID;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
@@ -19,8 +20,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Reads {@code soukly.social-events} in the group {@code user-service} and handles
- * {@code social.connection.needs-reconnect} (SOC-06): the email "connect again". Every other type is ignored. A
- * failure is retried, then the message goes to {@code soukly.social-events.dlq} ({@code EventsConfig}).
+ * {@code social.connection.needs-reconnect} (SOC-06): the email "connect again" and its push notification, and
+ * {@code social.post.published} and {@code social.post.failed} (MOB-06): push notifications only. Every other type is
+ * ignored. A failure is retried, then the message goes to {@code soukly.social-events.dlq} ({@code EventsConfig}).
  */
 @Component
 class SocialEventsConsumer {
@@ -33,31 +35,77 @@ class SocialEventsConsumer {
     private static final Set<String> NETWORKS = Set.of("FACEBOOK", "INSTAGRAM");
 
     private final ReconnectReminders reminders;
+    private final PostNotifications posts;
     private final JsonMapper json;
 
-    SocialEventsConsumer(ReconnectReminders reminders, JsonMapper json) {
+    SocialEventsConsumer(ReconnectReminders reminders, PostNotifications posts, JsonMapper json) {
         this.reminders = reminders;
+        this.posts = posts;
         this.json = json;
     }
 
     @KafkaListener(topics = SocialEvents.TOPIC)
     void onEvent(ConsumerRecord<String, String> record) {
         SocialEventEnvelope<JsonNode> event = parse(record);
-        if (!SocialEvents.CONNECTION_NEEDS_RECONNECT.equals(event.type())) {
-            return;
+        switch (event.type()) {
+            case SocialEvents.CONNECTION_NEEDS_RECONNECT -> {
+                JsonNode data = supported(event);
+                JsonNode accountName = data.get("accountName");
+                reminders.remind(event.eventId(), event.userId(), network(event),
+                        accountName != null && accountName.isString() ? accountName.asString() : null);
+            }
+            case SocialEvents.POST_PUBLISHED -> {
+                JsonNode data = supported(event);
+                posts.published(event.eventId(), event.userId(), listingId(event), network(event),
+                        text(data, "title", event.eventId()));
+            }
+            case SocialEvents.POST_FAILED -> {
+                JsonNode data = supported(event);
+                JsonNode reason = data.get("reason");
+                posts.failed(event.eventId(), event.userId(), network(event), text(data, "title", event.eventId()),
+                        reason != null && reason.isString() ? reason.asString() : null);
+            }
+            default -> {
+                // Not for user-service
+            }
         }
+    }
+
+    /** The data of a type this consumer handles, in the version it reads. */
+    private static JsonNode supported(SocialEventEnvelope<JsonNode> event) {
         if (event.schemaVersion() != SocialEvents.SCHEMA_VERSION) {
             throw new InvalidEventException("Unsupported schemaVersion " + event.schemaVersion() + " of event "
                     + event.eventId());
         }
-        JsonNode data = event.data();
-        JsonNode network = data == null ? null : data.get("network");
+        if (event.data() == null || !event.data().isObject()) {
+            throw new InvalidEventException("Missing data in event " + event.eventId());
+        }
+        return event.data();
+    }
+
+    private static String network(SocialEventEnvelope<JsonNode> event) {
+        JsonNode network = event.data().get("network");
         if (network == null || !network.isString() || !NETWORKS.contains(network.asString())) {
             throw new InvalidEventException("Missing or unknown data.network in event " + event.eventId());
         }
-        JsonNode accountName = data.get("accountName");
-        reminders.remind(event.eventId(), event.userId(), network.asString(),
-                accountName != null && accountName.isString() ? accountName.asString() : null);
+        return network.asString();
+    }
+
+    private static UUID listingId(SocialEventEnvelope<JsonNode> event) {
+        String value = text(event.data(), "listingId", event.eventId());
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            throw new InvalidEventException("Invalid data.listingId in event " + event.eventId());
+        }
+    }
+
+    private static String text(JsonNode data, String member, UUID eventId) {
+        JsonNode value = data.get(member);
+        if (value == null || !value.isString() || value.asString().isBlank()) {
+            throw new InvalidEventException("Missing data." + member + " in event " + eventId);
+        }
+        return value.asString();
     }
 
     private SocialEventEnvelope<JsonNode> parse(ConsumerRecord<String, String> record) {

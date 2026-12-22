@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Deep links (MOB-05): links to the site open the app, checked by iOS against
+	     /.well-known/apple-app-site-association. The host comes from App.xcconfig. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(SOUKLY_APP_LINKS_HOST)</string>
+	</array>
+	<!-- Push notifications (MOB-06): the App ID and its provisioning profiles need the Push
+	     Notifications capability. "development" is replaced by "production" when the archive is
+	     exported for the App Store with a distribution profile. -->
+	<key>aps-environment</key>
+	<string>development</string>
+</dict>
+</plist>

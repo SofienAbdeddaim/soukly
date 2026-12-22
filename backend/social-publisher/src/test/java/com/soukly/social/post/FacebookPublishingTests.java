@@ -117,6 +117,11 @@ class FacebookPublishingTests extends IntegrationTest {
         assertThat(row.get("published_at")).isNotNull();
         assertThat(counter("PUBLISHED")).isEqualTo(published + 1);
         assertThat(meters.find("social.posts.publish").tag("outcome", "published").timer()).isNotNull();
+        // MOB-06: the seller is told by a push notification, through user-service
+        Map<String, Object> event = outboxEvent("social.post.published");
+        assertThat(event.get("payload").toString()).contains("\"listingId\": \"" + listing + "\"",
+                "\"network\": \"FACEBOOK\"", "\"title\": \"Peugeot 208 Allure\"")
+                .doesNotContain("seller@example.tn", "token");
     }
 
     @Test
@@ -262,6 +267,12 @@ class FacebookPublishingTests extends IntegrationTest {
         assertThat(row(permission)).containsEntry("status", "FAILED").containsEntry("last_error_code",
                 "permission-missing");
         assertThat(row(refused)).containsEntry("status", "FAILED").containsEntry("last_error_code", "meta-324");
+        // MOB-06: one social.post.failed per post, with its reason
+        assertThat(jdbc.queryForList("SELECT payload::text FROM outbox_events WHERE aggregate_id = ? AND type = "
+                + "'social.post.failed' ORDER BY sequence", String.class, member)).satisfiesExactly(
+                        first -> assertThat(first).contains(permission.toString(),
+                                "\"reason\": \"permission-missing\""),
+                        second -> assertThat(second).contains(refused.toString(), "\"reason\": \"meta-324\""));
         assertThat(jdbc.queryForObject("SELECT status FROM social_connections WHERE user_id = ?", String.class,
                 member)).isEqualTo("CONNECTED");
     }
@@ -489,5 +500,11 @@ class FacebookPublishingTests extends IntegrationTest {
         return """
                 {"eventId": "%s", "type": "%s", "schemaVersion": 1, "occurredAt": "%s", "listingId": "%s",
                  "ownerId": "%s", "data": %s}""".formatted(eventId, type, Instant.now(), listing, member, data);
+    }
+
+    /** The only event of this type written for the member, with its JSON payload. */
+    private Map<String, Object> outboxEvent(String type) {
+        return jdbc.queryForMap("SELECT type, payload::text AS payload FROM outbox_events WHERE aggregate_id = ? "
+                + "AND type = ?", member, type);
     }
 }

@@ -18,6 +18,21 @@ public final class SocialEvents {
      */
     public static final String CONNECTION_NEEDS_RECONNECT = "social.connection.needs-reconnect";
 
+    /**
+     * Data: {@link SocialPostPublishedData}. A post of a listing on the seller's own Page or Instagram account was
+     * published (MOB-06); user-service tells the seller by a push notification.
+     */
+    public static final String POST_PUBLISHED = "social.post.published";
+
+    /**
+     * Data: {@link SocialPostFailedData}. A post of a listing on the seller's own Page or Instagram account failed for
+     * good (MOB-06); user-service tells the seller by a push notification.
+     */
+    public static final String POST_FAILED = "social.post.failed";
+
+    /** Reason of a {@link #POST_FAILED} whose connection the network refused: {@link #CONNECTION_NEEDS_RECONNECT} too. */
+    public static final String REASON_NEEDS_RECONNECT = "needs-reconnect";
+
     /** {@code schemaVersion} of every type today. */
     public static final int SCHEMA_VERSION = 1;
 

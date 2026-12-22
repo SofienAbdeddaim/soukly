@@ -4,6 +4,8 @@
 #   { "mfe-account": "<PUBLIC_BASE_URL>/remotes/mfe-account/remoteEntry.json", ... }
 # The legal pages (LEG-01) are copied to /srv/runtime/legal with their contact address:
 # LEGAL_CONTACT_EMAIL, else privacy@<host of PUBLIC_BASE_URL>.
+# The association files of the mobile app (MOB-05) are written to /srv/runtime/.well-known by
+# write-well-known.sh, from ANDROID_PACKAGE, ANDROID_CERT_SHA256 and IOS_APP_IDS.
 set -eu
 
 if [ -z "${PUBLIC_BASE_URL:-}" ]; then
@@ -54,4 +56,5 @@ rm -rf /srv/runtime/legal
 cp -r /srv/legal /srv/runtime/legal
 find /srv/runtime/legal -name '*.html' -exec sed -i "s/__LEGAL_CONTACT_EMAIL__/${contact_email}/g" {} +
 echo "soukly-frontend: legal pages written with the contact address ${contact_email}"
+/usr/local/bin/write-well-known.sh /srv/runtime/.well-known
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

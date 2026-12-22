@@ -13,12 +13,13 @@ import com.soukly.user.account.UserAccount;
 import com.soukly.user.account.UserAccountRepository;
 import com.soukly.user.event.ProcessedEvents;
 import com.soukly.user.mail.SocialReconnectMailer;
+import com.soukly.user.push.PushNotifications;
 
 /**
- * Email "connect again" of a social network connection the network refused (SOC-06), in the language of the member.
- * The event is recorded in {@code processed_events} in the same transaction: a second delivery sends nothing, and a
- * failed email rolls the record back so that the retry sends it. social-publisher already limits the events to one
- * per connection and per 24 hours.
+ * Email "connect again" of a social network connection the network refused (SOC-06), in the language of the member,
+ * and its push notification (MOB-06), sent after the commit. The event is recorded in {@code processed_events} in
+ * the same transaction: a second delivery sends nothing, and a failed email rolls the record back so that the retry
+ * sends it. social-publisher already limits the events to one per connection and per 24 hours.
  */
 @Service
 class ReconnectReminders {
@@ -28,13 +29,15 @@ class ReconnectReminders {
     private final ProcessedEvents processed;
     private final UserAccountRepository accounts;
     private final SocialReconnectMailer mailer;
+    private final PushNotifications push;
     private final Clock clock;
 
     ReconnectReminders(ProcessedEvents processed, UserAccountRepository accounts, SocialReconnectMailer mailer,
-            Clock clock) {
+            PushNotifications push, Clock clock) {
         this.processed = processed;
         this.accounts = accounts;
         this.mailer = mailer;
+        this.push = push;
         this.clock = clock;
     }
 
@@ -50,5 +53,6 @@ class ReconnectReminders {
             return;
         }
         mailer.sendReconnect(account, network, accountName);
+        push.needsReconnect(account, network);
     }
 }

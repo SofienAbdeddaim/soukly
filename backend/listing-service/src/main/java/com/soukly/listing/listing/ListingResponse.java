@@ -23,26 +23,29 @@ import com.soukly.listing.seller.SellerProfile;
  * @param shareLanguage language of the post texts, or null
  * @param shortRef    short reference of the Instagram captions (SOC-05)
  * @param houseShare  also posted on Soukly's own Page and Instagram account (SOC-07)
+ * @param viewCount   visitors who opened its page, once a day each; only when the listing is read
+ *                    ({@code GET /listings/{id}}), otherwise null
  */
 public record ListingResponse(UUID id, ListingStatus status, long version, ListingKind kind, String categoryCode,
         String title, String description, PriceMode priceMode, Long price, boolean negotiable,
         String governorateCode, String delegationCode, Map<String, Object> attributes, List<Photo> photos,
         List<String> missingFields, List<String> warnings, Instant createdAt, Instant updatedAt,
         Instant publishedAt, Instant expiresAt, Seller seller, List<ShareNetwork> shareTo, String shareLanguage, String shortRef,
-        boolean houseShare) {
+        boolean houseShare, Long viewCount) {
 
     /** The only currency of V1. */
     static final String CURRENCY = "TND";
 
     static ListingResponse of(ListingView view) {
-        return of(view, null);
+        return of(view, null, null);
     }
 
     static ListingResponse of(ListingReading reading) {
-        return of(reading.view(), Seller.of(reading.view().listing().ownerId(), reading.seller()));
+        return of(reading.view(), Seller.of(reading.view().listing().ownerId(), reading.seller()),
+                reading.viewCount());
     }
 
-    private static ListingResponse of(ListingView view, Seller seller) {
+    private static ListingResponse of(ListingView view, Seller seller, Long viewCount) {
         Listing listing = view.listing();
         ListingContent content = listing.content();
         return new ListingResponse(listing.id(), listing.status(), listing.version(), content.kind(),
@@ -51,7 +54,7 @@ public record ListingResponse(UUID id, ListingStatus status, long version, Listi
                 content.attributes(), view.photos().stream().map(Photo::of).toList(), view.missingFields(),
                 view.warnings(), listing.createdAt(), listing.updatedAt(), listing.publishedAt(),
                 listing.expiresAt(), seller, content.shareTo(), content.shareLanguage(),
-                listing.shortRef(), content.houseShare());
+                listing.shortRef(), content.houseShare(), viewCount);
     }
 
     /**

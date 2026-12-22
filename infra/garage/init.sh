@@ -17,7 +17,9 @@ ADMIN_URL="${GARAGE_ADMIN_URL:-http://garage:3903}"
 S3_URL="${GARAGE_S3_URL:-http://garage:3900}"
 KEY_NAME="soukly-app"
 CAPACITY="${GARAGE_CAPACITY:-10G}"
-CORS_ORIGIN="${S3_CORS_ORIGIN:-http://localhost:4200}"
+# Comma-separated origins allowed to upload: the site, and the two origins of the mobile app
+# (MOB-04: https://localhost on Android, capacitor://localhost on iOS).
+CORS_ORIGINS="${S3_CORS_ORIGINS:-${S3_CORS_ORIGIN:-http://localhost:4200}}"
 
 log() { echo "[garage-init] $*"; }
 
@@ -93,10 +95,10 @@ s3api() {
 }
 set_owner AllowBucketKey
 trap 'set_owner DenyBucketKey' EXIT
-log "Applying CORS rule for ${CORS_ORIGIN}"
+log "Applying CORS rule for ${CORS_ORIGINS}"
 s3api put-bucket-cors --bucket "$S3_BUCKET" \
-  --cors-configuration "$(jq -nc --arg origin "$CORS_ORIGIN" \
-    '{CORSRules: [{AllowedOrigins: [$origin], AllowedMethods: ["GET", "PUT", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600}]}')"
+  --cors-configuration "$(jq -nc --arg origins "$CORS_ORIGINS" \
+    '{CORSRules: [{AllowedOrigins: ($origins | split(",") | map(select(length > 0))), AllowedMethods: ["GET", "PUT", "HEAD"], AllowedHeaders: ["*"], MaxAgeSeconds: 3600}]}')"
 
 # 6. Optional website access, for public reads of the photos (local stack, dev stack on the VM).
 # The originals uploaded under incoming/ are never public (ANN-02): a routing rule answers 404 for

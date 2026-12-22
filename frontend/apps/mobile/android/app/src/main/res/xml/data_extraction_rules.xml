@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later (MOB-03): the refresh token is encrypted with a key of the Android Keystore, which is
+     never backed up or transferred; its encrypted copy is left out of cloud backups and device transfers too. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="capgo_secure_storage.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="capgo_secure_storage.xml" />
+    </device-transfer>
+</data-extraction-rules>

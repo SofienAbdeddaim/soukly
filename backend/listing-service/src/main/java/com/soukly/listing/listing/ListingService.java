@@ -238,7 +238,7 @@ public class ListingService {
                 ? views.view(listing, List.of()).missingFields()
                 : null;
         return OwnListingCard.of(listing, row.coverId() == null ? null
-                : photos.thumbnailUrl(listing.id(), row.coverId()), missing, row.contactReveals());
+                : photos.thumbnailUrl(listing.id(), row.coverId()), missing, row.contactReveals(), row.views());
     }
 
     /**
@@ -262,11 +262,11 @@ public class ListingService {
         if (viewerId != null && listing.isOwnedBy(viewerId)) {
             SellerProfile seller = listing.status() == ListingStatus.DRAFT ? null
                     : sellers.profile(listing.ownerId()).orElse(null);
-            return new ListingReading(view, true, seller);
+            return new ListingReading(view, true, seller, repository.viewCount(id));
         }
         requireOnline(listing);
         SellerProfile seller = sellers.profile(listing.ownerId()).orElseThrow(() -> new ListingGoneException(listing));
-        return new ListingReading(view, false, seller);
+        return new ListingReading(view, false, seller, repository.viewCount(id));
     }
 
     /**

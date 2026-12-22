@@ -13,13 +13,18 @@ import com.soukly.social.connection.Network;
 
 /**
  * The OAuth states shared by every network (SOC-01, SOC-02): 32 random bytes, stored hashed with the member, the
- * network, the language and an expiry, and consumed by the first callback that names them.
+ * network, the language and an expiry, and consumed by the first callback that names them. A connection started in
+ * the mobile app (MOB-05) gets a state that begins with {@value #APP_PREFIX}: when the return page opens in the
+ * in-app browser instead of the app, it offers to go back to the app, which ends the connection with its own session.
  */
 @Service
 public class OAuthStates {
 
     static final Set<String> LANGUAGES = Set.of("fr", "ar", "en");
     static final String DEFAULT_LANG = "fr";
+
+    /** Begins the state of a connection started in the mobile app; never a base64url character. */
+    public static final String APP_PREFIX = "app.";
 
     private static final int STATE_BYTES = 32;
 
@@ -32,11 +37,15 @@ public class OAuthStates {
         this.clock = clock;
     }
 
-    /** A new single-use state for this member and network; an unknown language falls back to French. */
-    public String create(UUID userId, Network network, String lang, Duration ttl) {
+    /**
+     * A new single-use state for this member and network; an unknown language falls back to French.
+     *
+     * @param fromApp the connection starts in the mobile app: the state begins with {@value #APP_PREFIX}
+     */
+    public String create(UUID userId, Network network, String lang, Duration ttl, boolean fromApp) {
         byte[] bytes = new byte[STATE_BYTES];
         random.nextBytes(bytes);
-        String state = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+        String state = (fromApp ? APP_PREFIX : "") + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         states.save(state, userId, network, normalize(lang), clock.instant().plus(ttl));
         return state;
     }

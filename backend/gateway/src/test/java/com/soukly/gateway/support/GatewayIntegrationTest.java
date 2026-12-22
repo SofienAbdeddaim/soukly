@@ -41,6 +41,8 @@ public abstract class GatewayIntegrationTest {
         registry.add("USER_SERVICE_URL", USER_SERVICE::url);
         registry.add("LISTING_SERVICE_URL", LISTING_SERVICE::url);
         registry.add("SOCIAL_SERVICE_URL", () -> "http://127.0.0.1:" + STOPPED_SERVICE_PORT);
+        // The web front end, then the mobile app origins of Android and iOS (MOB-02), as on the VM.
+        registry.add("CORS_ALLOWED_ORIGINS", () -> "http://localhost:4200,https://localhost,capacitor://localhost");
     }
 
     @BeforeEach

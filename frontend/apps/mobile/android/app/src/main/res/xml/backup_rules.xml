@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier (MOB-03): same exclusion as data_extraction_rules.xml for Auto Backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="capgo_secure_storage.xml" />
+</full-backup-content>

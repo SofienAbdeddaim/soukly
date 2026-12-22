@@ -6,7 +6,8 @@ final class ProfileRequests {
     private ProfileRequests() {
     }
 
-    record ChangePassword(String currentPassword, String newPassword) {
+    /** {@code refreshToken}: only from the mobile app (MOB-03), which has no refresh cookie. */
+    record ChangePassword(String currentPassword, String newPassword, String refreshToken) {
 
         @Override
         public String toString() {

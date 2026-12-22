@@ -18,6 +18,7 @@ import com.soukly.user.account.UserAccountRepository;
 import com.soukly.user.mail.AccountMail;
 import com.soukly.user.outbox.Outbox;
 import com.soukly.user.password.PasswordResets;
+import com.soukly.user.push.PushDevices;
 import com.soukly.user.session.CurrentPasswordCheck;
 import com.soukly.user.session.SessionRevocation;
 import com.soukly.user.verification.EmailVerificationTokens;
@@ -25,7 +26,7 @@ import com.soukly.user.verification.EmailVerificationTokens;
 /**
  * Deletion of the account by its owner (AUTH-05), in one transaction: the account becomes {@code DELETED} and its
  * address is free at once, every session and pending link stops working, and {@code user.deleted} goes to the outbox
- * for listing-service to delete the listings. The row stays until {@link AccountPurge} erases it.
+ * for listing-service to delete the listings. The devices of the app stop receiving notifications (MOB-06). The row stays until {@link AccountPurge} erases it.
  */
 @Service
 class AccountDeletion {
@@ -38,20 +39,22 @@ class AccountDeletion {
     private final EmailVerificationTokens verificationTokens;
     private final PasswordResets passwordResets;
     private final EmailChangeTokenRepository emailChangeTokens;
+    private final PushDevices pushDevices;
     private final Outbox outbox;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     AccountDeletion(UserAccountRepository users, CurrentPasswordCheck currentPassword, SessionRevocation sessions,
             EmailVerificationTokens verificationTokens, PasswordResets passwordResets,
-            EmailChangeTokenRepository emailChangeTokens, Outbox outbox, ApplicationEventPublisher events,
-            Clock clock) {
+            EmailChangeTokenRepository emailChangeTokens, PushDevices pushDevices, Outbox outbox,
+            ApplicationEventPublisher events, Clock clock) {
         this.users = users;
         this.currentPassword = currentPassword;
         this.sessions = sessions;
         this.verificationTokens = verificationTokens;
         this.passwordResets = passwordResets;
         this.emailChangeTokens = emailChangeTokens;
+        this.pushDevices = pushDevices;
         this.outbox = outbox;
         this.events = events;
         this.clock = clock;
@@ -68,6 +71,7 @@ class AccountDeletion {
         verificationTokens.expireAll(userId);
         passwordResets.invalidateAll(userId);
         emailChangeTokens.invalidateUnused(userId, now);
+        pushDevices.deleteAll(userId);
         // No personal data in the event: the account id only
         outbox.write(new UserEventEnvelope<>(UUID.randomUUID(), UserEvents.DELETED, UserEvents.SCHEMA_VERSION, now,
                 userId, Map.of()));

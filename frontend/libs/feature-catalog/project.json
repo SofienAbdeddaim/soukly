@@ -1,0 +1,42 @@
+{
+  "name": "feature-catalog",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/feature-catalog/src",
+  "prefix": "app",
+  "projectType": "library",
+  "tags": ["type:feature"],
+  "targets": {
+    "build": {
+      "executor": "@nx/angular:ng-packagr-lite",
+      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "project": "libs/feature-catalog/ng-package.json",
+        "tsConfig": "libs/feature-catalog/tsconfig.lib.json"
+      },
+      "configurations": {
+        "production": {
+          "tsConfig": "libs/feature-catalog/tsconfig.lib.prod.json"
+        },
+        "development": {}
+      }
+    },
+    "test": {
+      "executor": "@nx/angular:unit-test",
+      "options": {
+        "watch": false
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "i18n-check": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/i18n/**/*", "{workspaceRoot}/tools/i18n-check/i18n-check.mjs"],
+      "options": {
+        "command": "node tools/i18n-check/i18n-check.mjs libs/feature-catalog/i18n"
+      }
+    }
+  }
+}

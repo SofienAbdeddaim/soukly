@@ -1,0 +1,75 @@
+{
+  "name": "mobile",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/mobile/src",
+  "tags": ["type:app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/mobile",
+        "browser": "apps/mobile/src/main.ts",
+        "tsConfig": "apps/mobile/tsconfig.app.json",
+        "assets": [
+          { "glob": "**/*", "input": "apps/mobile/public" },
+          { "glob": "**/*", "input": "libs/layout/i18n", "output": "i18n" },
+          { "glob": "**/*", "input": "libs/feature-account/i18n", "output": "i18n" },
+          { "glob": "**/*", "input": "libs/feature-catalog/i18n", "output": "i18n" },
+          { "glob": "**/*", "input": "libs/feature-publish/i18n", "output": "i18n" }
+        ],
+        "styles": ["apps/mobile/src/styles.css"],
+        "externalDependencies": ["firebase"]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            { "type": "initial", "maximumWarning": "800kb", "maximumError": "1500kb" },
+            { "type": "anyComponentStyle", "maximumWarning": "4kb", "maximumError": "8kb" }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "options": {
+        "port": 4300,
+        "proxyConfig": "apps/mobile/proxy.conf.json"
+      },
+      "configurations": {
+        "production": { "buildTarget": "mobile:build:production" },
+        "development": { "buildTarget": "mobile:build:development" }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    },
+    "test": {
+      "executor": "@angular/build:unit-test",
+      "options": {
+        "watch": false,
+        "buildTarget": "mobile:build:development"
+      }
+    },
+    "cap-sync": {
+      "executor": "nx:run-commands",
+      "dependsOn": ["build"],
+      "options": {
+        "cwd": "apps/mobile",
+        "commands": ["node scripts/write-app-config.mjs", "pnpm exec cap sync"],
+        "parallel": false
+      }
+    }
+  }
+}

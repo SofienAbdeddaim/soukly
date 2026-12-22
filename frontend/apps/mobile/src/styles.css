@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '../../../libs/ui/src/styles/tailwind.css';
+@import '../../../libs/ui/src/styles/soukly.css';
+
+@source './app';
+@source '../../../libs/layout/src';
+@source '../../../libs/feature-account/src';
+@source '../../../libs/feature-catalog/src';
+@source '../../../libs/feature-publish/src';
