@@ -11,7 +11,7 @@ import {
   LucideShare2,
   LucideTrash,
 } from '@lucide/angular';
-import { LocalDatePipe, LocaleService, PricePipe } from '@soukly/i18n';
+import { formatNumber, LocalDatePipe, LocaleService, PricePipe } from '@soukly/i18n';
 import { OwnListingCard } from '@soukly/listing-data';
 import { PostStatusView, SocialNetwork } from '@soukly/social-data';
 import { UiBadge, UiButton, UiSkeleton } from '@soukly/ui';
@@ -84,6 +84,20 @@ export class OwnListingItem {
       ? 'account.listings.reveals-none'
       : pluralKey('account.listings.reveals', this.card().contactRevealsCount, this.locale.lang()),
   );
+  /** "57 vues": key and formatted count; null when the API gave no count (older versions). */
+  protected readonly views = computed(() => {
+    const count = this.card().viewCount;
+    if (count === undefined || count === null) {
+      return null;
+    }
+    return {
+      key:
+        count === 0
+          ? 'account.listings.views-none'
+          : pluralKey('account.listings.views', count, this.locale.lang()),
+      count: formatNumber(count, this.locale.intlLocale()),
+    };
+  });
   /** Where the title leads: the public page when online, else the form. */
   protected readonly titleCommands = computed(() => {
     const { id, status } = this.card();

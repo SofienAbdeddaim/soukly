@@ -148,7 +148,16 @@
     "seller": "Vendeur",
     "member-since": "Membre depuis {{since}}",
     "contact-area": "Prix et contact du vendeur",
-    "reference": "Réf."
+    "reference": "Réf.",
+    "views": {
+      "zero": "{{count}} vue",
+      "one": "{{count}} vue",
+      "two": "{{count}} vues",
+      "few": "{{count}} vues",
+      "many": "{{count}} de vues",
+      "other": "{{count}} vues"
+    },
+    "views-none": "Aucune vue"
   },
   "contact": {
     "show": "Afficher le numéro",

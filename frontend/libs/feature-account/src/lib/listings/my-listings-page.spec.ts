@@ -28,6 +28,7 @@ const SOON = ownListingCard({
   price: 1200,
   expiresAt: inDays(1.5),
   contactRevealsCount: 1,
+  viewCount: 0,
 });
 
 function post(overrides: Partial<PostStatusView>): PostStatusView {
@@ -121,9 +122,11 @@ describe('MyListingsPage', () => {
     expect(text(first.querySelector('[data-testid=own-listing-title]'))).toBe(ONLINE.title);
     expect(text(first.querySelector('[data-testid=own-listing-price]'))).toMatch(/32\s000\sDT/);
     expect(text(first.querySelector('[data-testid=own-listing-badge]'))).toBe('En ligne · 58 j');
+    expect(text(first.querySelector('[data-testid=own-listing-views]'))).toBe('57 vues');
     expect(text(first.querySelector('[data-testid=own-listing-reveals]'))).toBe(
       '8 numéros affichés',
     );
+    expect(text(second.querySelector('[data-testid=own-listing-views]'))).toBe('Aucune vue');
     expect(text(first.querySelector('[data-testid=own-listing-primary]'))).toBe('Modifier');
     expect(text(second.querySelector('[data-testid=own-listing-badge]'))).toBe('Expire dans 2 j');
     expect(text(second.querySelector('[data-testid=own-listing-primary]'))).toBe(

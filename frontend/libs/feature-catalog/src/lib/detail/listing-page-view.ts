@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { formatPrice, formatRelativeTime, Lang, LocaleService } from '@soukly/i18n';
+import { formatNumber, formatPrice, formatRelativeTime, Lang, LocaleService } from '@soukly/i18n';
 import {
   AttributeDefinition,
   AttributeValue,
@@ -12,6 +12,7 @@ import {
 } from '@soukly/listing-data';
 import { CatalogReferentials } from '../shared/catalog-referentials';
 import { valueText } from '../shared/listing-view';
+import { pluralKey } from '../shared/plural';
 
 /** A specific attribute of the listing as the page shows it: "Kilométrage" · "62 000 km". */
 export interface ListingFact {
@@ -51,6 +52,8 @@ export interface ListingPageView {
   seller: SellerView | null;
   /** Short reference of the Instagram captions (SOC-05), null when the API gave none. */
   shortRef: string | null;
+  /** "124 vues": key and formatted count; null when the API gave no count. */
+  views: { key: string; count: string } | null;
 }
 
 /**
@@ -105,6 +108,7 @@ export class ListingPageViews {
       subcategoryLabel: subcategory ? labelOf(subcategory.label, lang) : '',
       seller: listing.seller ? sellerView(listing.seller, locale) : null,
       shortRef: listing.shortRef ?? null,
+      views: viewsOf(listing.viewCount, lang, locale),
     };
   }
 
@@ -175,5 +179,20 @@ export function sellerView(seller: ListingSeller, locale: string): SellerView {
     displayName: seller.displayName,
     initial: Array.from(seller.displayName.trim())[0]?.toLocaleUpperCase(locale) ?? '',
     memberSince: since,
+  };
+}
+
+/** "Aucune vue" rather than "0 vue" (French puts 0 in the "one" form). */
+function viewsOf(
+  count: number | null | undefined,
+  lang: Lang,
+  locale: string,
+): { key: string; count: string } | null {
+  if (count === null || count === undefined) {
+    return null;
+  }
+  return {
+    key: count === 0 ? 'catalog.detail.views-none' : pluralKey('catalog.detail.views', count, lang),
+    count: formatNumber(count, locale),
   };
 }

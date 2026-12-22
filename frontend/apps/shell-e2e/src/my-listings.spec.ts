@@ -39,7 +39,12 @@ function listing(n: number, changes: Partial<FakeListing>): FakeListing {
 /** 3 listings online (one expires in 2 days), 1 draft, 1 expired and 1 deleted. */
 function listings(): FakeListing[] {
   return [
-    listing(1, { title: 'Peugeot 208 diesel', price: 32000, contactRevealsCount: 8 }),
+    listing(1, {
+      title: 'Peugeot 208 diesel',
+      price: 32000,
+      contactRevealsCount: 8,
+      viewCount: 57,
+    }),
     listing(2, { title: 'Canapé d’angle', expiresAt: inDays(1.5) }),
     listing(3, { title: 'Vélo de course' }),
     listing(4, { status: 'DRAFT', title: 'Table basse', price: null, priceMode: null }),
@@ -77,6 +82,9 @@ test.describe('my listings', () => {
     await expect(soon.getByTestId('own-listing-primary')).toHaveText('Prolonger de 60 jours');
     await expect(card(page, 'Peugeot 208 diesel').getByTestId('own-listing-reveals')).toHaveText(
       '8 numéros affichés',
+    );
+    await expect(card(page, 'Peugeot 208 diesel').getByTestId('own-listing-views')).toHaveText(
+      '57 vues',
     );
     await expectNoSeriousA11yViolations(page);
 

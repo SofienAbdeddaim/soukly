@@ -4,10 +4,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService, authInterceptor, sessionResponse } from '@soukly/auth';
+import { ListingPageApi } from './listing-page-api';
 import { ListingsApi, MERGE_PATCH_JSON } from './listings-api';
 import { PhotosApi } from './photos-api';
 import { ReferentialsApi } from './referentials-api';
 import { SearchApi } from './search-api';
+import { VISITOR_STORAGE_KEY } from './visitor-id';
 import { draftListing, OWN_COUNTS, ownListingCard, TEST_FAMILIES, TEST_ID } from './testing';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -186,6 +188,45 @@ describe('listing-data APIs', () => {
       expect(request.request.params.get('attr.fuel')).toBe('diesel');
       request.flush({ items: [], total: 31 });
       expect(total).toBe(31);
+    });
+  });
+
+  describe('ListingPageApi, views', () => {
+    beforeEach(() => localStorage.removeItem(VISITOR_STORAGE_KEY));
+
+    it('sends a view with the token and the random id of the browser, kept for the next ones', async () => {
+      const api = TestBed.inject(ListingPageApi);
+
+      const first = api.view(TEST_ID);
+      const request = http.expectOne(`/api/listings/${TEST_ID}/views`);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.headers.get('Authorization')).toBe('Bearer token-1');
+      const visitor = request.request.headers.get('X-Visitor-Id');
+      expect(visitor).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u,
+      );
+      expect(localStorage.getItem(VISITOR_STORAGE_KEY)).toBe(visitor);
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await first;
+
+      const second = api.view(TEST_ID);
+      http
+        .expectOne(`/api/listings/${TEST_ID}/views`)
+        .flush(null, { status: 429, statusText: 'Too Many Requests' });
+      // Never rejects: a view that failed is simply not counted
+      await expect(second).resolves.toBeUndefined();
+    });
+
+    it('reuses the id the browser kept', async () => {
+      localStorage.setItem(VISITOR_STORAGE_KEY, '9b2f4c1e-7a3d-4e8b-9c0a-1f2e3d4c5b6a');
+
+      const view = TestBed.inject(ListingPageApi).view(TEST_ID);
+      const request = http.expectOne(`/api/listings/${TEST_ID}/views`);
+      expect(request.request.headers.get('X-Visitor-Id')).toBe(
+        '9b2f4c1e-7a3d-4e8b-9c0a-1f2e3d4c5b6a',
+      );
+      request.flush(null, { status: 204, statusText: 'No Content' });
+      await view;
     });
   });
 });

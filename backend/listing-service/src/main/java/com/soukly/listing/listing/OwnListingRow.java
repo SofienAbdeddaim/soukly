@@ -7,6 +7,7 @@ import java.util.UUID;
  *
  * @param coverId        its READY photo at position 0, null without photo
  * @param contactReveals members who were shown the phone number of the seller on it (CATA-03)
+ * @param views          visitors who opened its page, once a day each
  */
-record OwnListingRow(Listing listing, UUID coverId, long contactReveals) {
+record OwnListingRow(Listing listing, UUID coverId, long contactReveals, long views) {
 }
