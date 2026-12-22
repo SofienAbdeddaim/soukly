@@ -1,14 +1,12 @@
 import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { takeEarlyInstallEvent } from './install-event';
 
-/** localStorage keys of the install banner (MOB-01). No personal data: counters and a date. */
-export const INSTALL_VISITS_KEY = 'soukly.install.visits';
+/** localStorage keys of the install banner (MOB-01). No personal data: a flag and a date. */
 export const INSTALL_SNOOZED_AT_KEY = 'soukly.install.snoozed-at';
 export const INSTALL_DONE_KEY = 'soukly.install.done';
 
 /** "Not now" hides the banner for 30 days. */
 export const INSTALL_SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
-/** The banner is offered from this visit on: never to someone who just discovered the site. */
-export const INSTALL_FROM_VISIT = 2;
 
 /**
  * Event of Chromium browsers (Android, desktop) that allows showing their install dialog later.
@@ -22,15 +20,18 @@ export interface BeforeInstallPromptEvent extends Event {
 /**
  * - `prompt`: the browser can show its own install dialog (Chromium);
  * - `ios`: iPhone or iPad, where the only way is "Share, then Add to Home Screen";
- * - `null`: nothing to offer.
+ * - `in-app`: the built-in browser of Facebook or Instagram, which cannot install: open the page
+ *   in the phone's browser first;
+ * - `manual`: another phone browser that gave no install dialog (yet): its menu has the command;
+ * - `null`: nothing to offer (a computer without the install dialog, or already installed).
  */
-export type InstallMode = 'prompt' | 'ios' | null;
+export type InstallMode = 'prompt' | 'ios' | 'in-app' | 'manual' | null;
 
 /**
- * Whether to offer installing Soukly on the home screen, and how. Counts the visits (one per app
- * start), remembers "Not now" for 30 days and a completed install for good. Never offered when
- * the site already runs as an installed app. Every storage access is guarded: with storage
- * disabled, the banner simply follows the current page.
+ * Whether to offer installing Soukly on the home screen, and how: on a phone from the first
+ * visit, always with a way to do it. Remembers "Not now" for 30 days and a completed install for
+ * good. Never offered when the site already runs as an installed app. Every storage access is
+ * guarded: with storage disabled, the banner simply follows the current page.
  */
 @Injectable({ providedIn: 'root' })
 export class InstallPrompt {
@@ -38,7 +39,7 @@ export class InstallPrompt {
   private readonly storage = storageOf(this.window);
   private readonly deferred = signal<BeforeInstallPromptEvent | null>(null);
   private readonly hidden = signal(false);
-  private readonly ios = isIos(this.window?.navigator);
+  private readonly fallback = fallbackMode(this.window?.navigator);
 
   readonly mode = computed<InstallMode>(() => {
     if (this.hidden()) {
@@ -47,17 +48,12 @@ export class InstallPrompt {
     if (this.deferred()) {
       return 'prompt';
     }
-    return this.ios ? 'ios' : null;
+    return this.fallback;
   });
 
   constructor() {
-    const visits = this.countVisit();
-    this.hidden.set(
-      this.isStandalone() ||
-        visits < INSTALL_FROM_VISIT ||
-        this.read(INSTALL_DONE_KEY) === '1' ||
-        this.isSnoozed(),
-    );
+    this.hidden.set(this.isStandalone() || this.read(INSTALL_DONE_KEY) === '1' || this.isSnoozed());
+    this.deferred.set(takeEarlyInstallEvent());
     this.window?.addEventListener('beforeinstallprompt', (event) => {
       // Keeps the event for the "Install" button instead of the browser's mini info bar.
       event.preventDefault();
@@ -93,14 +89,6 @@ export class InstallPrompt {
     this.write(INSTALL_DONE_KEY, '1');
   }
 
-  private countVisit(): number {
-    const previous = Number.parseInt(this.read(INSTALL_VISITS_KEY) ?? '0', 10);
-    const visits = Number.isFinite(previous) && previous > 0 ? previous + 1 : 1;
-    // Only the threshold matters: the counter stops there.
-    this.write(INSTALL_VISITS_KEY, String(Math.min(visits, INSTALL_FROM_VISIT)));
-    return visits;
-  }
-
   private isSnoozed(): boolean {
     const at = Number.parseInt(this.read(INSTALL_SNOOZED_AT_KEY) ?? '', 10);
     return Number.isFinite(at) && Date.now() - at < INSTALL_SNOOZE_MS;
@@ -129,6 +117,31 @@ export class InstallPrompt {
       // Private browsing or storage disabled: the choice only lasts for this page.
     }
   }
+}
+
+/** What to offer when the browser gives no install dialog: depends on the phone and the browser. */
+export function fallbackMode(navigator: Navigator | undefined): InstallMode {
+  if (!navigator) {
+    return null;
+  }
+  if (isInAppBrowser(navigator)) {
+    return 'in-app';
+  }
+  if (isIos(navigator)) {
+    return 'ios';
+  }
+  return isMobile(navigator) ? 'manual' : null;
+}
+
+/** Built-in browser of the Facebook, Messenger or Instagram apps (their user agent says so). */
+export function isInAppBrowser(navigator: Navigator): boolean {
+  return /FBAN|FBAV|FB_IAB|FBIOS|Instagram/u.test(navigator.userAgent);
+}
+
+/** A phone or tablet browser (User-Agent Client Hints when there are some, else the user agent). */
+export function isMobile(navigator: Navigator): boolean {
+  const hints = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
+  return hints?.mobile === true || /Android|Mobi/u.test(navigator.userAgent);
 }
 
 /** iPhone, iPod, or iPad (which presents itself as a Mac with a touch screen since iPadOS 13). */

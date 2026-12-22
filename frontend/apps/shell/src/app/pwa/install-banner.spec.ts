@@ -50,6 +50,16 @@ describe('InstallBanner', () => {
     expect(buttons.map((button) => button.textContent?.trim())).toEqual(['ليس الآن']);
   });
 
+  it('explains the browser menu on other phones, and the real browser inside Facebook', async () => {
+    const manual = await setup('/fr', 'manual');
+    expect(manual.element.textContent).toContain("Ajouter à l'écran d'accueil");
+    expect(manual.element.querySelectorAll('button')).toHaveLength(1);
+
+    TestBed.resetTestingModule();
+    const inApp = await setup('/fr', 'in-app');
+    expect(inApp.element.textContent).toContain('Ouvrir dans le navigateur');
+  });
+
   it('never interrupts the publish form or the account screens', async () => {
     const publish = await setup('/fr/publish/new', 'prompt');
     expect(publish.element.querySelector('[data-testid="install-banner"]')).toBeNull();

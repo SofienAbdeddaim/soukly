@@ -4,10 +4,11 @@ import {
   INSTALL_DONE_KEY,
   INSTALL_SNOOZE_MS,
   INSTALL_SNOOZED_AT_KEY,
-  INSTALL_VISITS_KEY,
+  fallbackMode,
   InstallPrompt,
   isIos,
 } from './install-prompt';
+import { captureInstallEvent, takeEarlyInstallEvent } from './install-event';
 
 function promptEvent(outcome: 'accepted' | 'dismissed') {
   const event = new Event('beforeinstallprompt', { cancelable: true }) as BeforeInstallPromptEvent;
@@ -25,20 +26,12 @@ describe('InstallPrompt', () => {
   }
 
   afterEach(() => {
+    takeEarlyInstallEvent();
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('offers nothing on the first visit, even when the browser can install', () => {
-    const prompt = create();
-    window.dispatchEvent(promptEvent('accepted').event);
-
-    expect(prompt.mode()).toBeNull();
-    expect(localStorage.getItem(INSTALL_VISITS_KEY)).toBe('1');
-  });
-
-  it('from the second visit, offers the browser dialog once beforeinstallprompt fired', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '1');
+  it('offers the browser dialog from the first visit, once beforeinstallprompt fired', () => {
     const prompt = create();
     expect(prompt.mode()).toBeNull();
 
@@ -49,8 +42,28 @@ describe('InstallPrompt', () => {
     expect(prompt.mode()).toBe('prompt');
   });
 
+  it('keeps the event that fired before Angular started', () => {
+    captureInstallEvent(window);
+    const { event } = promptEvent('accepted');
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(create().mode()).toBe('prompt');
+    expect(takeEarlyInstallEvent()).toBeNull();
+  });
+
+  it('on an Android phone without the dialog, explains the browser menu at once', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+    );
+    const prompt = create();
+    expect(prompt.mode()).toBe('manual');
+
+    window.dispatchEvent(promptEvent('accepted').event);
+    expect(prompt.mode()).toBe('prompt');
+  });
+
   it('remembers an accepted install for good', async () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     const prompt = create();
     const { event, prompt: browserPrompt } = promptEvent('accepted');
     window.dispatchEvent(event);
@@ -63,7 +76,6 @@ describe('InstallPrompt', () => {
   });
 
   it('treats a refusal in the browser dialog as "Not now"', async () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     const prompt = create();
     window.dispatchEvent(promptEvent('dismissed').event);
 
@@ -74,7 +86,6 @@ describe('InstallPrompt', () => {
   });
 
   it('"Not now" hides the offer for 30 days', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     localStorage.setItem(INSTALL_SNOOZED_AT_KEY, String(Date.now() - INSTALL_SNOOZE_MS + 60_000));
     const prompt = create();
     window.dispatchEvent(promptEvent('accepted').event);
@@ -83,7 +94,6 @@ describe('InstallPrompt', () => {
   });
 
   it('offers again once the 30 days are over', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     localStorage.setItem(INSTALL_SNOOZED_AT_KEY, String(Date.now() - INSTALL_SNOOZE_MS - 60_000));
     const prompt = create();
     window.dispatchEvent(promptEvent('accepted').event);
@@ -92,7 +102,6 @@ describe('InstallPrompt', () => {
   });
 
   it('hides the offer when the browser reports the app installed', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     const prompt = create();
     window.dispatchEvent(promptEvent('accepted').event);
 
@@ -103,7 +112,6 @@ describe('InstallPrompt', () => {
   });
 
   it('shows the Share menu instructions on iPhone, where there is no install dialog', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
       'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1',
     );
@@ -112,7 +120,6 @@ describe('InstallPrompt', () => {
   });
 
   it('offers nothing when Soukly already runs as an installed app', () => {
-    localStorage.setItem(INSTALL_VISITS_KEY, '2');
     Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
     try {
       const prompt = create();
@@ -121,6 +128,53 @@ describe('InstallPrompt', () => {
     } finally {
       delete (navigator as Navigator & { standalone?: boolean }).standalone;
     }
+  });
+});
+
+describe('fallbackMode', () => {
+  const navigatorWith = (userAgent: string, maxTouchPoints = 0) =>
+    ({ userAgent, maxTouchPoints }) as Navigator;
+
+  it('sends the Facebook and Instagram built-in browsers to the real browser', () => {
+    expect(
+      fallbackMode(
+        navigatorWith(
+          'Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 Chrome/143.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/500.0.0.0;]',
+        ),
+      ),
+    ).toBe('in-app');
+    expect(
+      fallbackMode(
+        navigatorWith(
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 360.0.0',
+        ),
+      ),
+    ).toBe('in-app');
+  });
+
+  it('explains the Share menu on iPhone and the browser menu on other phones', () => {
+    expect(
+      fallbackMode(navigatorWith('Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X)')),
+    ).toBe('ios');
+    expect(
+      fallbackMode(
+        navigatorWith('Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0'),
+      ),
+    ).toBe('manual');
+    expect(
+      fallbackMode({
+        userAgent:
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/143.0 Safari/537.36',
+        userAgentData: { mobile: true },
+      } as unknown as Navigator),
+    ).toBe('manual');
+  });
+
+  it('offers nothing on a computer without the dialog', () => {
+    expect(
+      fallbackMode(navigatorWith('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/143.0')),
+    ).toBeNull();
+    expect(fallbackMode(undefined)).toBeNull();
   });
 });
 
