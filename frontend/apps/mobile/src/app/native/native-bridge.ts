@@ -2,10 +2,21 @@ import { Injectable } from '@angular/core';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Camera, MediaTypeSelection } from '@capacitor/camera';
-import { Capacitor, PermissionState } from '@capacitor/core';
+import { Capacitor, PermissionState, registerPlugin } from '@capacitor/core';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+import { Share } from '@capacitor/share';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
+
+/**
+ * Plugin of the app itself (MOB-07): android/app/src/main/java/tn/soukly/app/ExternalAppPlugin.java
+ * and ios/App/App/ExternalAppPlugin.swift.
+ */
+interface ExternalAppPlugin {
+  open(options: { url: string; androidPackages: readonly string[] }): Promise<{ opened: boolean }>;
+}
+
+const ExternalApp = registerPlugin<ExternalAppPlugin>('ExternalApp');
 
 /** The Capacitor plugins used by the app, behind one service so that tests replace it. */
 @Injectable({ providedIn: 'root' })
@@ -78,6 +89,31 @@ export class NativeBridge {
   /** In-app browser (Custom Tabs on Android, SFSafariViewController on iOS). */
   openInBrowser(url: string): void {
     void Browser.open({ url });
+  }
+
+  /**
+   * The share sheet of the phone (MOB-07). Resolves once it is closed, shared or not: the plugin
+   * rejects with "Share canceled" when nothing was shared, which is not an error here.
+   */
+  async share(content: { title: string; text: string; url: string }): Promise<void> {
+    try {
+      // The title of the listing is also the title of the Android chooser.
+      await Share.share({ ...content, dialogTitle: content.title });
+    } catch {
+      // Closed without sharing
+    }
+  }
+
+  /**
+   * Opens a link in the app installed for it (MOB-07): one of `androidPackages` on Android, the app
+   * of its universal link on iOS. Resolves with false when none is installed.
+   */
+  async openInApp(url: string, androidPackages: readonly string[]): Promise<boolean> {
+    try {
+      return (await ExternalApp.open({ url, androidPackages })).opened;
+    } catch {
+      return false;
+    }
   }
 
   /** Closes the in-app browser; not available on Android, where the app comes back over it. */

@@ -4,7 +4,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DOCUMENT,
   effect,
   inject,
   Injector,
@@ -19,6 +18,7 @@ import { LucideArrowLeft, LucideArrowRight, LucideShare2 } from '@lucide/angular
 import { AuthService } from '@soukly/auth';
 import { LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { ListingPhoto } from '@soukly/listing-data';
+import { ShareSheet, shareText } from '@soukly/social-data';
 import { ToastService, UiButton, UiSkeleton } from '@soukly/ui';
 import { combineLatest, map, take } from 'rxjs';
 import { PageMeta } from '../shared/page-meta';
@@ -70,10 +70,10 @@ export class DetailPage {
   private readonly location = inject(Location);
   private readonly dialog = inject(Dialog);
   private readonly injector = inject(Injector);
-  private readonly document = inject(DOCUMENT);
   private readonly publicOrigin = inject(PUBLIC_ORIGIN);
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
+  private readonly shareSheet = inject(ShareSheet);
   private readonly pageMeta = inject(PageMeta);
   private readonly views = inject(ListingPageViews);
   protected readonly auth = inject(AuthService);
@@ -167,27 +167,27 @@ export class DetailPage {
     });
   }
 
-  /** Web Share API when the device has one, else the link is copied with a "Link copied" toast. */
+  /**
+   * The share sheet of the device (native in the app, MOB-07; Web Share API on the web) with the
+   * title, the price and the address, else the link is copied with a "Link copied" toast.
+   */
   protected async share(): Promise<void> {
     const view = this.view();
-    const url = this.pageUrl();
-    const navigator = this.document.defaultView?.navigator;
-    if (navigator?.share) {
-      try {
-        await navigator.share({ title: view?.title, url });
-      } catch {
-        // Cancelled by the visitor
-      }
-      return;
+    const title = view?.title ?? '';
+    const price = view?.price
+      ? `${view.price}${view.unitKey ? this.transloco.translate(view.unitKey) : ''}`
+      : null;
+    const outcome = await this.shareSheet.share({
+      title,
+      text: shareText(title, price),
+      url: this.pageUrl(),
+    });
+    if (outcome !== 'shown') {
+      this.toast(
+        outcome === 'copied' ? 'detail.link-copied' : 'detail.link-copy-failed',
+        outcome === 'copied',
+      );
     }
-    let copied = false;
-    try {
-      await navigator?.clipboard?.writeText(url);
-      copied = !!navigator?.clipboard;
-    } catch {
-      copied = false;
-    }
-    this.toast(copied ? 'detail.link-copied' : 'detail.link-copy-failed', copied);
   }
 
   private async open(id: string): Promise<void> {

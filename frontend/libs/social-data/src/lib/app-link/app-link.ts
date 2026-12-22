@@ -65,7 +65,7 @@ export function appLinkFor(url: string, platform: LinkPlatform): AppLinkAttribut
   } catch {
     return { href: url, target: null };
   }
-  const app = ANDROID_PACKAGES.find(({ host }) => host.test(parsed.hostname));
+  const app = androidAppFor(parsed);
   if (parsed.protocol !== 'https:' || !app) {
     return { href: url, target: null };
   }
@@ -75,4 +75,22 @@ export function appLinkFor(url: string, platform: LinkPlatform): AppLinkAttribut
     href: `intent://${path}#Intent;scheme=https;package=${app.androidPackage};S.browser_fallback_url=${fallback};end`,
     target: null,
   };
+}
+
+/**
+ * The Android app of the network of a Facebook or Instagram `https` link, as a list for
+ * {@link ExternalNavigation.openApp}; empty for any other link.
+ */
+export function androidPackagesFor(url: string): string[] {
+  try {
+    const parsed = new URL(url);
+    const app = parsed.protocol === 'https:' ? androidAppFor(parsed) : undefined;
+    return app ? [app.androidPackage] : [];
+  } catch {
+    return [];
+  }
+}
+
+function androidAppFor(url: URL): { androidPackage: string } | undefined {
+  return ANDROID_PACKAGES.find(({ host }) => host.test(url.hostname));
 }

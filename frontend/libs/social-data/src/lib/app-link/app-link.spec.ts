@@ -1,4 +1,4 @@
-import { appLinkFor, detectLinkPlatform } from './app-link';
+import { androidPackagesFor, appLinkFor, detectLinkPlatform } from './app-link';
 
 const UA = {
   androidChrome:
@@ -88,4 +88,20 @@ describe('appLinkFor', () => {
   ])('leaves %s as it is on Android', (url) => {
     expect(appLinkFor(url, 'android')).toEqual({ href: url, target: null });
   });
+});
+
+describe('androidPackagesFor', () => {
+  it.each([
+    ['https://www.facebook.com/61550000000000/posts/pfbid02abc', 'com.facebook.katana'],
+    ['https://www.instagram.com/p/DAbCdEf123/', 'com.instagram.android'],
+  ])('gives the app of %s', (url, androidPackage) => {
+    expect(androidPackagesFor(url)).toEqual([androidPackage]);
+  });
+
+  it.each(['https://wa.me/21620123456', 'http://www.facebook.com/page', 'not a url'])(
+    'gives no app for %s',
+    (url) => {
+      expect(androidPackagesFor(url)).toEqual([]);
+    },
+  );
 });
