@@ -169,6 +169,15 @@
       "other": "{{ count }} numéros affichés"
     },
     "reveals-none": "Aucun numéro affiché",
+    "views": {
+      "zero": "{{ count }} vue",
+      "one": "{{ count }} vue",
+      "two": "{{ count }} vues",
+      "few": "{{ count }} vues",
+      "many": "{{ count }} de vues",
+      "other": "{{ count }} vues"
+    },
+    "views-none": "Aucune vue",
     "untitled": "Annonce sans titre",
     "on-quote": "Sur devis",
     "no-price": "Prix à renseigner",

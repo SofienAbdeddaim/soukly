@@ -13,7 +13,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param jwt            validation of the access tokens issued by user-service
  * @param cors           browser origins allowed to call the API
- * @param rateLimit      in-memory rate limits of the authentication endpoints and of the search
+ * @param rateLimit      in-memory rate limits of the authentication endpoints, of the search and of the views
  * @param trustedProxies IP addresses or CIDR ranges of the reverse proxy whose {@code X-Forwarded-For} is trusted
  */
 @ConfigurationProperties("soukly.gateway")
@@ -39,7 +39,9 @@ public record GatewayProperties(Jwt jwt, Cors cors, RateLimit rateLimit,
      * @param authPerMinute   requests per minute and per client IP on login, register, verification resend and
      *                        password reset
      * @param searchPerMinute searches ({@code GET /api/listings}) per minute and per client IP
+     * @param viewsPerMinute  views of listing pages ({@code POST /api/listings/{id}/views}) per minute and per client IP
      */
-    public record RateLimit(@DefaultValue("10") int authPerMinute, @DefaultValue("120") int searchPerMinute) {
+    public record RateLimit(@DefaultValue("10") int authPerMinute, @DefaultValue("120") int searchPerMinute,
+            @DefaultValue("60") int viewsPerMinute) {
     }
 }

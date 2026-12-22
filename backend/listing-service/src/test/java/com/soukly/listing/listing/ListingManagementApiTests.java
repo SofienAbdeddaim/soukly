@@ -109,7 +109,8 @@ class ListingManagementApiTests extends IntegrationTest {
         assertThat(ids(body)).containsExactly(online.get(2), online.get(1), online.get(0));
         Map<String, Object> card = JsonPath.read(body, "$.items[2]");
         assertThat(card).containsOnlyKeys("id", "status", "title", "kind", "categoryCode", "priceMode", "price",
-                "currency", "coverThumbnailUrl", "updatedAt", "publishedAt", "expiresAt", "contactRevealsCount");
+                "currency", "coverThumbnailUrl", "updatedAt", "publishedAt", "expiresAt", "contactRevealsCount",
+                "viewCount");
         assertThat(card.get("status")).isEqualTo("PUBLISHED");
         assertThat(card.get("title")).isEqualTo("Canapé d'angle en cuir");
         assertThat(card.get("price")).isEqualTo(1200);

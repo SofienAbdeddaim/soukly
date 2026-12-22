@@ -550,6 +550,23 @@ the listing.
   assumption of V1).
 - The number is read from `GET /internal/users/{id}/contact` at every request: never cached, stored or logged.
 
+## View count
+
+`POST /api/listings/{id}/views` is sent by the listing page each time a visitor who does not own the listing opens it.
+It is public: a member is known by the `sub` of the token (an invalid token answers `401`, so the front end refreshes
+it), anyone else by `X-Visitor-Id`, a random UUID that the browser keeps in `localStorage` (`soukly.visitor`), never
+linked to an account or an IP address. It always answers `204` with `Cache-Control: no-store`, counted or not.
+
+- A view counts **once per visitor and per day** (Africa/Tunis), only on a listing that is online, never by its owner.
+  Without a valid visitor id nor a token, nothing is counted.
+- `listing_view_counts` (`listing_id`, `total`) holds the counts, apart from `listings` so that a view never changes
+  its `version` or `updated_at`; `listing_view_visitors` (`listing_id`, `visitor_id`, `day`) only serves to count a
+  visitor once a day and is purged every hour of the days before yesterday (`soukly.listing.views.purge-interval`).
+- The count is `viewCount` in `GET /api/listings/{id}` (public and owner views) and in the cards of
+  `GET /api/listings/mine`.
+- A `POST`, so crawlers and link previews (which only read the page) are not counted. The gateway limits it to
+  `RATE_LIMIT_VIEWS_PER_MINUTE` per IP (60 by default), so one client cannot inflate a count with random ids.
+
 ## My listings (ANN-05)
 
 The seller manages their listings. Every status change is checked by `ListingTransitions` (the only place that says

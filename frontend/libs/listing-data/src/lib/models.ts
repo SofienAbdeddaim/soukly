@@ -122,6 +122,11 @@ export interface Listing {
    * Instagram captions as `{host}/r/{shortRef}`. Missing from the answers of older versions.
    */
   shortRef?: string | null;
+  /**
+   * Visitors who opened its page, once a day each, never the owner; only in the answer of
+   * `GET /listings/{id}`. Missing from the answers of older versions.
+   */
+  viewCount?: number | null;
 }
 
 /** Networks a draft can be shared to (SOC-03). */
@@ -159,6 +164,8 @@ export interface PublicListing {
   seller: ListingSeller;
   /** Short reference (SOC-05), shown as "Réf. 8F3C2K9A". */
   shortRef?: string | null;
+  /** Visitors who opened its page, once a day each. Missing from the answers of older versions. */
+  viewCount?: number;
 }
 
 /** A JSON Merge Patch (RFC 7396) of a draft: `null` clears a field, an absent one is unchanged. */
@@ -206,6 +213,8 @@ export interface OwnListingCard {
   missingFieldsCount?: number;
   /** Members who were shown the phone number on this listing (CATA-03). */
   contactRevealsCount: number;
+  /** Visitors who opened its page, once a day each. Missing from the answers of older versions. */
+  viewCount?: number;
 }
 
 /** Body of `GET /listings/mine`: `counts` on the first page only, `nextCursor` absent on the last. */

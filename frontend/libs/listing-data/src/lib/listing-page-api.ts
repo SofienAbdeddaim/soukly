@@ -1,8 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { API_PREFIX, problemCode } from '@soukly/auth';
 import { firstValueFrom } from 'rxjs';
 import { Listing, PublicListing } from './models';
+import { VisitorId } from './visitor-id';
 
 /** What `GET /listings/{id}` answered (CATA-03). */
 export type ListingReading =
@@ -19,6 +20,7 @@ export type ListingReading =
 @Injectable({ providedIn: 'root' })
 export class ListingPageApi {
   private readonly http = inject(HttpClient);
+  private readonly visitor = inject(VisitorId);
 
   /**
    * Reads a listing; `owner` when the signed-in member owns it (any status). Rejects with the
@@ -63,7 +65,27 @@ export class ListingPageApi {
     );
     return answer.phone;
   }
+
+  /**
+   * Tells that the page of a listing was opened, for its view count: the API counts each visitor
+   * once a day (the member of the token, or the random id of this browser) and never the owner.
+   * Never rejects: a view that could not be sent is simply not counted.
+   */
+  async view(id: string): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.post<void>(`${API_PREFIX}/listings/${encodeURIComponent(id)}/views`, null, {
+          headers: new HttpHeaders({ [VISITOR_HEADER]: this.visitor.get() }),
+        }),
+      );
+    } catch {
+      // Offline, rate limited or an older API: not counted.
+    }
+  }
 }
+
+/** Header of the random id of the browser, read when the request carries no access token. */
+export const VISITOR_HEADER = 'X-Visitor-Id';
 
 /** Whether an error of {@link ListingPageApi.contact} is the daily limit. */
 export function isContactLimit(error: unknown): boolean {

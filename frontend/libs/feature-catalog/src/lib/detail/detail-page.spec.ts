@@ -27,10 +27,15 @@ class FakeListingPageApi {
   contactAnswer: () => Promise<string> = async () => '+21620123456';
   readonly reads: string[] = [];
   readonly contacts: string[] = [];
+  readonly views: string[] = [];
 
   async read(id: string): Promise<ListingReading> {
     this.reads.push(id);
     return this.reading;
+  }
+
+  async view(id: string): Promise<void> {
+    this.views.push(id);
   }
 
   contact(id: string): Promise<string> {
@@ -108,6 +113,49 @@ describe('DetailPage', () => {
     const { element } = await open(`/fr/listings/${TEST_ID}`);
 
     expect(text(element.querySelector('[data-testid="short-ref"]'))).toBe('Réf. 8F3C2K9A');
+  });
+
+  it('counts the view of a visitor and shows the views of the listing', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`);
+
+    expect(api.views).toEqual([TEST_ID]);
+    expect(text(element.querySelector('[data-testid="views"]'))).toBe('124 vues');
+  });
+
+  it('shows the views in Arabic, and none yet', async () => {
+    const { element } = await open(`/ar/listings/${TEST_ID}`, {
+      lang: 'ar',
+      reading: { kind: 'public', listing: publicListing({ viewCount: 0 }) },
+    });
+
+    expect(text(element.querySelector('[data-testid="views"]'))).toBe('لا مشاهدات بعد');
+  });
+
+  it('never counts the view of the owner, who still sees the count', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`, {
+      signedIn: true,
+      reading: {
+        kind: 'owner',
+        listing: draftListing({
+          ...publicListing(),
+          status: 'PUBLISHED',
+          version: 3,
+          missingFields: [],
+          viewCount: 1500,
+        } as never),
+      },
+    });
+
+    expect(api.views).toEqual([]);
+    expect(text(element.querySelector('[data-testid="views"]'))).toMatch(/^1\s500 vues$/u);
+  });
+
+  it('shows no views when the API gives no count', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`, {
+      reading: { kind: 'public', listing: publicListing({ viewCount: undefined }) },
+    });
+
+    expect(element.querySelector('[data-testid="views"]')).toBeNull();
   });
 
   it('shows no reference when the API gives none', async () => {

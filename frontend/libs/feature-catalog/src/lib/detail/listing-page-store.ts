@@ -62,6 +62,10 @@ export class ListingPageStore {
         return;
       }
       this.reading.set(reading);
+      if (reading.kind === 'public') {
+        // Counted once a day per visitor by the API; the owner never counts, so is never sent.
+        void this.api.view(id);
+      }
       this.status.set(
         reading.kind === 'gone' ? 'gone' : reading.kind === 'not-found' ? 'not-found' : 'ready',
       );

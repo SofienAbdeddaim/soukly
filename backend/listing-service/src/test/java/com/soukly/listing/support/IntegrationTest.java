@@ -69,6 +69,7 @@ public abstract class IntegrationTest {
         registry.add("soukly.listing.outbox.purge-interval", () -> "P1D");
         registry.add("soukly.listing.publication.check-initial-delay", () -> "P1D");
         registry.add("soukly.listing.photos.cleanup-interval", () -> "P1D");
+        registry.add("soukly.listing.views.purge-initial-delay", () -> "P1D");
         registry.add("soukly.listing.user-events.retry-interval", () -> "100ms");
     }
 

@@ -169,6 +169,15 @@
       "other": "{{ count }} numbers shown"
     },
     "reveals-none": "No number shown yet",
+    "views": {
+      "zero": "{{ count }} views",
+      "one": "{{ count }} view",
+      "two": "{{ count }} views",
+      "few": "{{ count }} views",
+      "many": "{{ count }} views",
+      "other": "{{ count }} views"
+    },
+    "views-none": "No views yet",
     "untitled": "Untitled listing",
     "on-quote": "On quote",
     "no-price": "No price yet",

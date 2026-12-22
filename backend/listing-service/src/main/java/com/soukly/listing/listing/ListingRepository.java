@@ -193,7 +193,7 @@ class ListingRepository {
 
     /**
      * A page of the listings of {@code ownerId} in {@code status}, the latest changed first, with the id of their
-     * cover photo and the number of members who were shown the phone number (ANN-05).
+     * cover photo, the number of members who were shown the phone number (ANN-05) and its views.
      *
      * @param after the last listing of the previous page, or null for the first page
      */
@@ -216,15 +216,26 @@ class ListingRepository {
                     LIMIT :limit)
                 SELECT page.*, cover.id AS cover_id,
                        (SELECT count(DISTINCT c.viewer_id) FROM contact_reveals c
-                        WHERE c.listing_id = page.id) AS contact_reveals
+                        WHERE c.listing_id = page.id) AS contact_reveals,
+                       coalesce(views.total, 0) AS views
                 FROM page
                 LEFT JOIN listing_photos cover
                        ON cover.listing_id = page.id AND cover.status = 'READY' AND cover.position = 0
+                LEFT JOIN listing_view_counts views ON views.listing_id = page.id
                 ORDER BY page.updated_at DESC, page.id DESC""".formatted(qualified(), keyset);
         return jdbc.sql(sql).params(params)
                 .query((rs, row) -> new OwnListingRow(listing(rs, row), rs.getObject("cover_id", UUID.class),
-                        rs.getLong("contact_reveals")))
+                        rs.getLong("contact_reveals"), rs.getLong("views")))
                 .list();
+    }
+
+    /** Visitors who opened the page of a listing, once a day each; 0 before the first view. */
+    long viewCount(UUID listingId) {
+        return jdbc.sql("SELECT total FROM listing_view_counts WHERE listing_id = :listing")
+                .param("listing", listingId)
+                .query(Long.class)
+                .optional()
+                .orElse(0L);
     }
 
     /** Listings of {@code ownerId} by status; {@code DELETED} ones are never counted. */

@@ -27,7 +27,11 @@
       <ui-badge [tone]="badge().tone" data-testid="own-listing-badge">
         {{ badgeKey() | transloco: { count: badge().count, date: (badge().date | localDate) } }}
       </ui-badge>
-      @if (card().status !== 'DRAFT') {
+      @if (card().status !== 'DRAFT') { @if (views(); as views) {
+      <p class="item__muted" data-testid="own-listing-views">
+        {{ views.key | transloco: { count: views.count } }}
+      </p>
+      }
       <p class="item__muted" data-testid="own-listing-reveals">
         {{ revealsKey() | transloco: { count: card().contactRevealsCount } }}
       </p>

@@ -145,6 +145,9 @@
       <time [attr.datetime]="view.dateTime"
         >{{ 'catalog.detail.published' | transloco: { when: view.dateLabel } }}</time
       >
+      } @if (view.views; as views) {
+      <span aria-hidden="true"> · </span>
+      <span data-testid="views">{{ views.key | transloco: { count: views.count } }}</span>
       }
     </p>
   </div>

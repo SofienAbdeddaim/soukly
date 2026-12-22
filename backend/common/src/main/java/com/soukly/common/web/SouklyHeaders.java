@@ -20,6 +20,12 @@ public final class SouklyHeaders {
     /** Value of {@link #CLIENT} sent by the mobile app. */
     public static final String MOBILE_CLIENT = "mobile";
 
+    /**
+     * Random UUID that the browser of a visitor without a session keeps, so that a view of a listing page is counted
+     * once a day per visitor. Never linked to an account or to an IP address.
+     */
+    public static final String VISITOR_ID = "X-Visitor-Id";
+
     private SouklyHeaders() {
     }
 }

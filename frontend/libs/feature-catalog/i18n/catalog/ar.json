@@ -148,7 +148,16 @@
     "seller": "البائع",
     "member-since": "عضو منذ {{since}}",
     "contact-area": "السعر والتواصل مع البائع",
-    "reference": "المرجع"
+    "reference": "المرجع",
+    "views": {
+      "zero": "لا مشاهدات",
+      "one": "مشاهدة واحدة",
+      "two": "مشاهدتان",
+      "few": "{{count}} مشاهدات",
+      "many": "{{count}} مشاهدة",
+      "other": "{{count}} مشاهدة"
+    },
+    "views-none": "لا مشاهدات بعد"
   },
   "contact": {
     "show": "إظهار الرقم",

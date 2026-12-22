@@ -148,7 +148,16 @@
     "seller": "Seller",
     "member-since": "Member since {{since}}",
     "contact-area": "Price and seller contact",
-    "reference": "Ref."
+    "reference": "Ref.",
+    "views": {
+      "zero": "{{count}} views",
+      "one": "{{count}} view",
+      "two": "{{count}} views",
+      "few": "{{count}} views",
+      "many": "{{count}} views",
+      "other": "{{count}} views"
+    },
+    "views-none": "No views yet"
   },
   "contact": {
     "show": "Show the number",
