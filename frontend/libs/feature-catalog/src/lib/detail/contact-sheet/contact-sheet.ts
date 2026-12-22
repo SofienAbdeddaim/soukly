@@ -2,9 +2,13 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideMessageCircle, LucidePhone, LucideShieldCheck, LucideX } from '@lucide/angular';
+import { ExternalNavigation } from '@soukly/social-data';
 import { ToastService } from '@soukly/ui';
 import { combineLatest, take } from 'rxjs';
 import { callLink, formatPhone, whatsappLink } from '../contact-links';
+
+/** WhatsApp, then WhatsApp Business: the Android apps that open a `wa.me` chat. */
+export const WHATSAPP_ANDROID_PACKAGES = ['com.whatsapp', 'com.whatsapp.w4b'] as const;
 
 export interface ContactSheetData {
   /** E.164, `+21620123456`. */
@@ -34,6 +38,7 @@ export class ContactSheet {
   protected readonly dialogRef = inject(DialogRef);
   private readonly transloco = inject(TranslocoService);
   private readonly toasts = inject(ToastService);
+  private readonly navigation = inject(ExternalNavigation);
   private readonly clipboard = inject(DOCUMENT).defaultView?.navigator.clipboard;
 
   protected readonly display = formatPhone(this.data.phone);
@@ -41,6 +46,16 @@ export class ContactSheet {
 
   protected whatsappHref(message: string): string {
     return whatsappLink(this.data.phone, message);
+  }
+
+  /**
+   * In the mobile app (MOB-07), WhatsApp opens directly when installed, else the in-app browser;
+   * on the web the link opens a new tab. "Call" is a `tel:` link, which the app hands to the dialer.
+   */
+  protected openWhatsapp(event: MouseEvent, href: string): void {
+    if (this.navigation.openApp(href, WHATSAPP_ANDROID_PACKAGES)) {
+      event.preventDefault();
+    }
   }
 
   protected async copy(): Promise<void> {

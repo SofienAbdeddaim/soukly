@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // MOB-07: plugin of the app itself, registered before the bridge starts.
+        registerPlugin(ExternalAppPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Push notifications (MOB-06): a notification tapped while the app was closed starts it

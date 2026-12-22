@@ -13,6 +13,11 @@ export interface FakeCamera {
    * system prompt, and the answer of the member to it.
    */
   push?: { permission: 'granted' | 'denied' | 'prompt'; answer?: 'granted' | 'denied' };
+  /**
+   * Whether the app of an outbound link is installed (MOB-07): the answer of the app's own
+   * ExternalApp plugin. Installed by default.
+   */
+  appInstalled?: boolean;
 }
 
 /** Firebase Installation ID given by the fake plugin when the app registers. */
@@ -39,6 +44,8 @@ export async function fakeNativeApp(page: Page, camera: FakeCamera = {}): Promis
         StatusBar: ['setStyle'],
         SecureStorage: ['get', 'set', 'remove'],
         Camera: ['checkPermissions', 'takePhoto', 'chooseFromGallery'],
+        Share: ['canShare', 'share'],
+        ExternalApp: ['open'],
         FirebaseMessaging: [
           'addListener',
           'checkPermissions',
@@ -99,6 +106,9 @@ export async function fakeNativeApp(page: Page, camera: FakeCamera = {}): Promis
             return Promise.resolve(
               method.endsWith('Permissions') ? { receive: pushPermission } : undefined,
             );
+          }
+          if (plugin === 'ExternalApp') {
+            return Promise.resolve({ opened: answers.appInstalled ?? true });
           }
           if (plugin !== 'Camera') {
             return Promise.resolve({});

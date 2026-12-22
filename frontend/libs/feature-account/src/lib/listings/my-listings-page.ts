@@ -1,5 +1,4 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,9 +15,15 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
-import { LocalePathPipe, LocaleService, localizePath, PUBLIC_ORIGIN } from '@soukly/i18n';
+import {
+  formatPrice,
+  LocalePathPipe,
+  LocaleService,
+  localizePath,
+  PUBLIC_ORIGIN,
+} from '@soukly/i18n';
 import { ListingsApi, OwnListingCard } from '@soukly/listing-data';
-import { RetryFailure, SocialNetwork } from '@soukly/social-data';
+import { RetryFailure, ShareSheet, shareText, SocialNetwork } from '@soukly/social-data';
 import { ToastService, UiAlert, UiButton, UiSkeleton, UiToastType } from '@soukly/ui';
 import { combineLatest, firstValueFrom, map, take } from 'rxjs';
 import { DeleteChoice, DeleteDialog, DeleteDialogData } from './delete-dialog';
@@ -81,8 +86,8 @@ export class MyListingsPage {
   private readonly toasts = inject(ToastService);
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
-  private readonly document = inject(DOCUMENT);
   private readonly publicOrigin = inject(PUBLIC_ORIGIN);
+  private readonly shareSheet = inject(ShareSheet);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   protected readonly tab = toSignal(
@@ -248,29 +253,24 @@ export class MyListingsPage {
     return true;
   }
 
-  /** Web Share API when the device has one, else the link is copied with a toast. */
+  /**
+   * The share sheet of the device (native in the app, MOB-07; Web Share API on the web) with the
+   * title, the price and the address, else the link is copied with a toast.
+   */
   private async share(card: OwnListingCard): Promise<void> {
-    const url = `${this.publicOrigin}${localizePath(
-      `/listings/${encodeURIComponent(card.id)}`,
-      this.locale.lang(),
-    )}`;
-    const navigator = this.document.defaultView?.navigator;
-    if (navigator?.share) {
-      try {
-        await navigator.share({ title: card.title ?? undefined, url });
-      } catch {
-        // Cancelled by the member
-      }
-      return;
-    }
-    try {
-      await navigator?.clipboard?.writeText(url);
+    const lang = this.locale.lang();
+    const url = `${this.publicOrigin}${localizePath(`/listings/${encodeURIComponent(card.id)}`, lang)}`;
+    const title = card.title ?? '';
+    const price =
+      card.priceMode !== 'ON_QUOTE' && card.price !== null
+        ? formatPrice(card.price, this.locale.intlLocale())
+        : null;
+    const outcome = await this.shareSheet.share({ title, text: shareText(title, price), url });
+    if (outcome !== 'shown') {
       this.toast(
-        navigator?.clipboard ? 'listings.toasts.link-copied' : 'listings.toasts.link-failed',
-        navigator?.clipboard ? 'success' : 'error',
+        outcome === 'copied' ? 'listings.toasts.link-copied' : 'listings.toasts.link-failed',
+        outcome === 'copied' ? 'success' : 'error',
       );
-    } catch {
-      this.toast('listings.toasts.link-failed', 'error');
     }
   }
 

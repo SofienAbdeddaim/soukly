@@ -29,9 +29,11 @@
     data-testid="contact-whatsapp"
     target="_blank"
     rel="noopener noreferrer"
+    #whatsapp
     [href]="
       whatsappHref('catalog.contact.whatsapp-message' | transloco: { title: data.title, url: data.url })
     "
+    (click)="openWhatsapp($event, whatsapp.href)"
   >
     <svg lucideMessageCircle [size]="18" aria-hidden="true"></svg>
     {{ 'catalog.contact.whatsapp' | transloco }}
