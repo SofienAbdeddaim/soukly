@@ -219,6 +219,23 @@ class SocialPostRepository {
                 codes.toArray(String[]::new));
     }
 
+    /**
+     * The Soukly account connected this network again (SOC-07): its posts blocked by the connection since
+     * {@code since} go back to {@code PENDING}, due now, with their attempts reset. For the house posts only, whose
+     * {@code user_id} is the seller and not the account that publishes them.
+     *
+     * @return the number of posts put back in the queue
+     */
+    int requeueBlocked(Network network, Collection<String> codes, Instant since) {
+        Timestamp now = Timestamp.from(clock.instant());
+        return jdbc.update("""
+                UPDATE %s SET status = 'PENDING', attempts = 0, next_attempt_at = ?, last_error_code = NULL,
+                    updated_at = ?
+                WHERE network = ? AND status IN ('FAILED', 'SKIPPED') AND last_error_code = ANY (?)
+                    AND created_at > ?
+                """.formatted(table), now, now, network.name(), codes.toArray(String[]::new), Timestamp.from(since));
+    }
+
     private PostRow row(ResultSet rs, int row) throws SQLException {
         return new PostRow(rs.getObject("listing_id", UUID.class), Network.valueOf(rs.getString("network")),
                 PostStatus.valueOf(rs.getString("status")), rs.getString("permalink"), rs.getString("last_error_code"),

@@ -304,6 +304,37 @@ class HousePublishingTests extends IntegrationTest {
                 HOUSE_USER)).isPositive();
     }
 
+    @Test
+    void thePostsBlockedByTheConnectionGoOutOnceSouklysPageIsConnectedAgain() throws Exception {
+        jdbc.update("DELETE FROM social_connections WHERE user_id = ? AND network = 'FACEBOOK'", HOUSE_USER);
+        UUID recent = UUID.randomUUID();
+        UUID old = UUID.randomUUID();
+        publish(recent, 1, "fr", true);
+        publish(old, 1, "fr", true);
+        jdbc.update("UPDATE house_posts SET created_at = created_at - interval '49 hours' WHERE listing_id = ?", old);
+        // Only the rows of this test are blocked on Facebook
+        jdbc.update("UPDATE house_posts SET status = 'CANCELLED' WHERE network = 'FACEBOOK' AND status IN "
+                + "('SKIPPED', 'FAILED') AND listing_id <> ALL (?)", (Object) new UUID[] { recent, old });
+        assertThat(houseRow(recent, "FACEBOOK")).containsEntry("status", "SKIPPED")
+                .containsEntry("last_error_code", "not-connected");
+
+        // A member connecting their own Page changes nothing for Soukly's posts
+        connectPage(member, newPageId());
+        assertThat(houseRow(recent, "FACEBOOK")).containsEntry("status", "SKIPPED");
+
+        housePageId = newPageId();
+        housePageToken = TestGraph.pageToken(connectPage(HOUSE_USER, housePageId), housePageId);
+
+        assertThat(houseRow(recent, "FACEBOOK")).containsEntry("status", "PENDING")
+                .containsEntry("last_error_code", null).containsEntry("attempts", 0);
+        // Older than max-age: it would be skipped as stale anyway
+        assertThat(houseRow(old, "FACEBOOK")).containsEntry("status", "SKIPPED");
+        assertThat(housePublisher.publishDue().published()).isEqualTo(1);
+        assertThat(houseRow(recent, "FACEBOOK")).containsEntry("status", "PUBLISHED")
+                .containsEntry("external_account_id", housePageId);
+        assertThat(TestGraph.calls(housePageId, "post")).hasSize(1);
+    }
+
     /** Connects a single Page through the API; returns the OAuth code. */
     private String connectPage(UUID userId, String page) throws Exception {
         String body = mockMvc.perform(post("/social/facebook/connect")
