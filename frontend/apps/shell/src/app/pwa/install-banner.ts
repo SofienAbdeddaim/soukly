@@ -6,13 +6,22 @@ import { UiButton } from '@soukly/ui';
 import { filter, map } from 'rxjs';
 import { InstallPrompt } from './install-prompt';
 
+/** Explanation of each way to install (InstallMode). */
+const TEXTS = {
+  prompt: 'install.text',
+  ios: 'install.ios-text',
+  'in-app': 'install.in-app-text',
+  manual: 'install.manual-text',
+} as const;
+
 /** Pages where the banner would interrupt a task: the publish form and the account screens. */
 const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
 
 /**
  * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on mobile, in
- * the bottom corner on desktop. On Chromium, "Install" opens the browser's dialog; on iPhone and
- * iPad, the card explains the Share menu instead.
+ * the bottom corner on desktop, from the first visit. On Chromium, "Install" opens the browser's
+ * dialog; otherwise the card says where the command is: the Share menu on iPhone and iPad, the
+ * browser menu on other phones, "Open in browser" inside the Facebook and Instagram apps.
  */
 @Component({
   selector: 'app-install-banner',
@@ -30,7 +39,7 @@ const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
             {{ 'install.title' | transloco }}
           </h2>
           <p class="m-0 text-sm text-text-muted">
-            {{ (mode === 'ios' ? 'install.ios-text' : 'install.text') | transloco }}
+            {{ texts[mode] | transloco }}
           </p>
           <div class="flex flex-wrap gap-2">
             @if (mode === 'prompt') {
@@ -50,6 +59,7 @@ const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
 })
 export class InstallBanner {
   protected readonly prompt = inject(InstallPrompt);
+  protected readonly texts = TEXTS;
   private readonly router = inject(Router);
   private readonly url = toSignal(
     this.router.events.pipe(

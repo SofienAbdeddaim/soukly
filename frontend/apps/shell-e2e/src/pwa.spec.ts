@@ -50,11 +50,6 @@ test.describe('installable web app', () => {
 test.describe('install banner', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  /** A returning visitor: the banner is never offered on the first visit. */
-  async function secondVisit(page: Page): Promise<void> {
-    await page.addInitScript(() => localStorage.setItem('soukly.install.visits', '1'));
-  }
-
   async function browserCanInstall(page: Page): Promise<void> {
     await page.evaluate(() => {
       const event = new Event('beforeinstallprompt', { cancelable: true });
@@ -66,8 +61,7 @@ test.describe('install banner', () => {
     });
   }
 
-  test('a returning visitor is offered the install, and "Plus tard" hides it', async ({ page }) => {
-    await secondVisit(page);
+  test('a first visitor is offered the install, and "Plus tard" hides it', async ({ page }) => {
     await page.goto('/fr');
     await expect(page.getByTestId('catalog-home')).toBeVisible();
     await browserCanInstall(page);
@@ -86,7 +80,6 @@ test.describe('install banner', () => {
   });
 
   test('the banner stays out of the publish form', async ({ page }) => {
-    await secondVisit(page);
     await page.goto('/fr/publish/new');
     await browserCanInstall(page);
 
@@ -100,13 +93,47 @@ test.describe('install banner', () => {
     });
 
     test('explains the Share menu, in Arabic and right to left', async ({ page }) => {
-      await secondVisit(page);
       await page.goto('/ar');
       await expect(page.getByTestId('catalog-home')).toBeVisible();
 
       const banner = page.getByTestId('install-banner');
       await expect(banner).toContainText('اضغط على «مشاركة»، ثم «إضافة إلى الشاشة الرئيسية».');
       await expect(banner.getByRole('button')).toHaveText(['ليس الآن']);
+    });
+  });
+
+  test.describe('on an Android phone', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+    });
+
+    test('explains the browser menu at once, then offers the dialog when it comes', async ({
+      page,
+    }) => {
+      await page.goto('/fr');
+      await expect(page.getByTestId('catalog-home')).toBeVisible();
+
+      const banner = page.getByTestId('install-banner');
+      await expect(banner).toContainText("« Ajouter à l'écran d'accueil »");
+      await expect(banner.getByRole('button')).toHaveText(['Plus tard']);
+
+      await browserCanInstall(page);
+      await expect(banner.getByRole('button', { name: 'Installer' })).toBeVisible();
+    });
+  });
+
+  test.describe('in the Facebook app', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (Linux; Android 15; SM-S928B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/500.0.0.0;]',
+    });
+
+    test('sends the visitor to the real browser, in English', async ({ page }) => {
+      await page.goto('/en');
+      await expect(page.getByTestId('catalog-home')).toBeVisible();
+
+      await expect(page.getByTestId('install-banner')).toContainText('“Open in browser”');
     });
   });
 });
