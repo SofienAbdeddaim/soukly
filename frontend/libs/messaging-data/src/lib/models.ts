@@ -37,8 +37,20 @@ export type LiveStatus = 'off' | 'connecting' | 'live' | 'polling';
 /** Side of the member in a conversation. */
 export type ConversationRole = 'BUYER' | 'SELLER';
 
-/** Box of the inbox: every conversation, the ones where the member buys, or sells. */
-export type InboxBox = 'all' | 'buying' | 'selling';
+/**
+ * Box of the inbox: every conversation, the ones where the member buys, or sells, archived ones
+ * aside; or the archived ones (CHAT-05).
+ */
+export type InboxBox = 'all' | 'buying' | 'selling' | 'archived';
+
+/**
+ * Why a conversation takes no more messages (CHAT-05): an account was deleted, one member blocked
+ * the other, the listing is no longer online. It stays readable.
+ */
+export type ConversationClosure = 'account-deleted' | 'blocked' | 'listing-removed';
+
+/** What a member reports about a conversation (CHAT-05). */
+export type ReportReason = 'SPAM' | 'SCAM' | 'ABUSE' | 'OTHER';
 
 /** A conversation as its member sees it (CHAT-01): never the id, email or phone of the other one. */
 export interface ConversationView {
@@ -60,6 +72,12 @@ export interface ConversationView {
   lastMessage: { preview: string; sentByMe: boolean; sentAt: string } | null;
   unreadCount: number;
   createdAt: string;
+  /** The member archived it (CHAT-05). */
+  archived: boolean;
+  /** Why no message can be sent any more; null while open (CHAT-05). */
+  closed: ConversationClosure | null;
+  /** The member blocked the other one (CHAT-05). */
+  blockedByMe: boolean;
 }
 
 export interface Page<T> {

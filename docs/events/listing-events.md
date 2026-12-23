@@ -65,13 +65,13 @@ The order of the members of a JSON object is not significant. Java classes of th
 
 | Type | When | Consumed by |
 | --- | --- | --- |
-| `listing.published` | a draft is published (`POST /listings/{id}/publish`) | `social-publisher` (SOC-04) |
-| `listing.renewed` | an expired or deactivated listing, or one that expires soon, is put back online for 60 days (`POST /listings/{id}/renew`) | nobody in V1: `social-publisher` ignores it, a renewal is never posted again on the social networks |
-| `listing.updated` | the seller changed a `PUBLISHED` listing (`PATCH /listings/{id}` or its photos); visible at once | nobody in V1: `social-publisher` ignores it, a change is never posted again |
-| `listing.deactivated` | the seller deactivated a published listing (`POST /listings/{id}/deactivate`): hidden until a renewal | nobody in V1 |
-| `listing.deleted` | the seller deleted a listing that was published (`DELETE /listings/{id}`), or deleted their account (`user.deleted`, [`user-events.md`](user-events.md)); a draft is erased without event | `social-publisher` (SOC-04, SOC-05): removes the posts of the listing |
+| `listing.published` | a draft is published (`POST /listings/{id}/publish`) | `social-publisher` (SOC-04); `messaging-service` (CHAT-05) for a listing that already has conversations |
+| `listing.renewed` | an expired or deactivated listing, or one that expires soon, is put back online for 60 days (`POST /listings/{id}/renew`) | `messaging-service` (CHAT-05): opens its conversations again; `social-publisher` ignores it, a renewal is never posted again on the social networks |
+| `listing.updated` | the seller changed a `PUBLISHED` listing (`PATCH /listings/{id}` or its photos); visible at once | `messaging-service` (CHAT-05): copies the title, price and cover again into its conversations; `social-publisher` ignores it, a change is never posted again |
+| `listing.deactivated` | the seller deactivated a published listing (`POST /listings/{id}/deactivate`): hidden until a renewal | `messaging-service` (CHAT-05): closes its conversations |
+| `listing.deleted` | the seller deleted a listing that was published (`DELETE /listings/{id}`), or deleted their account (`user.deleted`, [`user-events.md`](user-events.md)); a draft is erased without event | `social-publisher` (SOC-04, SOC-05): removes the posts of the listing; `messaging-service` (CHAT-05): closes its conversations |
 | `listing.expiring-soon` | a published listing expires in less than 3 days, once per publication or renewal | `user-service` (reminder email) |
-| `listing.expired` | a published listing reached its expiry date and is no longer visible | nobody in V1 |
+| `listing.expired` | a published listing reached its expiry date and is no longer visible | `messaging-service` (CHAT-05): closes its conversations |
 
 ### `listing.published`
 
@@ -203,3 +203,4 @@ written by the seller and may be shown publicly; they are not considered persona
 | SOC-03 | `listing.published`: `shareTo` now carries the choice of the seller, new member `shareLanguage` (added, `schemaVersion` still 1) |
 | SOC-05 | `listing.published`: new member `shortRef` (added, `schemaVersion` still 1) |
 | SOC-07 | `listing.published`: new member `houseShare` (added, `schemaVersion` still 1); `shareLanguage` is now also set when `shareTo` is empty but `houseShare` is true |
+| CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `listing.published`, `listing.updated`, `listing.renewed`, `listing.deactivated`, `listing.expired` and `listing.deleted`; for a listing with conversations it reads `GET /internal/listings/{id}/summary` again rather than the `data` |

@@ -65,7 +65,7 @@ and `UserEventEnvelope` (module `common`).
 
 | Type           | When                                                  | Consumed by                                                                                                                                       |
 | -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user.deleted` | the member deleted their account (`DELETE /users/me`) | `listing-service`: deletes every listing of the account with the rules of ANN-05 (drafts erased, other listings `DELETED` with `listing.deleted`); `social-publisher` (SOC-01): deletes the social network connections of the account and revokes the Facebook permissions at best effort |
+| `user.deleted` | the member deleted their account (`DELETE /users/me`) | `listing-service`: deletes every listing of the account with the rules of ANN-05 (drafts erased, other listings `DELETED` with `listing.deleted`); `social-publisher` (SOC-01): deletes the social network connections of the account and revokes the Facebook permissions at best effort; `messaging-service` (CHAT-05): closes the conversations of the account, erased 30 days later |
 
 ### `user.deleted`
 
@@ -88,3 +88,4 @@ new `schemaVersion` of that type. Every change is documented here, in the same p
 | Ticket  | Change                                                           |
 | ------- | ---------------------------------------------------------------- |
 | AUTH-05 | topics, envelope and the type `user.deleted` (`schemaVersion` 1) |
+| CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `user.deleted` |

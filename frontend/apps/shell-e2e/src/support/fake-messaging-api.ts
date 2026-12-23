@@ -15,6 +15,8 @@ export interface FakeMessagingApi {
   sent: { conversationId: string | null; body: string }[];
   /** Conversations marked read. */
   reads: string[];
+  /** Reports received (CHAT-05). */
+  reports: { conversationId: string; reason: string; block: boolean }[];
   /** Answers the next messages with `429 message-limit-reached` (Retry-After 10 min). */
   limitReached: boolean;
   /** Queues an event for the next stream. */
@@ -37,6 +39,9 @@ export interface FakeConversation {
   lastMessage: { preview: string; sentByMe: boolean; sentAt: string } | null;
   unreadCount: number;
   createdAt: string;
+  archived: boolean;
+  closed: 'account-deleted' | 'blocked' | 'listing-removed' | null;
+  blockedByMe: boolean;
 }
 
 export interface FakeMessage {
@@ -50,6 +55,8 @@ export interface FakeMessage {
 export const KARIM_ID = 'c0000000-0000-4000-8000-000000000001';
 export const AMEL_ID = 'c0000000-0000-4000-8000-000000000002';
 export const DELETED_ID = 'c0000000-0000-4000-8000-000000000003';
+
+const OPEN = { archived: false, closed: null, blockedByMe: false } as const;
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
@@ -122,6 +129,7 @@ export function inbox(): {
       lastMessage: { preview: karim[2].body, sentByMe: false, sentAt: karim[2].sentAt },
       unreadCount: 2,
       createdAt: minutesAgo(30),
+      ...OPEN,
     },
     {
       id: AMEL_ID,
@@ -131,6 +139,7 @@ export function inbox(): {
       lastMessage: { preview: amel[2].body, sentByMe: false, sentAt: amel[2].sentAt },
       unreadCount: 1,
       createdAt: minutesAgo(200),
+      ...OPEN,
     },
     {
       id: DELETED_ID,
@@ -144,6 +153,9 @@ export function inbox(): {
       },
       unreadCount: 0,
       createdAt: minutesAgo(16 * 24 * 60),
+      archived: false,
+      closed: 'account-deleted',
+      blockedByMe: false,
     },
   ];
   return {
@@ -170,6 +182,7 @@ export async function fakeMessagingApi(page: Page, initial = inbox()): Promise<F
     ...initial,
     sent: [],
     reads: [],
+    reports: [],
     limitReached: false,
     push: (event, data) => queue.push(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`),
   };
@@ -210,8 +223,11 @@ export async function fakeMessagingApi(page: Page, initial = inbox()): Promise<F
 
     if (path === '' && method === 'GET') {
       const box = url.searchParams.get('box') ?? 'all';
-      const items = api.conversations.filter(
-        (item) => box === 'all' || item.role === (box === 'buying' ? 'BUYER' : 'SELLER'),
+      const items = api.conversations.filter((item) =>
+        box === 'archived'
+          ? item.archived
+          : !item.archived &&
+            (box === 'all' || item.role === (box === 'buying' ? 'BUYER' : 'SELLER')),
       );
       return json(route, 200, { items, nextCursor: null });
     }
@@ -230,6 +246,7 @@ export async function fakeMessagingApi(page: Page, initial = inbox()): Promise<F
           lastMessage: null,
           unreadCount: 0,
           createdAt: new Date().toISOString(),
+          ...OPEN,
         };
         api.conversations.unshift(conversation);
       }
@@ -260,11 +277,36 @@ export async function fakeMessagingApi(page: Page, initial = inbox()): Promise<F
       return json(route, 200, { items: api.messages[id] ?? [], nextCursor: null });
     }
     if (action === 'messages' && method === 'POST') {
+      if (conversation.closed) {
+        return json(
+          route,
+          409,
+          problem(conversation.closed === 'blocked' ? 'blocked' : 'conversation-closed', 409),
+        );
+      }
       if (api.limitReached) {
         return json(route, 429, problem('message-limit-reached', 429), { 'Retry-After': '600' });
       }
       api.sent.push({ conversationId: id, body: body?.body ?? '' });
       return json(route, 201, add(conversation, body?.body ?? ''));
+    }
+    if (action === 'archive') {
+      conversation.archived = method === 'POST';
+      return json(route, 200, conversation);
+    }
+    if (action === 'block') {
+      conversation.blockedByMe = method === 'POST';
+      conversation.closed = conversation.blockedByMe ? 'blocked' : null;
+      return json(route, 200, conversation);
+    }
+    if (action === 'report') {
+      const report = request.postDataJSON() as { reason: string; block: boolean };
+      api.reports.push({ conversationId: id, ...report });
+      if (report.block) {
+        conversation.blockedByMe = true;
+        conversation.closed = 'blocked';
+      }
+      return json(route, 200, conversation);
     }
     if (action === 'read') {
       api.reads.push(id);

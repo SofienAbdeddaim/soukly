@@ -11,9 +11,14 @@ import java.util.UUID;
  * @param role        side of the caller
  * @param counterpart the other member
  * @param unreadCount messages of the other member the caller has not read
+ * @param archived    the caller archived it (CHAT-05)
+ * @param closed      why no message can be sent any more ({@code account-deleted}, {@code blocked},
+ *                    {@code listing-removed}), null while open (CHAT-05)
+ * @param blockedByMe the caller blocked the other member, who is never told the opposite (CHAT-05)
  */
 public record ConversationResponse(UUID id, Role role, ListingCard listing, Counterpart counterpart,
-        LastMessage lastMessage, int unreadCount, Instant createdAt) {
+        LastMessage lastMessage, int unreadCount, Instant createdAt, boolean archived, String closed,
+        boolean blockedByMe) {
 
     static final String CURRENCY = "TND";
 
@@ -21,7 +26,7 @@ public record ConversationResponse(UUID id, Role role, ListingCard listing, Coun
      * Copy of the listing taken when the conversation started.
      *
      * @param price  whole dinars, null "on quote"
-     * @param status status of the listing when the conversation started
+     * @param status status of the listing, kept up to date by the listing events (CHAT-05)
      */
     public record ListingCard(UUID id, String title, String priceMode, Long price, String currency, URI thumbnailUrl,
             String status) {
@@ -42,6 +47,7 @@ public record ConversationResponse(UUID id, Role role, ListingCard listing, Coun
                 new Counterpart(counterpartName),
                 c.lastMessageAt() == null ? null
                         : new LastMessage(c.lastMessagePreview(), userId.equals(c.lastSenderId()), c.lastMessageAt()),
-                unreadCount, c.createdAt());
+                unreadCount, c.createdAt(), c.archivedBy(userId),
+                c.closure() == null ? null : c.closure().slug(), c.blockedBy(userId));
     }
 }

@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
-version: 2026-11-10
-effectiveDate: 2026-11-10
+version: 2026-12-23
+effectiveDate: 2026-12-23
 draft: true
 ---
 
@@ -22,6 +22,13 @@ This data is used to run your account, publish your listings, let buyers contact
 - A deleted account disappears at once; its data is erased for good 30 days later.
 - Database backups are kept for 7 days.
 - [Other periods to be completed after legal review.]
+
+## Messages {#messages}
+
+- The messages you exchange with another member about a listing are kept so that you can read the conversation again. Your email address and phone number are never shown in them; only your display name is.
+- A conversation without a new message for 12 months is erased with its messages. The conversations of a deleted account are closed at once and erased 30 days later.
+- If you report a member, our team may read the conversation concerned to handle the report. A block or a report is not shown to the other member.
+- A notification on your phone or an email may tell you about a new message, with its beginning; you can turn them off in your notifications.
 
 ## Sharing with Facebook and Instagram {#social-networks}
 
