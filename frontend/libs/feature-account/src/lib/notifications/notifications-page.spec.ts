@@ -7,7 +7,13 @@ import { accountI18nTesting, accountTestingProviders } from '../testing/account-
 import { NotificationsPage } from './notifications-page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
-const ALL_ON = { listingExpiring: true, postPublished: true, postFailed: true };
+const ALL_ON = {
+  listingExpiring: true,
+  postPublished: true,
+  postFailed: true,
+  newMessage: true,
+  newMessageEmail: true,
+};
 
 class FakePush implements PushNotifications {
   readonly platform = 'android' as const;
@@ -31,9 +37,7 @@ describe('NotificationsPage', () => {
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(`/${lang}/account/notifications`);
-    if (push) {
-      http.expectOne('/api/users/me/notifications').flush(ALL_ON);
-    }
+    http.expectOne('/api/users/me/notifications').flush(ALL_ON);
     await settle();
     await harness.fixture.whenStable();
     const element = () => harness.routeNativeElement as HTMLElement;
@@ -42,24 +46,48 @@ describe('NotificationsPage', () => {
     return { harness, http, element, switchOf };
   }
 
-  it('only says that notifications live in the app on the web site', async () => {
-    const { element, http } = await setup(null);
+  it('says that push notifications live in the app, and keeps the emails on the web site', async () => {
+    const { element, http, switchOf } = await setup(null);
 
     expect(element().querySelector('[data-testid=notifications-app-only]')?.textContent).toContain(
       "l'application Soukly",
     );
-    expect(element().querySelector('ui-switch')).toBeNull();
+    expect(element().querySelectorAll('ui-switch')).toHaveLength(1);
+    expect(switchOf('newMessageEmail').getAttribute('aria-checked')).toBe('true');
+    expect(element().querySelector('[data-testid=notifications-emails]')?.textContent).toContain(
+      "Un message n'est pas lu",
+    );
     http.verify();
+  });
+
+  it('turns off the email of the unread messages (CHAT-03)', async () => {
+    const { harness, http, switchOf } = await setup(null);
+
+    switchOf('newMessageEmail').click();
+    await harness.fixture.whenStable();
+    const save = http.expectOne('/api/users/me/notifications');
+    expect(save.request.body).toEqual({ ...ALL_ON, newMessageEmail: false });
+    save.flush({ ...ALL_ON, newMessageEmail: false });
+    await settle();
+    await harness.fixture.whenStable();
+    expect(switchOf('newMessageEmail').getAttribute('aria-checked')).toBe('false');
   });
 
   it('shows one switch per type, all on by default', async () => {
     const { element, switchOf } = await setup(new FakePush('granted'));
 
     expect(element().querySelector('h1')?.textContent).toContain('Notifications');
-    for (const type of ['listingExpiring', 'postPublished', 'postFailed']) {
+    for (const type of [
+      'newMessage',
+      'listingExpiring',
+      'postPublished',
+      'postFailed',
+      'newMessageEmail',
+    ]) {
       expect(switchOf(type).getAttribute('aria-checked')).toBe('true');
     }
     expect(element().textContent).toContain('Une annonce va expirer');
+    expect(element().textContent).toContain("Un membre m'écrit");
     expect(element().querySelector('[data-testid=notifications-invite]')).toBeNull();
   });
 

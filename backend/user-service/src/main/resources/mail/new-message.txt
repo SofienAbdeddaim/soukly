@@ -1,0 +1,13 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{new-message.intro(${senderName}, ${listingTitle})})]
+
+[(${preview})]
+
+[(#{new-message.button})]: [(${conversationUrl})]
+
+[(#{new-message.safety})]
+
+[(#{new-message.why})] [(#{new-message.settings})]: [(${settingsUrl})]
+
+[(#{common.signature})]

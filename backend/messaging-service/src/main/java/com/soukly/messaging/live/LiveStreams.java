@@ -94,7 +94,7 @@ public class LiveStreams implements SmartLifecycle {
     }
 
     /** Streams of {@code userId} open now. */
-    int streamsOf(UUID userId) {
+    public int streamsOf(UUID userId) {
         Deque<SseEmitter> own = streams.get(userId);
         return own == null ? 0 : own.size();
     }

@@ -54,7 +54,9 @@ class PushController {
     record DeviceResponse(UUID id) {
     }
 
-    record SettingsRequest(Boolean listingExpiring, Boolean postPublished, Boolean postFailed) {
+    /** {@code newMessage} and {@code newMessageEmail} (CHAT-03) are optional: left out, they keep their value. */
+    record SettingsRequest(Boolean listingExpiring, Boolean postPublished, Boolean postFailed, Boolean newMessage,
+            Boolean newMessageEmail) {
     }
 
     @PostMapping("/devices")
@@ -107,7 +109,10 @@ class PushController {
         if (!errors.isEmpty()) {
             throw new InvalidRequestException(errors);
         }
-        PushSettings settings = new PushSettings(body.listingExpiring(), body.postPublished(), body.postFailed());
+        PushSettings current = preferences.of(userId);
+        PushSettings settings = new PushSettings(body.listingExpiring(), body.postPublished(), body.postFailed(),
+                body.newMessage() == null ? current.newMessage() : body.newMessage(),
+                body.newMessageEmail() == null ? current.newMessageEmail() : body.newMessageEmail());
         preferences.save(userId, settings);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(settings);
     }

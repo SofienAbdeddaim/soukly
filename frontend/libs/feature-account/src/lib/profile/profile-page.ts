@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideBell, LucideList, LucideLogOut, LucideShare2 } from '@lucide/angular';
-import { AuthService, PUSH_NOTIFICATIONS } from '@soukly/auth';
+import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
@@ -43,8 +43,6 @@ export class ProfilePage implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
-  /** The Notifications settings, in the mobile app only (MOB-06). */
-  protected readonly pushAvailable = inject(PUSH_NOTIFICATIONS) !== null;
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly profile = signal<Profile | null>(null);

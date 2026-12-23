@@ -12,6 +12,29 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${MESSAGING_SVC_DB_PASSWORD:}}
   flyway:
     locations: classpath:db/migration
+  # Message events (CHAT-03), same producer settings as the other services
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+    admin:
+      # The message events topics are declared at startup (local and dev); a broker that is down does not prevent the
+      # start.
+      fail-fast: false
+      operation-timeout: 10s
+  task:
+    scheduling:
+      pool:
+        # The heartbeat of the live streams never waits for the outbox relay (up to the send timeout when the broker
+        # is down)
+        size: 2
 
 management:
   endpoints:
@@ -44,6 +67,15 @@ soukly:
       new-conversations-per-day: 20
       messages-per-hour: 60
       max-message-length: 2000
+    # Message events (CHAT-03): outbox relay to soukly.message-events, same behavior as the other services
+    outbox:
+      relay-interval: PT1S
+      relay-initial-delay: PT5S
+      batch-size: 100
+      send-timeout: 15s
+      retention: 7d
+      purge-interval: PT1H
+      partitions: 3
     # Live updates (CHAT-02), GET /conversations/stream: closed after stream-timeout (the client opens a new one), a
     # comment every heartbeat-interval so that proxies and phones keep it open, at most max-streams-per-user per member
     live:

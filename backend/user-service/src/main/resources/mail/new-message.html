@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout.html :: email(${subject}, ~{:: #content})}">
+<body>
+<div id="content">
+  <p style="margin:0 0 16px;" th:text="#{common.greeting(${displayName})}">Hello Amira,</p>
+  <p style="margin:0 0 12px;" th:text="#{new-message.intro(${senderName}, ${listingTitle})}">Karim sent you a message about "Peugeot 208":</p>
+  <!-- Written by a member, in any language: its own direction. Physical border side, since email clients do not all
+       support logical properties. -->
+  <p style="margin:0 0 24px;padding:12px 16px;background:#fff8ec;"
+     th:style="'margin:0 0 24px;padding:12px 16px;background:#fff8ec;border-' + (${dir} == 'rtl' ? 'right' : 'left') + ':4px solid #f2b33d;'"
+     dir="auto" th:text="${preview}">Hello, is it still available?</p>
+  <p style="margin:0 0 24px;">
+    <a th:href="${conversationUrl}" href="#"
+       style="display:inline-block;padding:12px 24px;background:#2a2140;color:#fff8ec;text-decoration:none;border-radius:8px;font-weight:bold;"
+       th:text="#{new-message.button}">Reply</a>
+  </p>
+  <p style="margin:0 0 4px;color:#6a5f7e;font-size:14px;" th:text="#{common.link-fallback}">Copy this link:</p>
+  <p style="margin:0 0 16px;font-size:14px;word-break:break-all;" dir="ltr"><a th:href="${conversationUrl}" th:text="${conversationUrl}" href="#" style="color:#b4441f;">link</a></p>
+  <p style="margin:0 0 16px;color:#6a5f7e;font-size:14px;" th:text="#{new-message.safety}">Never pay in advance or share your password.</p>
+  <p style="margin:0;padding-top:12px;border-top:1px solid #f0e3cc;color:#6a5f7e;font-size:13px;">
+    <span th:text="#{new-message.why}">You receive this email because a message is still unread.</span>
+    <a th:href="${settingsUrl}" href="#" style="color:#b4441f;" th:text="#{new-message.settings}">Turn off these emails</a>
+  </p>
+</div>
+</body>
+</html>

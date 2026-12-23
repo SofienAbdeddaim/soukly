@@ -21,7 +21,13 @@ interface PushApi {
 async function pushBuild(page: Page): Promise<PushApi> {
   const api: PushApi = {
     devices: [],
-    settings: { listingExpiring: true, postPublished: true, postFailed: true },
+    settings: {
+      listingExpiring: true,
+      postPublished: true,
+      postFailed: true,
+      newMessage: true,
+      newMessageEmail: true,
+    },
     saved: [],
   };
   await page.route('**/app-config.json', (route) =>
@@ -97,7 +103,15 @@ test.describe('mobile app push notifications (MOB-06)', () => {
     await expect(published).toHaveAttribute('aria-checked', 'true');
     await published.click();
     await expect(published).toHaveAttribute('aria-checked', 'false');
-    expect(api.saved).toEqual([{ listingExpiring: true, postPublished: false, postFailed: true }]);
+    expect(api.saved).toEqual([
+      {
+        listingExpiring: true,
+        postPublished: false,
+        postFailed: true,
+        newMessage: true,
+        newMessageEmail: true,
+      },
+    ]);
 
     await page.reload();
     await expect(

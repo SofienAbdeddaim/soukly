@@ -21,6 +21,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.soukly.common.event.ListingEvents;
+import com.soukly.common.event.MessageEvents;
 import com.soukly.common.event.SocialEvents;
 
 /**
@@ -78,6 +79,8 @@ public abstract class IntegrationTest {
         registry.add("soukly.user.outbox.purge-interval", () -> "P1D");
         registry.add("soukly.user.account-purge-cron", () -> "-");
         registry.add("soukly.user.session.purge-cron", () -> "-");
+        // The tests run the job of the unread message emails themselves
+        registry.add("soukly.user.message-emails.check-interval", () -> "P1D");
     }
 
     @BeforeEach
@@ -102,7 +105,7 @@ public abstract class IntegrationTest {
         return id;
     }
 
-    /** The topics of listing-service and social-publisher, which create them outside the tests. */
+    /** The topics of listing-service, social-publisher and messaging-service, which create them outside the tests. */
     @TestConfiguration(proxyBeanMethods = false)
     static class TopicsConfig {
 
@@ -124,6 +127,16 @@ public abstract class IntegrationTest {
         @Bean
         NewTopic socialEventsDlqTopic() {
             return TopicBuilder.name(SocialEvents.DLQ_TOPIC).partitions(1).replicas(1).build();
+        }
+
+        @Bean
+        NewTopic messageEventsTopic() {
+            return TopicBuilder.name(MessageEvents.TOPIC).partitions(3).replicas(1).build();
+        }
+
+        @Bean
+        NewTopic messageEventsDlqTopic() {
+            return TopicBuilder.name(MessageEvents.DLQ_TOPIC).partitions(1).replicas(1).build();
         }
     }
 

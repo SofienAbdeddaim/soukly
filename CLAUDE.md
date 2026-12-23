@@ -14,7 +14,7 @@ Soukly is a classified ads site (sales and services) for **Tunisia**, with autom
 frontend/   # Nx (pnpm only): apps shell, mfe-account, mfe-catalog, mfe-publish, ui-showcase; libs ui, i18n, auth, listing-data, messaging-data, social-data, layout, feature-account, feature-catalog, feature-publish
 backend/    # Maven: common, gateway (8080), user-service (8081), listing-service (8082), social-publisher (8083), messaging-service (8084), e2e-tests (tests only)
 infra/      # vm/, edge/, compose/, backup/ (DEP-02 to DEP-04)
-docs/events/  # event contracts (listing-events.md, user-events.md, social-events.md)
+docs/events/  # event contracts (listing-events.md, user-events.md, social-events.md, message-events.md)
 .github/workflows/  # ci.yml, build-images.yml, build-mobile.yml, deploy-dev.yml, deploy-prod.yml
 docker-compose.yml  # local infrastructure (SETUP-02)
 ```

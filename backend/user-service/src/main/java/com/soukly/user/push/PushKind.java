@@ -9,7 +9,9 @@ public enum PushKind {
     /** A post failed for good (SOC-06): opens "My networks". */
     POST_FAILED("post-failed"),
     /** A network refused the connection and must be connected again (SOC-06): opens "My networks". */
-    CONNECTION_NEEDS_RECONNECT("needs-reconnect");
+    CONNECTION_NEEDS_RECONNECT("needs-reconnect"),
+    /** A member wrote about a listing (CHAT-03): opens the conversation. */
+    NEW_MESSAGE("new-message");
 
     private final String code;
 

@@ -12,9 +12,11 @@ TOPICS=(
   "soukly.listing-events 3"
   "soukly.user-events 3"
   "soukly.social-events 3"
+  "soukly.message-events 3"
   "soukly.listing-events.dlq 1"
   "soukly.user-events.dlq 1"
   "soukly.social-events.dlq 1"
+  "soukly.message-events.dlq 1"
 )
 
 for spec in "${TOPICS[@]}"; do

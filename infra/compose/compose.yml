@@ -263,6 +263,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soukly_messaging
       SPRING_DATASOURCE_USERNAME: messaging_svc
       SPRING_DATASOURCE_PASSWORD: ${MESSAGING_SVC_DB_PASSWORD:?MESSAGING_SVC_DB_PASSWORD is not set}
+      # Message events (CHAT-03) to soukly.message-events, read by user-service
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
       # The listing a buyer writes about and the display names: internal endpoints, with INTERNAL_API_TOKEN
       LISTING_SERVICE_URL: http://listing-service:8082
       USER_SERVICE_URL: http://user-service:8081

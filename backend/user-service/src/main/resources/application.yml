@@ -43,8 +43,8 @@ spring:
   task:
     scheduling:
       pool:
-        # Outbox relay, session purge and account purge do not wait for each other
-        size: 3
+        # Outbox relay, session purge, account purge and the emails of the unread messages do not wait for each other
+        size: 4
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
@@ -77,6 +77,14 @@ soukly:
     # A deleted account is erased for good after this; stated in the privacy policy (LEG-01)
     account-purge-after: ${ACCOUNT_PURGE_AFTER:30d}
     account-purge-cron: "0 45 3 * * *"
+    # Email of the unread messages (CHAT-03), from soukly.message-events: sent when a message is still unread after
+    # delay, at most once per conversation within min-gap; refused by the SMTP server, tried again after retry-after
+    message-emails:
+      delay: 15m
+      min-gap: 1h
+      retry-after: 5m
+      batch-size: 50
+      check-interval: 1m
     # Version of the terms of use recorded at registration (LEG-01): the "version" of frontend/legal/<lang>/terms.md.
     # Change both together (a test of tools/build-legal checks it).
     terms-version: ${LEGAL_TERMS_VERSION:2026-11-10}

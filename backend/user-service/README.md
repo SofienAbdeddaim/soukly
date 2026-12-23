@@ -130,7 +130,7 @@ with `Cache-Control: no-store` and the cookie
 - **Mobile app** (MOB-03): in the Capacitor app the cookie is cross-site for the API and unreliable (Safari ITP), so
   `login`, `refresh`, `logout`, `password/reset` and `POST /users/me/password` accept `X-Soukly-Client: mobile`. It is
   honoured only when `Origin` is one of `MOBILE_APP_ORIGINS` that is also in `ALLOWED_ORIGINS` (else `403
-  forbidden-origin`). The response then sets **no cookie** and returns the new refresh token in the body
+forbidden-origin`). The response then sets **no cookie** and returns the new refresh token in the body
   (`refreshToken`); `refresh` and `logout` read it from the body (`{"refreshToken": "..."}`), never from a cookie, and
   `me/password` reads it from its body to keep this device signed in. Rotation, reuse detection and lifetime are the
   same as above. The app keeps the token in the device secure storage (iOS Keychain, Android Keystore). Without the
@@ -276,6 +276,29 @@ type.
 - **Deduplication and errors**: the same as the listing events (`event` package: `ProcessedEvents`,
   `EventsConfig`): `processed_events` in the transaction of the email, 3 retries, then `soukly.social-events.dlq`.
 
+## Message events (CHAT-03)
+
+user-service consumes `soukly.message-events` (contract: [`docs/events/message-events.md`](../../docs/events/message-events.md))
+in the consumer group `user-service` (`message` package).
+
+- **`message.sent`** (the recipient is `userId`): a push notification `new-message` at once to the devices of the
+  recipient ("Karim B. sent you a message", `"<listing>": <first 60 characters>`, opens
+  `/{lang}/account/messages/{conversationId}`), unless `recipientOnline` (a page of Soukly is open and shows the
+  message live) or the `newMessage` switch is off. The message is also recorded in `message_emails` as pending, due
+  15 minutes later (`soukly.user.message-emails.delay`), or one hour after the last email of the conversation
+  (`min-gap`): a second message does not push a pending email back.
+- **`conversation.read`** (the reader is `userId`): the pending email of the conversation is dropped when it covers
+  only read messages; `read_up_to` also stops an older `message.sent` delivered late.
+- **`MessageEmailJob`**, every minute: locks the due rows (`FOR UPDATE SKIP LOCKED`) and sends the email `new-message`
+  (templates `mail/new-message.{html,txt}`, three languages: who wrote, about which listing, the first 60 characters,
+  a "Reply" button, a safety reminder and a link to turn these emails off), unless the account is not `ACTIVE` or the
+  `newMessageEmail` switch is off. Refused by the SMTP server, it is tried again 5 minutes later. The address and
+  phone of the sender are never in the push notification or the email; a closed account is "A member".
+- **Switches** of `GET`/`PUT /users/me/notifications`: `newMessage` (push) and `newMessageEmail` (email), on by
+  default; left out of a `PUT` (the app of MOB-06), they keep their value.
+- **Deduplication and errors**: the same as the other events (`processed_events`, 3 retries, then
+  `soukly.message-events.dlq`).
+
 ## Configuration
 
 | Variable                                              | Local default                                        | Use                                                                             |
@@ -299,7 +322,7 @@ type.
 | `REFRESH_COOKIE_SECURE`                               | `true`                                               | `Secure` attribute of the cookie, see below                                     |
 | `ALLOWED_ORIGINS`                                     | `CORS_ALLOWED_ORIGINS`, else `http://localhost:4200` | origins allowed on `refresh`, `logout`, `password/reset` and `DELETE /users/me` |
 | `MOBILE_APP_ORIGINS`                                  | `https://localhost,capacitor://localhost`            | origins of the mobile app allowed to use `X-Soukly-Client: mobile` (MOB-03)     |
-| `KAFKA_BOOTSTRAP_SERVERS`                             | `localhost:19092`                                    | Kafka API of Redpanda (listing and user events)                                 |
+| `KAFKA_BOOTSTRAP_SERVERS`                             | `localhost:19092`                                    | Kafka API of Redpanda (listing, user, social and message events)                |
 | `INTERNAL_API_TOKEN`                                  | empty (internal endpoints refused)                   | shared token of `/internal/**` (CATA-03)                                        |
 | `PASSWORD_RESET_TOKEN_TTL`                            | `1h`                                                 | validity of a password reset link (AUTH-04)                                     |
 | `PASSWORD_RESETS_PER_HOUR`                            | `3`                                                  | reset links an account may receive per hour                                     |

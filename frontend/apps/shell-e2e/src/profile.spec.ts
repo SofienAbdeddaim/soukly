@@ -17,6 +17,42 @@ async function open(page: Page, url = '/fr/account/profile'): Promise<FakeAccoun
 }
 
 test.describe('my profile', () => {
+  test('the web site keeps the email of the unread messages in Notifications (CHAT-03)', async ({
+    page,
+  }) => {
+    let saved: unknown = null;
+    // After the faked user-service, so that this route wins
+    await fakeAccountApi(page, { signedIn: true });
+    await page.route('**/api/users/me/notifications', (route) => {
+      const request = route.request();
+      const settings = {
+        listingExpiring: true,
+        postPublished: true,
+        postFailed: true,
+        newMessage: true,
+        newMessageEmail: true,
+      };
+      if (request.method() === 'PUT') {
+        saved = request.postDataJSON();
+        return route.fulfill({ json: saved });
+      }
+      return route.fulfill({ json: settings });
+    });
+    await page.goto('/fr/account/profile');
+
+    await page.getByTestId('profile-notifications').click();
+    await expect(page).toHaveURL('/fr/account/notifications');
+    await expect(page.getByTestId('notifications-app-only')).toBeVisible();
+    const email = page.getByTestId('notifications-newMessageEmail').getByRole('switch');
+    await expect(email).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('notifications-emails')).toContainText("Un message n'est pas lu");
+    await expectNoSeriousA11yViolations(page);
+
+    await email.click();
+    await expect(email).toHaveAttribute('aria-checked', 'false');
+    expect(saved).toMatchObject({ newMessageEmail: false, newMessage: true });
+  });
+
   test('the "Account" tab leads to the profile, whose details are saved', async ({ page }) => {
     const api = await open(page, '/fr');
     await page
