@@ -3,6 +3,9 @@ package com.soukly.gateway;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cloud.gateway.route.Route;
+import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
@@ -10,6 +13,10 @@ import com.soukly.gateway.support.FakeService.Received;
 import com.soukly.gateway.support.GatewayIntegrationTest;
 
 class RoutingTests extends GatewayIntegrationTest {
+
+    @Autowired
+    private RouteLocator routes;
+
 
     @Test
     void publicGetIsForwardedWithoutTokenAndPrefixRemoved() {
@@ -80,6 +87,21 @@ class RoutingTests extends GatewayIntegrationTest {
 
         assertThat(MESSAGING_SERVICE.received()).extracting(Received::uri)
                 .containsExactly("/conversations?box=selling", "/conversations/unread-count");
+    }
+
+    @Test
+    void theLiveStreamOfTheConversationsNeedsATokenAndHasNoResponseTimeout() {
+        client.get().uri("/api/conversations/stream").exchange().expectStatus().isUnauthorized();
+
+        client.get().uri("/api/conversations/stream")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(MESSAGING_SERVICE.received()).extracting(Received::uri).containsExactly("/conversations/stream");
+        Route stream = routes.getRoutes().filter(route -> route.getId().equals("messaging-stream")).blockFirst();
+        assertThat(stream).isNotNull();
+        assertThat(stream.getMetadata()).containsEntry("response-timeout", -1);
     }
 
     @Test

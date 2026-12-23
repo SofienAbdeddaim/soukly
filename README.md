@@ -52,6 +52,7 @@ pnpm prettier --check .
 | `libs/auth` (`@soukly/auth`)                                           | front-end session: `AuthService` (access token in memory), `authInterceptor`, `authGuard`, session restore ([README](frontend/libs/auth/README.md))                                                            | `pnpm nx test auth`, `pnpm nx lint auth`                                                                                                     |
 | `libs/i18n` (`@soukly/i18n`)                                           | languages, URL prefix, Transloco setup, `price`/`localDate`/`relativeTime` pipes ([README](frontend/libs/i18n/README.md))                                                                                      | `pnpm nx test i18n`, `pnpm nx lint i18n`                                                                                                     |
 | `libs/listing-data` (`@soukly/listing-data`)                           | listing API clients (drafts, photos, referentials), photo reduction before upload, test fixtures ([README](frontend/libs/listing-data/README.md))                                                              | `pnpm nx test listing-data`, `pnpm nx lint listing-data`                                                                                     |
+| `libs/messaging-data` (`@soukly/messaging-data`)                       | live updates of the conversations (`LiveConversations`: stream with reconnect, polling fallback) ([README](frontend/libs/messaging-data/README.md))                                                            | `pnpm nx test messaging-data`, `pnpm nx lint messaging-data`                                                                                 |
 | `libs/social-data` (`@soukly/social-data`)                             | social-publisher API client (connections, Facebook connection and Page choice), routes of the OAuth return ([README](frontend/libs/social-data/README.md))                                                     | `pnpm nx test social-data`, `pnpm nx lint social-data`                                                                                       |
 | `libs/layout` (`@soukly/layout`)                                       | app chrome shared by the shell and the mobile app: header, footer, mobile bottom bar, skip link, and the root translations (`i18n/`) ([README](frontend/libs/layout/README.md))                                | `pnpm nx test layout`, `pnpm nx lint layout`                                                                                                 |
 | `libs/feature-account`, `libs/feature-catalog`, `libs/feature-publish` | pages and routes of the 3 remotes, with their translation scope (`i18n/<scope>/`); the remotes expose them through federation, the mobile app bundles them ([README](frontend/libs/feature-catalog/README.md)) | `pnpm nx test feature-catalog` (same for the others)                                                                                         |
@@ -160,14 +161,14 @@ curl http://localhost:8082/actuator/health        # {"status":"UP",...}
 
 `spring-boot:run` on a service uses `common` from the local Maven repository: run `./mvnw install -DskipTests` once before, and again after changing `common`.
 
-| Service                                   | Port | Package              |
-| ----------------------------------------- | ---- | -------------------- |
-| `gateway` (Spring Cloud Gateway, WebFlux) | 8080 | `com.soukly.gateway` |
-| `user-service`                            | 8081 | `com.soukly.user`    |
-| `listing-service`                         | 8082 | `com.soukly.listing` |
-| `social-publisher`                        | 8083 | `com.soukly.social`  |
+| Service                                   | Port | Package                |
+| ----------------------------------------- | ---- | ---------------------- |
+| `gateway` (Spring Cloud Gateway, WebFlux) | 8080 | `com.soukly.gateway`   |
+| `user-service`                            | 8081 | `com.soukly.user`      |
+| `listing-service`                         | 8082 | `com.soukly.listing`   |
+| `social-publisher`                        | 8083 | `com.soukly.social`    |
 | `messaging-service`                       | 8084 | `com.soukly.messaging` |
-| `common` (library)                        | -    | `com.soukly.common`  |
+| `common` (library)                        | -    | `com.soukly.common`    |
 
 Every service exposes `GET /actuator/health`.
 
@@ -259,15 +260,16 @@ It needs `SOCIAL_TOKEN_ENC_KEY` (32 random bytes in base64, `openssl rand -base6
 
 Conversations between a buyer and the seller of a listing (CHAT-01; package `com.soukly.messaging`, database `soukly_messaging`, port 8084): one conversation per listing and buyer, text messages of at most 2,000 characters, read markers and unread counts. Every endpoint needs a JWT; a member who is not part of a conversation gets `404`.
 
-| Endpoint (through the gateway, all with JWT)        | Body                    | Answers                                                                                                                                        |
-| --------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/conversations`                           | `{ listingId, body }`   | `201` new conversation or `200` added to the existing one, `{ conversation, message, created }`; `400`, `404` `listing-not-found`, `409` `own-listing` / `listing-not-online`, `429` `conversation-limit-reached` / `message-limit-reached` + `Retry-After`, `503` |
-| `GET /api/conversations?box=all\|buying\|selling&cursor&limit` |                         | `200` `{ items, nextCursor }`, most recent activity first, each with its listing card, the other member's display name and `unreadCount`        |
-| `GET /api/conversations/unread-count`               |                         | `200` `{ conversations }`: conversations with at least one unread message                                                                       |
-| `GET /api/conversations/{id}`                       |                         | `200`, `404` `conversation-not-found`                                                                                                           |
-| `GET /api/conversations/{id}/messages?cursor&limit` |                         | `200` `{ items, nextCursor }`, oldest first, `read` on the caller's own messages                                                                |
-| `POST /api/conversations/{id}/messages`             | `{ body }`              | `201`, `400` `body.required` / `body.too-long`, `404`, `429` `message-limit-reached`                                                            |
-| `POST /api/conversations/{id}/read`                 |                         | `204`                                                                                                                                          |
+| Endpoint (through the gateway, all with JWT)                   | Body                  | Answers                                                                                                                                                                                                                                                            |
+| -------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/conversations`                                      | `{ listingId, body }` | `201` new conversation or `200` added to the existing one, `{ conversation, message, created }`; `400`, `404` `listing-not-found`, `409` `own-listing` / `listing-not-online`, `429` `conversation-limit-reached` / `message-limit-reached` + `Retry-After`, `503` |
+| `GET /api/conversations?box=all\|buying\|selling&cursor&limit` |                       | `200` `{ items, nextCursor }`, most recent activity first, each with its listing card, the other member's display name and `unreadCount`                                                                                                                           |
+| `GET /api/conversations/unread-count`                          |                       | `200` `{ conversations }`: conversations with at least one unread message                                                                                                                                                                                          |
+| `GET /api/conversations/{id}`                                  |                       | `200`, `404` `conversation-not-found`                                                                                                                                                                                                                              |
+| `GET /api/conversations/{id}/messages?cursor&limit`            |                       | `200` `{ items, nextCursor }`, oldest first, `read` on the caller's own messages                                                                                                                                                                                   |
+| `POST /api/conversations/{id}/messages`                        | `{ body }`            | `201`, `400` `body.required` / `body.too-long`, `404`, `429` `message-limit-reached`                                                                                                                                                                               |
+| `POST /api/conversations/{id}/read`                            |                       | `204`                                                                                                                                                                                                                                                              |
+| `GET /api/conversations/stream` (CHAT-02)                      |                       | `200` `text/event-stream`: `ready`, `message`, `read`, `unread` events and a `: ping` every 20 s ([details](backend/messaging-service/README.md#live-updates-chat-02))                                                                                             |
 
 Limits against spam: 20 new conversations per member per 24 hours and 60 messages per member per hour, over moving windows (`soukly.messaging.limits.*`). When a conversation starts, the service reads the listing from `GET /internal/listings/{id}/summary` of listing-service (seller, title, price, cover: kept as a copy shown above the conversation) and the display names from the public profile of user-service, both with `INTERNAL_API_TOKEN`; names are cached 10 minutes and never stored. Message bodies are never logged.
 
@@ -279,11 +281,11 @@ The front end only calls the gateway (`http://localhost:8080`, Spring Cloud Gate
 
 The `/api` prefix is removed before forwarding: `GET /api/listings/42` reaches `listing-service` as `GET /listings/42`.
 
-| Incoming path                                                          | Target service     | Variable (local default)                        |
-| ---------------------------------------------------------------------- | ------------------ | ----------------------------------------------- |
-| `/api/users/**`                                                        | `user-service`     | `USER_SERVICE_URL` (`http://localhost:8081`)    |
-| `/api/listings/**`, `/api/categories/**`, `/api/locations/**` (CAT-01) | `listing-service`  | `LISTING_SERVICE_URL` (`http://localhost:8082`) |
-| `/api/social/**`                                                       | `social-publisher` | `SOCIAL_SERVICE_URL` (`http://localhost:8083`)  |
+| Incoming path                                                          | Target service      | Variable (local default)                          |
+| ---------------------------------------------------------------------- | ------------------- | ------------------------------------------------- |
+| `/api/users/**`                                                        | `user-service`      | `USER_SERVICE_URL` (`http://localhost:8081`)      |
+| `/api/listings/**`, `/api/categories/**`, `/api/locations/**` (CAT-01) | `listing-service`   | `LISTING_SERVICE_URL` (`http://localhost:8082`)   |
+| `/api/social/**`                                                       | `social-publisher`  | `SOCIAL_SERVICE_URL` (`http://localhost:8083`)    |
 | `/api/conversations/**` (CHAT-01)                                      | `messaging-service` | `MESSAGING_SERVICE_URL` (`http://localhost:8084`) |
 
 ### Access policy
@@ -408,14 +410,14 @@ To be applied by the maintainer in _Settings > Rules_ (or _Branches_); the CI do
 
 Five images, one per deployable part, published on GHCR as `ghcr.io/<owner>/soukly-<name>:<full commit sha>` for `linux/amd64` and `linux/arm64`. There is no `latest` tag; version tags (`v1.2.0`) come with `deploy-prod`. An image holds nothing specific to an environment: the same image runs in dev, then in prod, configured by environment variables.
 
-| Image                     | Built from                                       | Port | Notes                                      |
-| ------------------------- | ------------------------------------------------ | ---- | ------------------------------------------ |
-| `soukly-gateway`          | `backend/Dockerfile`, `SERVICE=gateway`          | 8080 |                                            |
-| `soukly-user-service`     | `backend/Dockerfile`, `SERVICE=user-service`     | 8081 |                                            |
-| `soukly-listing-service`  | `backend/Dockerfile`, `SERVICE=listing-service`  | 8082 | `libvips-tools` (photos, ANN-02)           |
-| `soukly-social-publisher` | `backend/Dockerfile`, `SERVICE=social-publisher` | 8083 | `libvips-tools` (Instagram images, SOC-05) |
-| `soukly-messaging-service` | `backend/Dockerfile`, `SERVICE=messaging-service` | 8084 | chat between buyers and sellers (CHAT-01) |
-| `soukly-frontend`         | `frontend/Dockerfile`                            | 8080 | shell and the 3 remotes, served by Caddy   |
+| Image                      | Built from                                        | Port | Notes                                      |
+| -------------------------- | ------------------------------------------------- | ---- | ------------------------------------------ |
+| `soukly-gateway`           | `backend/Dockerfile`, `SERVICE=gateway`           | 8080 |                                            |
+| `soukly-user-service`      | `backend/Dockerfile`, `SERVICE=user-service`      | 8081 |                                            |
+| `soukly-listing-service`   | `backend/Dockerfile`, `SERVICE=listing-service`   | 8082 | `libvips-tools` (photos, ANN-02)           |
+| `soukly-social-publisher`  | `backend/Dockerfile`, `SERVICE=social-publisher`  | 8083 | `libvips-tools` (Instagram images, SOC-05) |
+| `soukly-messaging-service` | `backend/Dockerfile`, `SERVICE=messaging-service` | 8084 | chat between buyers and sellers (CHAT-01)  |
+| `soukly-frontend`          | `frontend/Dockerfile`                             | 8080 | shell and the 3 remotes, served by Caddy   |
 
 - **Java images**: built with JDK 21, run on the Temurin 21 JRE (Ubuntu 24.04 "noble"), base images pinned by tag and digest. The jar is split into Spring Boot layers (dependencies, loader, snapshot dependencies, application), so a new commit usually only changes the last layer. The process runs as UID `10001` with `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75`.
 - **Front-end image**: Caddy on port 8080, as UID `10001`. The shell is served at `/`, each remote at `/remotes/<mfe>/`. Every application route (`/fr/...`, `/ar/listings/123`, `/r/<ref>`, `/oauth/<network>/callback`) gets the shell's `index.html`; `/remotes/**` and a missing file with an extension get a `404`. `index.html`, `federation.manifest.json`, `remoteEntry.json` and the translations are `no-cache`; files with a content hash in their name are cached for a year (`immutable`).
