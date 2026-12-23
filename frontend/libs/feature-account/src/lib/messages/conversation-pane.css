@@ -38,7 +38,85 @@
 }
 
 .pane__who {
+  flex: 1;
   min-inline-size: 0;
+}
+
+.pane__menu {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  margin-inline-end: -10px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--color-on-brand);
+  cursor: pointer;
+}
+
+.pane__menu:hover {
+  color: var(--color-accent);
+}
+
+.pane__menu:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
+
+.pane__alert {
+  margin-block: 8px 0;
+  margin-inline: 16px;
+}
+
+/* The menu is in an overlay but keeps these styles (encapsulation follows the template) */
+.menu {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 13rem;
+  padding-block: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg);
+  box-shadow: var(--shadow-overlay);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: var(--control-height);
+  padding-inline: 14px;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.menu__item:hover,
+.menu__item:focus {
+  outline: none;
+  background-color: var(--color-surface-muted);
+}
+
+.menu__item--danger {
+  color: var(--color-danger);
+}
+
+.closed {
+  position: sticky;
+  inset-block-end: calc(3.5rem + 1px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-block-start: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
 }
 
 .pane__name {
@@ -226,7 +304,8 @@
 }
 
 @media (min-width: 768px) {
-  .composer {
+  .composer,
+  .closed {
     inset-block-end: 0;
   }
 

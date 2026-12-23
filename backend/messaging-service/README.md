@@ -72,3 +72,29 @@ cd backend && ./mvnw -pl messaging-service spring-boot:run
 
 It needs listing-service and user-service running for a new conversation, and `INTERNAL_API_TOKEN` set to the same
 value as theirs.
+
+## Safety and life cycle (CHAT-05)
+
+- **Archive**: `POST /conversations/{id}/archive` (`DELETE` brings it back) hides a conversation from the inbox of the
+  caller only; it is listed with `box=archived` and comes back on its own with the next message. Archived
+  conversations do not count in the unread badge.
+- **Block**: `POST /conversations/{id}/block` (`DELETE` lifts it), table `blocks`. While a block exists in either
+  direction, no message goes between the two members, in any conversation (`409 blocked`), and the buyer cannot start
+  a new conversation with that seller. The blocked member is not told: their conversation shows `closed: blocked` with
+  `blockedByMe: false`.
+- **Report**: `POST /conversations/{id}/report` `{ reason: SPAM | SCAM | ABUSE | OTHER, block }`, table `reports`, one
+  per member and conversation (the last reason wins). There is no moderation screen yet: reports are read in the
+  database. The log line carries the conversation id and the reason only.
+- **Closed conversations** stay readable; `closed` says why no message can be sent (`409 conversation-closed`):
+  `account-deleted` (a member deleted their account), `blocked`, `listing-removed` (the listing is expired, deactivated
+  or deleted; a renewal opens it again).
+- **Listing events** (`soukly.listing-events`, group `messaging-service`): for a listing that has conversations, the
+  service reads `GET /internal/listings/{id}/summary` again and copies the title, price, cover and status (a listing
+  erased from listing-service becomes `DELETED` and keeps its title). Reading the current state makes late or repeated
+  events harmless; `processed_events` skips an event already applied.
+- **User events** (`soukly.user-events`): `user.deleted` records the account in `deleted_members`, which closes its
+  conversations at once.
+- **Purge** (`soukly.messaging.purge.*`, every hour): conversations without a message for 365 days, and every
+  conversation of an account deleted 30 days ago, are erased with their messages and reports; the blocks of that
+  account go too. Consumers retry a failed message 3 times (`soukly.messaging.events.*`), then send it to the DLQ of
+  its topic.

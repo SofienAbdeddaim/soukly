@@ -24,7 +24,14 @@ class ConversationRepository {
     private static final String COLUMNS = """
             c.id, c.listing_id, c.buyer_id, c.seller_id, c.listing_title, c.listing_price_mode, c.listing_price_tnd,
             c.listing_thumbnail_url, c.listing_status, c.created_at, c.last_message_seq, c.last_message_at,
-            c.last_sender_id, c.last_message_preview, c.buyer_last_read_seq, c.seller_last_read_seq""";
+            c.last_sender_id, c.last_message_preview, c.buyer_last_read_seq, c.seller_last_read_seq, c.buyer_archived,
+            c.seller_archived,
+            EXISTS (SELECT 1 FROM blocks b WHERE b.blocker_id = c.buyer_id AND b.blocked_id = c.seller_id)
+                AS buyer_blocks_seller,
+            EXISTS (SELECT 1 FROM blocks b WHERE b.blocker_id = c.seller_id AND b.blocked_id = c.buyer_id)
+                AS seller_blocks_buyer,
+            EXISTS (SELECT 1 FROM deleted_members d WHERE d.user_id IN (c.buyer_id, c.seller_id))
+                AS member_deleted""";
 
     private final JdbcClient jdbc;
 
@@ -44,7 +51,7 @@ class ConversationRepository {
     /** The conversation of this buyer about this listing, locked until the end of the transaction. */
     Optional<Conversation> findForUpdate(UUID listingId, UUID buyerId) {
         return jdbc.sql("SELECT " + COLUMNS + " FROM conversations c WHERE c.listing_id = :listing AND c.buyer_id = :buyer"
-                + " FOR UPDATE")
+                + " FOR UPDATE OF c")
                 .param("listing", listingId)
                 .param("buyer", buyerId)
                 .query(ConversationRepository::conversation)
@@ -59,7 +66,7 @@ class ConversationRepository {
     }
 
     Optional<Conversation> findForUpdate(UUID id) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM conversations c WHERE c.id = :id FOR UPDATE")
+        return jdbc.sql("SELECT " + COLUMNS + " FROM conversations c WHERE c.id = :id FOR UPDATE OF c")
                 .param("id", id)
                 .query(ConversationRepository::conversation)
                 .optional();
@@ -85,7 +92,10 @@ class ConversationRepository {
                 .update() == 1;
     }
 
-    /** Adds a message, makes it the last one of its conversation and marks it read by its sender. */
+    /**
+     * Adds a message, makes it the last one of its conversation and marks it read by its sender. The conversation comes
+     * back in the inbox of both members if one had archived it (CHAT-05).
+     */
     Message addMessage(Conversation conversation, UUID senderId, String body, Instant now) {
         UUID id = UUID.randomUUID();
         long seq = jdbc.sql("""
@@ -101,7 +111,8 @@ class ConversationRepository {
                 .single();
         String readColumn = conversation.roleOf(senderId) == Role.BUYER ? "buyer_last_read_seq" : "seller_last_read_seq";
         jdbc.sql("UPDATE conversations SET last_message_seq = :seq, last_message_at = :now, last_sender_id = :sender,"
-                + " last_message_preview = :preview, " + readColumn + " = :seq WHERE id = :id")
+                + " last_message_preview = :preview, " + readColumn + " = :seq, buyer_archived = false,"
+                + " seller_archived = false WHERE id = :id")
                 .param("seq", seq)
                 .param("now", Timestamp.from(now))
                 .param("sender", senderId)
@@ -131,9 +142,10 @@ class ConversationRepository {
     /** Most recent activity first; {@code beforeSeq} is the {@code last_message_seq} of the last row already read. */
     List<InboxRow> inbox(UUID userId, Box box, Long beforeSeq, int limit) {
         String member = switch (box) {
-            case ALL -> "(c.buyer_id = :user OR c.seller_id = :user)";
-            case BUYING -> "c.buyer_id = :user";
-            case SELLING -> "c.seller_id = :user";
+            case ALL -> "((c.buyer_id = :user AND NOT c.buyer_archived) OR (c.seller_id = :user AND NOT c.seller_archived))";
+            case BUYING -> "c.buyer_id = :user AND NOT c.buyer_archived";
+            case SELLING -> "c.seller_id = :user AND NOT c.seller_archived";
+            case ARCHIVED -> "((c.buyer_id = :user AND c.buyer_archived) OR (c.seller_id = :user AND c.seller_archived))";
         };
         return jdbc.sql("SELECT " + COLUMNS + """
                 , (SELECT count(*) FROM messages m
@@ -152,12 +164,12 @@ class ConversationRepository {
                 .list();
     }
 
-    /** Conversations of the member with at least one message they have not read. */
+    /** Conversations of the member with at least one message they have not read, archived ones aside. */
     int unreadConversations(UUID userId) {
         return jdbc.sql("""
                 SELECT count(*) FROM conversations c
-                WHERE (c.buyer_id = :user AND c.last_message_seq > c.buyer_last_read_seq)
-                   OR (c.seller_id = :user AND c.last_message_seq > c.seller_last_read_seq)""")
+                WHERE (c.buyer_id = :user AND NOT c.buyer_archived AND c.last_message_seq > c.buyer_last_read_seq)
+                   OR (c.seller_id = :user AND NOT c.seller_archived AND c.last_message_seq > c.seller_last_read_seq)""")
                 .param("user", userId)
                 .query(Integer.class)
                 .single();
@@ -189,6 +201,56 @@ class ConversationRepository {
                         rs.getObject("conversation_id", UUID.class), rs.getObject("sender_id", UUID.class),
                         rs.getString("body"), rs.getTimestamp("created_at").toInstant()))
                 .list();
+    }
+
+    void setArchived(UUID conversationId, Role role, boolean archived) {
+        String column = role == Role.BUYER ? "buyer_archived" : "seller_archived";
+        jdbc.sql("UPDATE conversations SET " + column + " = :archived WHERE id = :id")
+                .param("archived", archived)
+                .param("id", conversationId)
+                .update();
+    }
+
+    void block(UUID blockerId, UUID blockedId, Instant now) {
+        jdbc.sql("INSERT INTO blocks (blocker_id, blocked_id, created_at) VALUES (:blocker, :blocked, :now)"
+                + " ON CONFLICT DO NOTHING")
+                .param("blocker", blockerId)
+                .param("blocked", blockedId)
+                .param("now", Timestamp.from(now))
+                .update();
+    }
+
+    void unblock(UUID blockerId, UUID blockedId) {
+        jdbc.sql("DELETE FROM blocks WHERE blocker_id = :blocker AND blocked_id = :blocked")
+                .param("blocker", blockerId)
+                .param("blocked", blockedId)
+                .update();
+    }
+
+    /** Whether one of the two members blocked the other. */
+    boolean blockedBetween(UUID first, UUID second) {
+        return jdbc.sql("""
+                SELECT EXISTS (SELECT 1 FROM blocks WHERE (blocker_id = :first AND blocked_id = :second)
+                                                     OR (blocker_id = :second AND blocked_id = :first))""")
+                .param("first", first)
+                .param("second", second)
+                .query(Boolean.class)
+                .single();
+    }
+
+    /** One report per reporter and conversation: a new one replaces the reason. */
+    void report(UUID conversationId, UUID reporterId, UUID reportedId, String reason, Instant now) {
+        jdbc.sql("""
+                INSERT INTO reports (conversation_id, reporter_id, reported_id, reason, created_at)
+                VALUES (:conversation, :reporter, :reported, :reason, :now)
+                ON CONFLICT (conversation_id, reporter_id) DO UPDATE SET reason = EXCLUDED.reason,
+                    created_at = EXCLUDED.created_at""")
+                .param("conversation", conversationId)
+                .param("reporter", reporterId)
+                .param("reported", reportedId)
+                .param("reason", reason)
+                .param("now", Timestamp.from(now))
+                .update();
     }
 
     /** Conversations {@code buyerId} started since {@code since}, oldest first. */
@@ -223,6 +285,8 @@ class ConversationRepository {
                 rs.getTimestamp("created_at").toInstant(), rs.getLong("last_message_seq"),
                 lastAt == null ? null : lastAt.toInstant(), rs.getObject("last_sender_id", UUID.class),
                 rs.getString("last_message_preview"), rs.getLong("buyer_last_read_seq"),
-                rs.getLong("seller_last_read_seq"));
+                rs.getLong("seller_last_read_seq"), rs.getBoolean("buyer_archived"), rs.getBoolean("seller_archived"),
+                rs.getBoolean("buyer_blocks_seller"), rs.getBoolean("seller_blocks_buyer"),
+                rs.getBoolean("member_deleted"));
     }
 }

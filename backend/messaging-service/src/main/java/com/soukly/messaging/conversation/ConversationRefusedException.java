@@ -11,7 +11,11 @@ public class ConversationRefusedException extends RuntimeException {
         OWN_LISTING(HttpStatus.CONFLICT, "own-listing", "Own listing",
                 "This listing is yours: you cannot write to yourself."),
         LISTING_NOT_ONLINE(HttpStatus.CONFLICT, "listing-not-online", "Listing not online",
-                "This listing is not online any more: its seller cannot be contacted.");
+                "This listing is not online any more: its seller cannot be contacted."),
+        BLOCKED(HttpStatus.CONFLICT, "blocked", "Blocked",
+                "One of the two members blocked the other: no message can be sent between them."),
+        CONVERSATION_CLOSED(HttpStatus.CONFLICT, "conversation-closed", "Conversation closed",
+                "This conversation takes no more messages: the listing is no longer online or an account was deleted.");
 
         private final HttpStatus status;
         private final String slug;

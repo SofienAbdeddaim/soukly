@@ -9,8 +9,9 @@ import { inboxTime } from './message-dates';
 
 /**
  * The list of the inbox (CHAT-04): the boxes All / Buying / Selling, then one row per conversation
- * with the photo of the listing, the other member, the time, the side of the member and the last
- * message; unread conversations are in bold with their count.
+ * with the photo of the listing, the other member, the time, the side of the member (or "Listing
+ * removed") and the last message; unread conversations are in bold with their count. The archived
+ * conversations have their own box (CHAT-05).
  */
 @Component({
   selector: 'app-inbox-list',
@@ -34,6 +35,7 @@ import { inboxTime } from './message-dates';
           { value: 'all', label: 'account.messages.boxes.all' | transloco },
           { value: 'buying', label: 'account.messages.boxes.buying' | transloco },
           { value: 'selling', label: 'account.messages.boxes.selling' | transloco },
+          { value: 'archived', label: 'account.messages.boxes.archived' | transloco },
         ]"
         [value]="store.box()"
         (valueChange)="select($event)"
@@ -83,7 +85,7 @@ import { inboxTime } from './message-dates';
                   }
                   <span class="row__text">
                     <span class="row__line">
-                      <span class="row__name">{{
+                      <span class="row__name" dir="auto">{{
                         item.counterpart.displayName ??
                           ('account.messages.deleted-member' | transloco)
                       }}</span>
@@ -92,8 +94,13 @@ import { inboxTime } from './message-dates';
                       }
                     </span>
                     <span class="row__listing">
-                      {{ 'account.messages.role.' + item.role | transloco }} ·
-                      {{ item.listing.title }}
+                      {{
+                        (item.closed === 'listing-removed'
+                          ? 'account.messages.listing-removed'
+                          : 'account.messages.role.' + item.role
+                        ) | transloco
+                      }}
+                      · <bdi>{{ item.listing.title }}</bdi>
                     </span>
                     <span class="row__line">
                       <span class="row__last">
@@ -101,7 +108,7 @@ import { inboxTime } from './message-dates';
                           @if (last.sentByMe) {
                             {{ 'account.messages.you' | transloco }}
                           }
-                          {{ last.preview }}
+                          <bdi>{{ last.preview }}</bdi>
                         }
                       </span>
                       @if (item.unreadCount > 0) {

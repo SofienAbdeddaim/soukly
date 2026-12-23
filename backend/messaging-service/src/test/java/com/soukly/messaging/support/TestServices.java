@@ -41,16 +41,25 @@ public final class TestServices {
 
     /** Declares a listing of {@code sellerId}, with a fixed price and a cover. */
     public static UUID listing(UUID sellerId, String status, boolean online) {
-        UUID id = UUID.randomUUID();
+        return listing(UUID.randomUUID(), sellerId, status, online, "Peugeot 208 diesel");
+    }
+
+    /** Declares or changes a listing (CHAT-05: what the listing events announce). */
+    public static UUID listing(UUID id, UUID sellerId, String status, boolean online, String title) {
         LISTINGS.put(id, """
-                {"id":"%s","sellerId":"%s","status":"%s","title":"Peugeot 208 diesel","priceMode":"FIXED",
+                {"id":"%s","sellerId":"%s","status":"%s","title":"%s","priceMode":"FIXED",
                  "price":32000,"thumbnailUrl":"https://photos.example.test/listings/%s/cover-400.webp","online":%s}
-                """.formatted(id, sellerId, status, id, online));
+                """.formatted(id, sellerId, status, title, id, online));
         return id;
     }
 
     public static UUID onlineListing(UUID sellerId) {
         return listing(sellerId, "PUBLISHED", true);
+    }
+
+    /** The listing is erased from listing-service: its summary answers {@code 404}. */
+    public static void forgetListing(UUID id) {
+        LISTINGS.remove(id);
     }
 
     /** Declares an active member with this display name. */

@@ -12,9 +12,15 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${MESSAGING_SVC_DB_PASSWORD:}}
   flyway:
     locations: classpath:db/migration
-  # Message events (CHAT-03), same producer settings as the other services
+  # Message events (CHAT-03), same producer settings as the other services; listing and user events read since
+  # CHAT-05
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    consumer:
+      group-id: messaging-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
     producer:
       acks: all
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -76,6 +82,16 @@ soukly:
       retention: 7d
       purge-interval: PT1H
       partitions: 3
+    # Consumers of the listing and user events (CHAT-05): a failed message is retried, then goes to the DLQ of its topic
+    events:
+      retries: 3
+      retry-interval: 2s
+    # Purge (CHAT-05): conversations without a message for 12 months, and those of the accounts deleted 30 days ago
+    purge:
+      inactive-after: 365d
+      deleted-account-after: 30d
+      processed-events-after: 30d
+      interval: PT1H
     # Live updates (CHAT-02), GET /conversations/stream: closed after stream-timeout (the client opens a new one), a
     # comment every heartbeat-interval so that proxies and phones keep it open, at most max-streams-per-user per member
     live:

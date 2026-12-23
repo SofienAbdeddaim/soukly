@@ -1,6 +1,7 @@
 package com.soukly.messaging.conversation;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.http.CacheControl;
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -94,6 +96,55 @@ class ConversationController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Archives the conversation for the caller (CHAT-05); {@code DELETE} brings it back to the inbox. */
+    @PostMapping("/{id}/archive")
+    ResponseEntity<ConversationResponse> archive(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return noStore(conversations.archive(userId(jwt), conversationId(id), true));
+    }
+
+    @DeleteMapping("/{id}/archive")
+    ResponseEntity<ConversationResponse> unarchive(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return noStore(conversations.archive(userId(jwt), conversationId(id), false));
+    }
+
+    /** Blocks the other member (CHAT-05); {@code DELETE} lifts the block. */
+    @PostMapping("/{id}/block")
+    ResponseEntity<ConversationResponse> block(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return noStore(conversations.block(userId(jwt), conversationId(id), true));
+    }
+
+    @DeleteMapping("/{id}/block")
+    ResponseEntity<ConversationResponse> unblock(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return noStore(conversations.block(userId(jwt), conversationId(id), false));
+    }
+
+    /** Reports the other member to the moderation (CHAT-05), and blocks them when {@code block} is true. */
+    @PostMapping("/{id}/report")
+    ResponseEntity<ConversationResponse> report(@AuthenticationPrincipal Jwt jwt, @PathVariable String id,
+            @RequestBody(required = false) ReportRequest request) {
+        ConversationService.ReportReason reason = request == null ? null : reason(request.reason());
+        if (reason == null) {
+            throw new InvalidRequestException(List.of(new FieldError("reason", "reason.invalid")));
+        }
+        return noStore(conversations.report(userId(jwt), conversationId(id), reason,
+                Boolean.TRUE.equals(request.block())));
+    }
+
+    private static ResponseEntity<ConversationResponse> noStore(ConversationResponse conversation) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(conversation);
+    }
+
+    private static ConversationService.ReportReason reason(String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return ConversationService.ReportReason.valueOf(value.trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     private static UUID userId(Jwt jwt) {
         return UUID.fromString(jwt.getSubject());
     }
@@ -141,6 +192,10 @@ class ConversationController {
     }
 
     record SendRequest(String body) {
+    }
+
+    /** @param reason {@code SPAM}, {@code SCAM}, {@code ABUSE} or {@code OTHER}; @param block also block the member */
+    record ReportRequest(String reason, Boolean block) {
     }
 
     /** @param conversations conversations with at least one message the caller has not read */

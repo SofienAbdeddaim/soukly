@@ -90,6 +90,19 @@ export class InboxStore {
     this.moveToTop(conversationId, message);
   }
 
+  /**
+   * A conversation changed on this page (archived, blocked, CHAT-05): its row is updated, or leaves
+   * the box it no longer belongs to.
+   */
+  changed(view: ConversationView): void {
+    const belongs = (this.box() === 'archived') === view.archived;
+    this.items.update((items) =>
+      belongs
+        ? items.map((item) => (item.id === view.id ? view : item))
+        : items.filter((item) => item.id !== view.id),
+    );
+  }
+
   /** Applies an event of the live stream. */
   apply(event: LiveEvent): void {
     if (event.type === 'resync') {

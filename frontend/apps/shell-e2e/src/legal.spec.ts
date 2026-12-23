@@ -64,6 +64,7 @@ test.describe('legal pages', () => {
         'Données collectées',
         'Finalités',
         'Durées de conservation',
+        'Messages',
         'Partage avec Facebook et Instagram',
         'Hébergement et transferts',
         'Vos droits',

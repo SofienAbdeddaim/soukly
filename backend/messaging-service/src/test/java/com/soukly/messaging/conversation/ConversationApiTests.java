@@ -227,7 +227,7 @@ class ConversationApiTests extends IntegrationTest {
 
     @Test
     void anUnknownBoxIsRefused() throws Exception {
-        inbox(buyer, "archived").andExpect(status().isBadRequest())
+        inbox(buyer, "trash").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].code").value("box.invalid"));
     }
 

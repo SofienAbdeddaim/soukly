@@ -12,11 +12,18 @@ import java.util.UUID;
  * @param lastMessagePreview  start of the last message, on one line
  * @param buyerLastReadSeq    last message the buyer has read, 0 for none
  * @param sellerLastReadSeq   last message the seller has read, 0 for none
+ * @param buyerArchived       the buyer archived it (CHAT-05)
+ * @param buyerBlocksSeller   the buyer blocked the seller, in any conversation (CHAT-05)
+ * @param memberDeleted       one of the two members deleted their account (CHAT-05)
  */
 record Conversation(UUID id, UUID listingId, UUID buyerId, UUID sellerId, String listingTitle,
         String listingPriceMode, Long listingPrice, URI listingThumbnailUrl, String listingStatus, Instant createdAt,
         long lastMessageSeq, Instant lastMessageAt, UUID lastSenderId, String lastMessagePreview,
-        long buyerLastReadSeq, long sellerLastReadSeq) {
+        long buyerLastReadSeq, long sellerLastReadSeq, boolean buyerArchived, boolean sellerArchived,
+        boolean buyerBlocksSeller, boolean sellerBlocksBuyer, boolean memberDeleted) {
+
+    /** Status of listing-service in which the listing can be written about. */
+    static final String ONLINE_STATUS = "PUBLISHED";
 
     boolean hasMember(UUID userId) {
         return buyerId.equals(userId) || sellerId.equals(userId);
@@ -32,5 +39,25 @@ record Conversation(UUID id, UUID listingId, UUID buyerId, UUID sellerId, String
 
     long lastReadSeqOf(UUID userId) {
         return buyerId.equals(userId) ? buyerLastReadSeq : sellerLastReadSeq;
+    }
+
+    boolean archivedBy(UUID userId) {
+        return buyerId.equals(userId) ? buyerArchived : sellerArchived;
+    }
+
+    /** Whether {@code userId} blocked the other member. */
+    boolean blockedBy(UUID userId) {
+        return buyerId.equals(userId) ? buyerBlocksSeller : sellerBlocksBuyer;
+    }
+
+    /** Why no message can be sent any more, or null while the conversation is open. */
+    Closure closure() {
+        if (memberDeleted) {
+            return Closure.ACCOUNT_DELETED;
+        }
+        if (buyerBlocksSeller || sellerBlocksBuyer) {
+            return Closure.BLOCKED;
+        }
+        return ONLINE_STATUS.equals(listingStatus) ? null : Closure.LISTING_REMOVED;
     }
 }

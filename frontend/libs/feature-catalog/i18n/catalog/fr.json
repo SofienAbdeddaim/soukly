@@ -208,7 +208,9 @@
       "limit": "Vous avez envoyé beaucoup de messages. Réessayez dans {{minutes}} min.",
       "listing-not-online": "Cette annonce n'est plus en ligne.",
       "own-listing": "C'est votre annonce.",
-      "unexpected": "Le message n'est pas parti. Réessayez."
+      "unexpected": "Le message n'est pas parti. Réessayez.",
+      "blocked": "Vous ne pouvez plus écrire à ce vendeur.",
+      "conversation-closed": "Cette conversation est fermée."
     }
   }
 }
