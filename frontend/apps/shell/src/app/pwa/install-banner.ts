@@ -18,8 +18,8 @@ const TEXTS = {
 const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
 
 /**
- * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on mobile, in
- * the bottom corner on desktop, from the first visit. On Chromium, "Install" opens the browser's
+ * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on phones, in
+ * the bottom corner on wide tablets, from the first visit; never on a computer (InstallPrompt). On Chromium, "Install" opens the browser's
  * dialog; otherwise the card says where the command is: the Share menu on iPhone and iPad, the
  * browser menu on other phones, "Open in browser" inside the Facebook and Instagram apps.
  */

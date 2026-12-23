@@ -1,4 +1,5 @@
 import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
+import { isHandheld, isInAppBrowser, isIos, isMobile } from './device';
 import { takeEarlyInstallEvent } from './install-event';
 
 /** localStorage keys of the install banner (MOB-01). No personal data: a flag and a date. */
@@ -23,13 +24,13 @@ export interface BeforeInstallPromptEvent extends Event {
  * - `in-app`: the built-in browser of Facebook or Instagram, which cannot install: open the page
  *   in the phone's browser first;
  * - `manual`: another phone browser that gave no install dialog (yet): its menu has the command;
- * - `null`: nothing to offer (a computer without the install dialog, or already installed).
+ * - `null`: nothing to offer (a computer, even one whose browser can install, or already installed).
  */
 export type InstallMode = 'prompt' | 'ios' | 'in-app' | 'manual' | null;
 
 /**
  * Whether to offer installing Soukly on the home screen, and how: on a phone from the first
- * visit, always with a way to do it. Remembers "Not now" for 30 days and a completed install for
+ * visit, always with a way to do it, and never on a computer. Remembers "Not now" for 30 days and a completed install for
  * good. Never offered when the site already runs as an installed app. Every storage access is
  * guarded: with storage disabled, the banner simply follows the current page.
  */
@@ -39,6 +40,7 @@ export class InstallPrompt {
   private readonly storage = storageOf(this.window);
   private readonly deferred = signal<BeforeInstallPromptEvent | null>(null);
   private readonly hidden = signal(false);
+  private readonly handheld = isHandheld(this.window?.navigator);
   private readonly fallback = fallbackMode(this.window?.navigator);
 
   readonly mode = computed<InstallMode>(() => {
@@ -52,7 +54,16 @@ export class InstallPrompt {
   });
 
   constructor() {
-    this.hidden.set(this.isStandalone() || this.read(INSTALL_DONE_KEY) === '1' || this.isSnoozed());
+    this.hidden.set(
+      !this.handheld ||
+        this.isStandalone() ||
+        this.read(INSTALL_DONE_KEY) === '1' ||
+        this.isSnoozed(),
+    );
+    if (!this.handheld) {
+      // A computer keeps the browser's own install button in the address bar, untouched.
+      return;
+    }
     this.deferred.set(takeEarlyInstallEvent());
     this.window?.addEventListener('beforeinstallprompt', (event) => {
       // Keeps the event for the "Install" button instead of the browser's mini info bar.
@@ -131,28 +142,6 @@ export function fallbackMode(navigator: Navigator | undefined): InstallMode {
     return 'ios';
   }
   return isMobile(navigator) ? 'manual' : null;
-}
-
-/** Built-in browser of the Facebook, Messenger or Instagram apps (their user agent says so). */
-export function isInAppBrowser(navigator: Navigator): boolean {
-  return /FBAN|FBAV|FB_IAB|FBIOS|Instagram/u.test(navigator.userAgent);
-}
-
-/** A phone or tablet browser (User-Agent Client Hints when there are some, else the user agent). */
-export function isMobile(navigator: Navigator): boolean {
-  const hints = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
-  return hints?.mobile === true || /Android|Mobi/u.test(navigator.userAgent);
-}
-
-/** iPhone, iPod, or iPad (which presents itself as a Mac with a touch screen since iPadOS 13). */
-export function isIos(navigator: Navigator | undefined): boolean {
-  if (!navigator) {
-    return false;
-  }
-  return (
-    /iPhone|iPad|iPod/u.test(navigator.userAgent) ||
-    (/Macintosh/u.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
-  );
 }
 
 function storageOf(window: Window | null): Storage | undefined {
