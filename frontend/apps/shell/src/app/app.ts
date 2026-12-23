@@ -13,7 +13,7 @@ import { InstallBanner } from './pwa/install-banner';
   selector: 'app-root',
   imports: [RouterOutlet, UiSkeleton, SkipLink, Header, Footer, BottomNav, InstallBanner],
   template: `
-    <div class="flex min-h-dvh flex-col pb-16 md:pb-0">
+    <div class="flex min-h-dvh flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <app-skip-link />
       <app-header />
       <main

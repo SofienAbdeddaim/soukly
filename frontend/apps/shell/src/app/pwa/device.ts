@@ -26,6 +26,14 @@ export function isIos(navigator: Navigator | undefined): boolean {
 }
 
 /**
+ * Chrome on iPhone or iPad: its Share button is in the address bar at the top, not at the bottom
+ * as in Safari. Its user agent says "CriOS".
+ */
+export function isIosChrome(navigator: Navigator | undefined): boolean {
+  return !!navigator && isIos(navigator) && /CriOS/u.test(navigator.userAgent);
+}
+
+/**
  * A phone or a tablet, where installing Soukly on the home screen makes sense. Computers are left
  * out, even when their browser (desktop Chrome or Edge) could install the site.
  */

@@ -63,6 +63,7 @@
     "title": "Installez l'application Soukly",
     "text": "Ouvrez Soukly d'un geste depuis l'écran d'accueil de votre téléphone.",
     "ios-text": "Touchez « Partager », puis « Sur l'écran d'accueil ».",
+    "ios-chrome-text": "Touchez l'icône « Partager » dans la barre d'adresse en haut, puis « Sur l'écran d'accueil ».",
     "manual-text": "Ouvrez le menu de votre navigateur (⋮), puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
     "in-app-text": "Pour l'installer, ouvrez cette page dans votre navigateur : menu (⋯), puis « Ouvrir dans le navigateur ».",
     "install": "Installer",

@@ -48,6 +48,15 @@ describe('InstallBanner', () => {
     expect(element.textContent).toContain('إضافة إلى الشاشة الرئيسية');
     const buttons = Array.from(element.querySelectorAll('button'));
     expect(buttons.map((button) => button.textContent?.trim())).toEqual(['ليس الآن']);
+    expect(element.querySelector('[data-testid="install-share-icon"]')).not.toBeNull();
+  });
+
+  it('points to the address bar in Chrome on iPhone, without an install button', async () => {
+    const { element } = await setup('/fr', 'ios-chrome');
+
+    expect(element.textContent).toContain("dans la barre d'adresse en haut");
+    expect(element.querySelector('[data-testid="install-share-icon"]')).not.toBeNull();
+    expect(element.querySelectorAll('button')).toHaveLength(1);
   });
 
   it('explains the browser menu on other phones, and the real browser inside Facebook', async () => {

@@ -63,6 +63,7 @@
     "title": "Install the Soukly app",
     "text": "Open Soukly in one tap from your phone's home screen.",
     "ios-text": "Tap “Share”, then “Add to Home Screen”.",
+    "ios-chrome-text": "Tap the “Share” icon in the address bar at the top, then “Add to Home Screen”.",
     "manual-text": "Open your browser's menu (⋮), then “Install app” or “Add to Home screen”.",
     "in-app-text": "To install it, open this page in your browser: menu (⋯), then “Open in browser”.",
     "install": "Install",

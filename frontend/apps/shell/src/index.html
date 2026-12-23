@@ -4,7 +4,12 @@
     <meta charset="utf-8" />
     <title>Soukly</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      viewport-fit=cover: the page reaches the bottom edge of the screen, so that the bottom bar can
+      sit on it (padded with env(safe-area-inset-bottom)) instead of floating above a strip of page
+      while the iPhone browsers hide their toolbars on scroll.
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Installable web app (MOB-01): colours of the brand indigo token of libs/ui -->
     <meta name="theme-color" content="#2a2140" />
     <link rel="manifest" href="/manifest.webmanifest" />
