@@ -1,7 +1,13 @@
 import { Lang, localizePath } from '@soukly/i18n';
 
-/** Query parameter that asks the listing page to show the number once signed in (CATA-03). */
+/**
+ * Query parameter that asks the listing page, once signed in, to show the number (`contact=1`,
+ * CATA-03) or to open the message sheet (`contact=message`, CHAT-04).
+ */
 export const CONTACT_PARAM = 'contact';
+
+/** What a visitor asked for before the login. */
+export type ContactIntent = 'number' | 'message';
 
 /**
  * A phone number in the national format of Tunisia, readable at a glance: `+21620123456` ->
@@ -29,10 +35,11 @@ export function listingPath(lang: Lang, id: string): string {
 }
 
 /**
- * Login page for a visitor who asked for the number: back on the listing afterwards, with
- * `contact=1` so that the number shows on its own (`/fr/account/login?returnUrl=…contact%3D1`).
+ * Login page for a visitor who asked for the number or to write: back on the listing afterwards,
+ * with `contact=1` so that the number shows on its own (`/fr/account/login?returnUrl=…contact%3D1`),
+ * or `contact=message` so that the message sheet opens.
  */
-export function contactLoginUrl(lang: Lang, id: string): string {
-  const back = `${listingPath(lang, id)}?${CONTACT_PARAM}=1`;
+export function contactLoginUrl(lang: Lang, id: string, intent: ContactIntent = 'number'): string {
+  const back = `${listingPath(lang, id)}?${CONTACT_PARAM}=${intent === 'message' ? 'message' : '1'}`;
   return `${localizePath('/account/login', lang)}?returnUrl=${encodeURIComponent(back)}`;
 }

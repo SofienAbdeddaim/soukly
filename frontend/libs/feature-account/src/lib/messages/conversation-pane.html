@@ -1,0 +1,142 @@
+@switch (state()) { @case ('loading') {
+<div class="pane__state" aria-hidden="true">
+  <ui-skeleton variant="line" inlineSize="40%" blockSize="1.75rem" />
+  <ui-skeleton variant="block" blockSize="4.5rem" />
+  <ui-skeleton variant="line" inlineSize="60%" />
+  <ui-skeleton variant="line" inlineSize="50%" />
+</div>
+} @case ('not-found') {
+<div class="pane__state">
+  <ui-alert type="error" data-testid="conversation-not-found">
+    {{ 'account.messages.not-found' | transloco }}
+  </ui-alert>
+  <a ui-button variant="secondary" [routerLink]="'/account/messages' | localePath">
+    {{ 'account.messages.back' | transloco }}
+  </a>
+</div>
+} @case ('error') {
+<div class="pane__state">
+  <ui-alert type="error" data-testid="conversation-error">
+    {{ 'account.messages.load-error' | transloco }}
+  </ui-alert>
+  <button ui-button variant="secondary" type="button" (click)="load()">
+    {{ 'account.listings.retry' | transloco }}
+  </button>
+</div>
+} @case ('ready') { @if (conversation(); as conversation) {
+<header class="pane__header">
+  @if (standalone()) {
+  <a
+    class="pane__back"
+    [routerLink]="'/account/messages' | localePath"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'account.messages.back' | transloco"
+    data-testid="conversation-back"
+  >
+    <svg lucideArrowLeft class="ui-flip-rtl" [size]="22" aria-hidden="true"></svg>
+  </a>
+  }
+  <div class="pane__who">
+    <h2 class="pane__name" id="conversation-title" data-testid="conversation-name">
+      {{ conversation.counterpart.displayName ?? ('account.messages.deleted-member' | transloco) }}
+    </h2>
+    <p class="pane__role">{{ 'account.messages.counterpart.' + conversation.role | transloco }}</p>
+  </div>
+</header>
+
+<a
+  class="listing"
+  [routerLink]="'/listings/' + conversation.listing.id | localePath"
+  data-testid="conversation-listing"
+>
+  @if (conversation.listing.thumbnailUrl; as thumbnail) {
+  <img class="listing__photo" [src]="thumbnail" alt="" />
+  } @else {
+  <span class="listing__photo" aria-hidden="true"></span>
+  }
+  <span class="listing__text">
+    <span class="listing__title">{{ conversation.listing.title }}</span>
+    <span class="listing__price"> {{ price() ?? ('account.messages.on-quote' | transloco) }} </span>
+  </span>
+  <span class="listing__link">{{ 'account.messages.view-listing' | transloco }}</span>
+</a>
+
+<section
+  class="thread"
+  aria-labelledby="conversation-title"
+  aria-live="polite"
+  aria-relevant="additions"
+  data-testid="conversation-messages"
+>
+  @if (olderCursor()) {
+  <div class="thread__older">
+    <button
+      ui-button
+      variant="secondary"
+      type="button"
+      data-testid="conversation-older"
+      [disabled]="loadingOlder()"
+      (click)="older()"
+    >
+      {{ 'account.messages.older' | transloco }}
+    </button>
+  </div>
+  } @for (day of days(); track day.key) {
+  <p class="thread__day">{{ day.label }}</p>
+  @for (message of day.messages; track message.id) {
+  <div
+    class="bubble"
+    [class.bubble--mine]="message.sentByMe"
+    [attr.data-testid]="message.sentByMe ? 'message-mine' : 'message-theirs'"
+  >
+    <p class="bubble__body">{{ message.body }}</p>
+    <p class="bubble__meta">
+      <span class="ui-visually-hidden">
+        {{ (message.sentByMe ? 'account.messages.sent-by-me' : 'account.messages.sent-by-them') |
+        transloco }}
+      </span>
+      {{ time(message) }} @if (message.id === lastOwnId() && message.read) {
+      <span data-testid="message-read">· {{ 'account.messages.read' | transloco }}</span>
+      }
+    </p>
+  </div>
+  } }
+</section>
+
+<p class="safety" data-testid="conversation-safety">
+  <svg lucideShieldCheck [size]="18" aria-hidden="true"></svg>
+  <span>{{ 'account.messages.safety' | transloco }}</span>
+</p>
+
+<form class="composer" novalidate (submit)="$event.preventDefault(); send()" #end>
+  @if (sendError(); as error) {
+  <ui-alert type="error" class="composer__error" data-testid="composer-error">
+    {{ 'account.messages.errors.' + error.code | transloco: error }}
+  </ui-alert>
+  }
+  <div class="composer__row">
+    <textarea
+      class="composer__input"
+      rows="1"
+      data-testid="composer-input"
+      [attr.aria-label]="'account.messages.composer' | transloco"
+      [placeholder]="'account.messages.composer' | transloco"
+      [attr.maxlength]="maxLength"
+      [value]="draft()"
+      (input)="input($event)"
+      (keydown)="keydown($event)"
+    ></textarea>
+    <button
+      ui-button
+      type="submit"
+      class="composer__send"
+      data-testid="composer-send"
+      [disabled]="!canSend()"
+      [attr.aria-label]="'account.messages.send' | transloco"
+    >
+      <svg lucideSendHorizontal class="ui-flip-rtl" [size]="20" aria-hidden="true"></svg>
+      <span class="composer__send-label">{{ 'account.messages.send' | transloco }}</span>
+    </button>
+  </div>
+</form>
+} } }

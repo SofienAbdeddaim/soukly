@@ -161,7 +161,7 @@
   },
   "contact": {
     "show": "Show the number",
-    "login-required": "Sign in to see the seller's number",
+    "login-required": "Sign in to write to the seller or see their number",
     "title": "Contact {{name}}",
     "call": "Call",
     "whatsapp": "WhatsApp",
@@ -172,7 +172,8 @@
     "safety-title": "Safety tip:",
     "safety": "see the item before paying and never send money in advance.",
     "limit": "You have shown many numbers today, try again later.",
-    "error": "The number could not be shown. Check your connection, then try again."
+    "error": "The number could not be shown. Check your connection, then try again.",
+    "write": "Send a message"
   },
   "owner": {
     "title": "This is your listing",
@@ -191,5 +192,23 @@
     "title": "Listing not found",
     "text": "The link may be incomplete, or this listing was never published.",
     "home": "Back to the home page"
+  },
+  "write": {
+    "title": "Write to {{name}}",
+    "label": "Your message",
+    "send": "Send",
+    "quick": {
+      "label": "Quick questions",
+      "available": "Hello, is it still available?",
+      "negotiable": "Is the price negotiable?",
+      "meet": "Where can we meet?"
+    },
+    "safety": "Never share a code received by SMS or pay a deposit before you have seen the item.",
+    "errors": {
+      "limit": "You've sent a lot of messages. Try again in {{minutes}} min.",
+      "listing-not-online": "This listing is no longer online.",
+      "own-listing": "This is your listing.",
+      "unexpected": "The message wasn't sent. Try again."
+    }
   }
 }

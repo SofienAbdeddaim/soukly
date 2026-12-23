@@ -23,7 +23,7 @@ import { ToastService, UiButton, UiSkeleton } from '@soukly/ui';
 import { combineLatest, map, take } from 'rxjs';
 import { PageMeta } from '../shared/page-meta';
 import { injectIsDesktop } from '../shared/viewport';
-import { CONTACT_PARAM, contactLoginUrl, listingPath } from './contact-links';
+import { CONTACT_PARAM, ContactIntent, contactLoginUrl, listingPath } from './contact-links';
 import { ContactPanel } from './contact-panel/contact-panel';
 import { ContactSheet, ContactSheetData } from './contact-sheet/contact-sheet';
 import { Gallery } from './gallery/gallery';
@@ -32,16 +32,19 @@ import { ListingGone } from './listing-gone/listing-gone';
 import { ListingPageStore } from './listing-page-store';
 import { ListingPageViews } from './listing-page-view';
 import { PhotoViewer, PhotoViewerData } from './photo-viewer/photo-viewer';
+import { WriteSheet, WriteSheetData } from './write-sheet/write-sheet';
 
 /** Characters of the description kept in `<meta name="description">`. */
 export const META_DESCRIPTION_LENGTH = 155;
 
 /**
  * Page of a listing (`/{lang}/listings/{id}`, CATA-03): photos, price, place, specific
- * attributes, description and seller, with "Show the number" for signed-in members (fixed at the
- * bottom on mobile, in the right column on desktop). A visitor goes through the login and comes
- * back with `contact=1`, which shows the number on its own then leaves the URL. A listing that is
- * gone shows similar ones; an unknown one, a "not found" page.
+ * attributes, description and seller, with "Send a message" (CHAT-04) and "Show the number" for
+ * signed-in members (fixed at the bottom on mobile, in the right column on desktop). A visitor
+ * goes through the login and comes back with `contact=1`, which shows the number on its own, or
+ * `contact=message`, which opens the message sheet; the parameter then leaves the URL. Once sent,
+ * the message opens its conversation in the messages. A listing that is gone shows similar ones;
+ * an unknown one, a "not found" page.
  */
 @Component({
   selector: 'app-detail-page',
@@ -134,8 +137,42 @@ export class DetailPage {
     }
   }
 
-  protected login(): void {
-    void this.router.navigateByUrl(contactLoginUrl(this.locale.lang(), this.id()));
+  protected login(intent: ContactIntent): void {
+    void this.router.navigateByUrl(contactLoginUrl(this.locale.lang(), this.id(), intent));
+  }
+
+  /** "Write to {name}"; once sent, the conversation opens in the messages of the account. */
+  protected openWriteSheet(): void {
+    const view = this.view();
+    if (!view?.seller) {
+      return;
+    }
+    const data: WriteSheetData = {
+      listingId: this.id(),
+      sellerName: view.seller.displayName,
+      sellerInitial: view.seller.initial,
+      title: view.title,
+      price: view.price
+        ? `${view.price}${view.unitKey ? this.transloco.translate(view.unitKey) : ''}`
+        : null,
+    };
+    this.dialog
+      .open<string, WriteSheetData, WriteSheet>(WriteSheet, {
+        ...this.sheetOptions(),
+        data,
+        ariaLabelledBy: 'write-sheet-title',
+      })
+      .closed.subscribe((conversationId) => {
+        if (conversationId) {
+          void this.router.navigate([
+            '/',
+            this.locale.lang(),
+            'account',
+            'messages',
+            conversationId,
+          ]);
+        }
+      });
   }
 
   protected async reveal(): Promise<void> {
@@ -196,9 +233,14 @@ export class DetailPage {
     if (contact === null) {
       return;
     }
-    // Back from the login: the number shows on its own, then the parameter leaves the URL
+    // Back from the login: the number shows on its own, or the message sheet opens, then the
+    // parameter leaves the URL
     if (this.store.status() === 'ready' && this.auth.isAuthenticated() && !this.store.owned()) {
-      void this.reveal();
+      if (contact === 'message') {
+        this.openWriteSheet();
+      } else {
+        void this.reveal();
+      }
     }
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -222,17 +264,23 @@ export class DetailPage {
       url: this.pageUrl(),
     };
     this.dialog.open<void, ContactSheetData, ContactSheet>(ContactSheet, {
+      ...this.sheetOptions(),
       data,
-      injector: this.injector,
       ariaLabelledBy: 'contact-sheet-title',
+    });
+  }
+
+  /** A bottom sheet on mobile, centered on desktop: the number and the message sheet. */
+  private sheetOptions() {
+    return {
+      injector: this.injector,
       width: this.desktop() ? '28rem' : '100vw',
       maxWidth: '100vw',
       panelClass: 'contact-sheet-panel',
-      // A bottom sheet on mobile, centered on desktop
       positionStrategy: this.desktop()
         ? undefined
         : createGlobalPositionStrategy(this.injector).bottom('0').centerHorizontally(),
-    });
+    };
   }
 
   /** Address of the listing in the language of the page, without query parameters. */

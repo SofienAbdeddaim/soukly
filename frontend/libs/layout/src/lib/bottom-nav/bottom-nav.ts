@@ -1,12 +1,21 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideHouse, LucidePlus, LucideSearch, LucideUser } from '@lucide/angular';
+import {
+  LucideHouse,
+  LucideMessageCircle,
+  LucidePlus,
+  LucideSearch,
+  LucideUser,
+} from '@lucide/angular';
 import { LocalePathPipe } from '@soukly/i18n';
+import { UnreadConversations } from '@soukly/messaging-data';
+import { UnreadBadge } from '../messages-link/unread-badge';
 
 /**
  * Bottom navigation bar below 768px, as on mockup A mobile. "Post" is highlighted.
- * "Favourites" is hidden while no V1 ticket covers favourites.
+ * "Favourites" is hidden while no V1 ticket covers favourites. "Messages" (CHAT-04) carries the
+ * count of the conversations with unread messages.
  */
 @Component({
   selector: 'app-bottom-nav',
@@ -16,9 +25,11 @@ import { LocalePathPipe } from '@soukly/i18n';
     TranslocoPipe,
     LocalePathPipe,
     LucideHouse,
+    LucideMessageCircle,
     LucidePlus,
     LucideSearch,
     LucideUser,
+    UnreadBadge,
   ],
   template: `
     <nav
@@ -26,7 +37,7 @@ import { LocalePathPipe } from '@soukly/i18n';
       class="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface md:hidden"
       data-testid="bottom-nav"
     >
-      <ul class="m-0 grid list-none grid-cols-4 p-0">
+      <ul class="m-0 grid list-none grid-cols-5 p-0">
         <li>
           <a
             [routerLink]="'/' | localePath"
@@ -68,6 +79,23 @@ import { LocalePathPipe } from '@soukly/i18n';
         </li>
         <li>
           <a
+            [routerLink]="'/account/messages' | localePath"
+            routerLinkActive="text-primary font-semibold"
+            ariaCurrentWhenActive="page"
+            class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs text-text-muted no-underline"
+            data-testid="bottom-nav-messages"
+          >
+            <span class="relative">
+              <svg lucideMessageCircle [size]="22" aria-hidden="true"></svg>
+              <span class="absolute -top-1.5 start-3.5">
+                <app-unread-badge [count]="unread.count()" />
+              </span>
+            </span>
+            {{ 'bottom-nav.messages' | transloco }}
+          </a>
+        </li>
+        <li>
+          <a
             [routerLink]="'/account/profile' | localePath"
             routerLinkActive="text-primary font-semibold"
             ariaCurrentWhenActive="page"
@@ -82,4 +110,10 @@ import { LocalePathPipe } from '@soukly/i18n';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BottomNav {}
+export class BottomNav {
+  protected readonly unread = inject(UnreadConversations);
+
+  constructor() {
+    this.unread.start();
+  }
+}

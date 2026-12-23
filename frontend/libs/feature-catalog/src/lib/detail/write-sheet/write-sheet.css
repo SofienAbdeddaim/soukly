@@ -1,0 +1,53 @@
+.write {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.write__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.write__chip {
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.write__chip:hover {
+  border-color: var(--color-border-strong);
+}
+
+.write__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.write__input {
+  min-block-size: 5.5rem;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: block;
+}
+
+.write__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.write__send {
+  inline-size: 100%;
+}

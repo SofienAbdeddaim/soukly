@@ -583,5 +583,50 @@
       "label": "A message is still unread",
       "hint": "An email 15 minutes later, at most one per hour and per conversation."
     }
+  },
+  "messages": {
+    "title": "Messages",
+    "choose": "Choose a conversation to read it.",
+    "boxes": {
+      "label": "Conversations to show",
+      "all": "All",
+      "buying": "Buying",
+      "selling": "Selling"
+    },
+    "empty": {
+      "all": "No messages yet. Write to a seller from a listing.",
+      "buying": "You haven't written to any seller.",
+      "selling": "No buyer has written to you yet."
+    },
+    "role": {
+      "BUYER": "You're buying",
+      "SELLER": "You're selling"
+    },
+    "counterpart": {
+      "BUYER": "Seller",
+      "SELLER": "Buyer"
+    },
+    "you": "You:",
+    "unread": "unread",
+    "more": "Show more conversations",
+    "load-error": "Your messages could not be loaded.",
+    "deleted-member": "Deleted member",
+    "not-found": "This conversation doesn't exist or isn't yours.",
+    "back": "Back to messages",
+    "on-quote": "On quote",
+    "view-listing": "View listing",
+    "older": "Earlier messages",
+    "sent-by-me": "You, at",
+    "sent-by-them": "Received at",
+    "read": "Read",
+    "safety": "Soukly never asks for online payment. Meet in a public place.",
+    "composer": "Your message",
+    "send": "Send",
+    "errors": {
+      "limit": "You've sent a lot of messages. Try again in {{minutes}} min.",
+      "listing-not-online": "This listing is no longer online.",
+      "own-listing": "This is your listing.",
+      "unexpected": "The message wasn't sent. Try again."
+    }
   }
 }

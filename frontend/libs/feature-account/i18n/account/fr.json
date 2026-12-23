@@ -583,5 +583,50 @@
       "label": "Un message n'est pas lu",
       "hint": "Un email 15 minutes après, au plus un par heure et par conversation."
     }
+  },
+  "messages": {
+    "title": "Messages",
+    "choose": "Choisissez une conversation pour la lire.",
+    "boxes": {
+      "label": "Conversations à afficher",
+      "all": "Tous",
+      "buying": "J'achète",
+      "selling": "Je vends"
+    },
+    "empty": {
+      "all": "Aucun message pour l'instant. Écrivez à un vendeur depuis une annonce.",
+      "buying": "Vous n'avez écrit à aucun vendeur.",
+      "selling": "Aucun acheteur ne vous a encore écrit."
+    },
+    "role": {
+      "BUYER": "Vous achetez",
+      "SELLER": "Vous vendez"
+    },
+    "counterpart": {
+      "BUYER": "Vendeur",
+      "SELLER": "Acheteur"
+    },
+    "you": "Vous :",
+    "unread": "non lus",
+    "more": "Voir plus de conversations",
+    "load-error": "Impossible de charger vos messages.",
+    "deleted-member": "Membre supprimé",
+    "not-found": "Cette conversation n'existe pas ou ne vous concerne pas.",
+    "back": "Retour aux messages",
+    "on-quote": "Sur devis",
+    "view-listing": "Voir l'annonce",
+    "older": "Messages précédents",
+    "sent-by-me": "Vous, à",
+    "sent-by-them": "Reçu à",
+    "read": "Lu",
+    "safety": "Soukly ne demande jamais de paiement en ligne. Rencontrez-vous dans un lieu public.",
+    "composer": "Votre message",
+    "send": "Envoyer",
+    "errors": {
+      "limit": "Vous avez envoyé beaucoup de messages. Réessayez dans {{minutes}} min.",
+      "listing-not-online": "Cette annonce n'est plus en ligne.",
+      "own-listing": "C'est votre annonce.",
+      "unexpected": "Le message n'est pas parti. Réessayez."
+    }
   }
 }

@@ -1,6 +1,6 @@
 # @soukly/feature-catalog
 
-Pages and routes of the home page, search results (CATA-02) and listing page (CATA-03), as an Nx buildable library (MOB-02). Two apps use the same `catalogRoutes`:
+Pages and routes of the home page, search results (CATA-02) and listing page (CATA-03, with "Send a message" and its sheet from CHAT-04), as an Nx buildable library (MOB-02). Two apps use the same `catalogRoutes`:
 
 - `apps/mfe-catalog` exposes them to the shell through Native Federation as `./routes` (web site);
 - the mobile app bundles them directly, without federation.
