@@ -33,6 +33,16 @@ spring:
                 - Path=/api/social/**
               filters:
                 - StripPrefix=1
+            # Live updates of the conversations (CHAT-02): a stream that stays open, so no response timeout. Before the
+            # next route, which would match it too.
+            - id: messaging-stream
+              uri: ${MESSAGING_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/conversations/stream
+              filters:
+                - StripPrefix=1
+              metadata:
+                response-timeout: -1
             # Conversations between buyers and sellers (CHAT-01)
             - id: messaging-service
               uri: ${MESSAGING_SERVICE_URL:http://localhost:8084}

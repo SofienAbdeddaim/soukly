@@ -32,6 +32,28 @@ Both calls send `INTERNAL_API_TOKEN` in `X-Internal-Token`.
 moving windows, answered `429` with `Retry-After`. The requests of one member are serialized with a PostgreSQL
 advisory lock so that parallel requests cannot pass the limits.
 
+## Live updates (CHAT-02)
+
+`GET /conversations/stream` (`/api/conversations/stream` through the gateway) is a Server-Sent Events stream of the
+caller's conversations, opened while a page of the site or the app is open. The token goes in `Authorization`: the
+front end reads it with `fetch` (`LiveConversations` in `@soukly/messaging-data`), not `EventSource`.
+
+| Event     | Data                                               | Sent to                                                |
+| --------- | -------------------------------------------------- | ------------------------------------------------------ |
+| `ready`   | `{}`                                               | the new stream, first                                  |
+| `message` | `{ conversationId, message, unreadConversations }` | the other member, and the sender's other devices       |
+| `read`    | `{ conversationId }`                               | the member whose messages were just read (or answered) |
+| `unread`  | `{ unreadConversations }`                          | the reader's own devices, for the badge                |
+
+Events are sent once the transaction is committed, never for a refused message. A `: ping` comment is written every
+`heartbeat-interval` (20 s); a stream is closed after `stream-timeout` (30 min) and at shutdown, and the client opens
+a new one. A member keeps at most `max-streams-per-user` (5) streams: the oldest closes. The stream answers
+`Cache-Control: no-store, no-transform` (the edge Caddy neither compresses nor buffers it) and `X-Accel-Buffering: no`.
+The gateway route `messaging-stream` has no response timeout.
+
+Streams live in the memory of the instance: one instance runs per environment. Running several would need a broker
+fan-out (Redpanda or PostgreSQL `LISTEN/NOTIFY`).
+
 ## Run locally
 
 ```bash

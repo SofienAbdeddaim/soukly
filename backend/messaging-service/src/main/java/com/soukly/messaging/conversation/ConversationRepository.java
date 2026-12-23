@@ -111,13 +111,17 @@ class ConversationRepository {
         return new Message(seq, id, conversation.id(), senderId, body, now);
     }
 
-    /** Moves the read marker of {@code role} forward to {@code seq}; never backward. */
-    void markRead(UUID conversationId, Role role, long seq) {
+    /**
+     * Moves the read marker of {@code role} forward to {@code seq}; never backward.
+     *
+     * @return false when the marker was already there
+     */
+    boolean markRead(UUID conversationId, Role role, long seq) {
         String column = role == Role.BUYER ? "buyer_last_read_seq" : "seller_last_read_seq";
-        jdbc.sql("UPDATE conversations SET " + column + " = GREATEST(" + column + ", :seq) WHERE id = :id")
+        return jdbc.sql("UPDATE conversations SET " + column + " = :seq WHERE id = :id AND " + column + " < :seq")
                 .param("seq", seq)
                 .param("id", conversationId)
-                .update();
+                .update() == 1;
     }
 
     /** A conversation of the inbox, with the messages of the other side its member has not read. */

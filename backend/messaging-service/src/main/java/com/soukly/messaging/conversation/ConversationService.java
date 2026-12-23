@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,11 +23,13 @@ public class ConversationService {
     private final ListingDirectory listings;
     private final MemberDirectory members;
     private final MessagingProperties properties;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     ConversationService(ConversationRepository repository, ConversationLimits limits, ListingDirectory listings,
-            MemberDirectory members, MessagingProperties properties, Clock clock) {
+            MemberDirectory members, MessagingProperties properties, ApplicationEventPublisher events, Clock clock) {
         this.repository = repository;
+        this.events = events;
         this.limits = limits;
         this.listings = listings;
         this.members = members;
@@ -69,6 +72,7 @@ public class ConversationService {
             limits.checkMessage(buyerId);
         }
         Message message = repository.addMessage(conversation, buyerId, body, clock.instant());
+        events.publishEvent(new ConversationEvents.MessageAdded(conversation, message));
         return new Started(view(repository.find(conversation.id()).orElseThrow(), buyerId),
                 MessageResponse.of(message, buyerId, conversation.lastReadSeqOf(conversation.sellerId())), created);
     }
@@ -84,6 +88,7 @@ public class ConversationService {
         Conversation conversation = member(repository.findForUpdate(conversationId).orElse(null), senderId);
         limits.checkMessage(senderId);
         Message message = repository.addMessage(conversation, senderId, body, clock.instant());
+        events.publishEvent(new ConversationEvents.MessageAdded(conversation, message));
         return MessageResponse.of(message, senderId,
                 conversation.lastReadSeqOf(conversation.counterpartOf(senderId)));
     }
@@ -137,7 +142,9 @@ public class ConversationService {
     @Transactional
     public void markRead(UUID userId, UUID conversationId) {
         Conversation conversation = member(repository.find(conversationId).orElse(null), userId);
-        repository.markRead(conversationId, conversation.roleOf(userId), conversation.lastMessageSeq());
+        if (repository.markRead(conversationId, conversation.roleOf(userId), conversation.lastMessageSeq())) {
+            events.publishEvent(new ConversationEvents.Read(conversation, userId));
+        }
     }
 
     /** Conversations with at least one message the member has not read: the badge of the header. */

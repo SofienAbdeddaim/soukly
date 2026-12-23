@@ -425,6 +425,18 @@ importers:
         specifier: ~7.8.0
         version: 7.8.2
 
+  libs/messaging-data:
+    dependencies:
+      '@angular/core':
+        specifier: ^22.2.0
+        version: 22.2.3(@angular/compiler@22.2.3)(rxjs@7.8.2)
+      '@soukly/auth':
+        specifier: workspace:*
+        version: link:../auth
+      rxjs:
+        specifier: ~7.8.0
+        version: 7.8.2
+
   libs/social-data:
     dependencies:
       '@angular/common':

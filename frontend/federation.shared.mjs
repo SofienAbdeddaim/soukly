@@ -23,7 +23,14 @@ export const shared = fromPackageJson({
  */
 export const sharedMappings = [
   [
-    ['@soukly/auth', '@soukly/i18n', '@soukly/listing-data', '@soukly/social-data', '@soukly/ui'],
+    [
+      '@soukly/auth',
+      '@soukly/i18n',
+      '@soukly/listing-data',
+      '@soukly/messaging-data',
+      '@soukly/social-data',
+      '@soukly/ui',
+    ],
     { singleton: true, strictVersion: true },
   ],
 ];

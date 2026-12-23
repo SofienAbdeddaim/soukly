@@ -44,3 +44,9 @@ soukly:
       new-conversations-per-day: 20
       messages-per-hour: 60
       max-message-length: 2000
+    # Live updates (CHAT-02), GET /conversations/stream: closed after stream-timeout (the client opens a new one), a
+    # comment every heartbeat-interval so that proxies and phones keep it open, at most max-streams-per-user per member
+    live:
+      stream-timeout: 30m
+      heartbeat-interval: 20s
+      max-streams-per-user: 5

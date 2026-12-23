@@ -27,6 +27,7 @@
       "@soukly/layout": ["./libs/layout/src/index.ts"],
       "@soukly/layout/testing": ["./libs/layout/testing/index.ts"],
       "@soukly/listing-data": ["./libs/listing-data/src/index.ts"],
+      "@soukly/messaging-data": ["./libs/messaging-data/src/index.ts"],
       "@soukly/social-data": ["./libs/social-data/src/index.ts"]
     },
     "resolveJsonModule": true
