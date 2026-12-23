@@ -16,7 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * Base of the integration tests: one Spring context for every class and a PostgreSQL container (Testcontainers)
  * migrated by Flyway. Access tokens are validated against the simulated JWKS of {@link TestJwks}; listing-service and
- * user-service are the fakes of {@link TestServices}. Tests use new member ids each time instead of resetting the
+ * user-service are the fakes of {@link TestServices}; the message events go to a Redpanda container ({@link TestRedpanda}). Tests use new member ids each time instead of resetting the
  * database; the clock moves only when a test advances it ({@link MutableClock}).
  */
 @SpringBootTest
@@ -45,6 +45,9 @@ public abstract class IntegrationTest {
         registry.add("soukly.messaging.listing-service.base-url", TestServices::baseUrl);
         registry.add("soukly.messaging.user-service.base-url", TestServices::baseUrl);
         registry.add("soukly.messaging.internal-api-token", () -> TestServices.INTERNAL_TOKEN);
+        registry.add("spring.kafka.bootstrap-servers", TestRedpanda::bootstrapServers);
+        registry.add("soukly.messaging.outbox.relay-initial-delay", () -> "PT0S");
+        registry.add("soukly.messaging.outbox.relay-interval", () -> "PT0.2S");
     }
 
     @TestConfiguration(proxyBeanMethods = false)

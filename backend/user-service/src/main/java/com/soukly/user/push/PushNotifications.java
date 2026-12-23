@@ -75,6 +75,20 @@ public class PushNotifications {
                 new Object[0], "/account/social");
     }
 
+    /**
+     * A member wrote about a listing (CHAT-03): opens the conversation. The start of the message is shown, like in the
+     * notifications of other messaging apps; only the recipient gets it. {@code senderName} is {@code null} for a
+     * closed account.
+     */
+    public void newMessage(UserAccount account, UUID conversationId, String senderName, String listingTitle,
+            String preview) {
+        Language language = account.preferredLanguage();
+        String sender = senderName != null ? senderName
+                : messages.getMessage("push.new-message.someone", null, language.locale());
+        notifyAfterCommit(account.id(), PushKind.NEW_MESSAGE, language, null,
+                new Object[] { sender, cut(listingTitle), preview }, "/account/messages/" + conversationId);
+    }
+
     private void notifyAfterCommit(UUID userId, PushKind kind, Language language, String network, Object[] args,
             String path) {
         if (!sender.enabled()) {

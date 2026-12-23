@@ -49,9 +49,11 @@ describe('ProfilePage', () => {
     await harness.fixture.whenStable();
   }
 
-  it('links to the Notifications settings in the mobile app only (MOB-06)', async () => {
+  it('links to the Notifications settings, on the web site too for the emails (CHAT-03)', async () => {
     const web = await setup();
-    expect(web.element().querySelector('[data-testid=profile-notifications]')).toBeNull();
+    expect(
+      web.element().querySelector('a[href="/fr/account/notifications"]')?.textContent,
+    ).toContain('Notifications');
     TestBed.resetTestingModule();
 
     const app = await setup('fr', PROFILE, true);

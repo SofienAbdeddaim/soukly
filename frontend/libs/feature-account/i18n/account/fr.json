@@ -558,7 +558,7 @@
     "denied": "Les notifications de Soukly sont désactivées sur ce téléphone.",
     "settings-android": "Pour les activer : Paramètres du téléphone > Applications > Soukly > Notifications.",
     "settings-ios": "Pour les activer : Réglages de l'iPhone > Notifications > Soukly.",
-    "invite": "Soyez prévenu tout de suite quand votre annonce est publiée sur Facebook ou Instagram, ou quand elle va expirer.",
+    "invite": "Soyez prévenu tout de suite quand un membre vous écrit, quand votre annonce est publiée sur Facebook ou Instagram, ou quand elle va expirer.",
     "enable": "Activer les notifications",
     "types": "Me prévenir quand",
     "load-error": "Vos réglages n'ont pas pu être chargés. Vérifiez votre connexion.",
@@ -573,6 +573,15 @@
     "postFailed": {
       "label": "Une publication échoue",
       "hint": "Ou quand un réseau doit être relié à nouveau."
+    },
+    "emails": "Emails",
+    "newMessage": {
+      "label": "Un membre m'écrit",
+      "hint": "Au sujet d'une de vos annonces, ou en réponse à votre message."
+    },
+    "newMessageEmail": {
+      "label": "Un message n'est pas lu",
+      "hint": "Un email 15 minutes après, au plus un par heure et par conversation."
     }
   }
 }

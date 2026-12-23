@@ -40,11 +40,16 @@ final class MessageBodies {
 
     /** The message on one line, cut to {@value #PREVIEW_LENGTH} characters. */
     static String preview(String body) {
+        return preview(body, PREVIEW_LENGTH);
+    }
+
+    /** The message on one line, cut to {@code length} characters ({@code …} included). */
+    static String preview(String body, int length) {
         String line = WHITESPACE.matcher(body).replaceAll(" ").strip();
-        if (line.length() <= PREVIEW_LENGTH) {
+        if (line.length() <= length) {
             return line;
         }
-        int end = PREVIEW_LENGTH - 1;
+        int end = length - 1;
         if (Character.isHighSurrogate(line.charAt(end - 1))) {
             end--;
         }

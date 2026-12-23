@@ -558,7 +558,7 @@
     "denied": "Soukly notifications are turned off on this phone.",
     "settings-android": "To turn them on: phone Settings > Apps > Soukly > Notifications.",
     "settings-ios": "To turn them on: iPhone Settings > Notifications > Soukly.",
-    "invite": "Know at once when your listing is posted on Facebook or Instagram, or is about to expire.",
+    "invite": "Know at once when a member writes to you, when your listing is posted on Facebook or Instagram, or when it is about to expire.",
     "enable": "Turn on notifications",
     "types": "Notify me when",
     "load-error": "Your settings could not be loaded. Check your connection.",
@@ -573,6 +573,15 @@
     "postFailed": {
       "label": "A post fails",
       "hint": "Or when a network must be connected again."
+    },
+    "emails": "Emails",
+    "newMessage": {
+      "label": "A member writes to me",
+      "hint": "About one of your listings, or in reply to your message."
+    },
+    "newMessageEmail": {
+      "label": "A message is still unread",
+      "hint": "An email 15 minutes later, at most one per hour and per conversation."
     }
   }
 }

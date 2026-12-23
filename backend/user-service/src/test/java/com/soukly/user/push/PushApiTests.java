@@ -127,12 +127,23 @@ class PushApiTests extends IntegrationTest {
         authorized(get("/users/me/notifications")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.listingExpiring").value(true))
                 .andExpect(jsonPath("$.postPublished").value(true))
-                .andExpect(jsonPath("$.postFailed").value(true));
+                .andExpect(jsonPath("$.postFailed").value(true))
+                .andExpect(jsonPath("$.newMessage").value(true))
+                .andExpect(jsonPath("$.newMessageEmail").value(true));
 
+        authorized(put("/users/me/notifications").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"listingExpiring\": true, \"postPublished\": false, \"postFailed\": true,"
+                        + " \"newMessageEmail\": false}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.postPublished").value(false))
+                .andExpect(jsonPath("$.newMessageEmail").value(false));
+
+        // The app of MOB-06 sends the first three only: the switches of CHAT-03 keep their value
         authorized(put("/users/me/notifications").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"listingExpiring\": true, \"postPublished\": false, \"postFailed\": true}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.postPublished").value(false));
+                .andExpect(jsonPath("$.newMessage").value(true))
+                .andExpect(jsonPath("$.newMessageEmail").value(false));
 
         authorized(get("/users/me/notifications"))
                 .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))

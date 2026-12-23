@@ -10,12 +10,14 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.soukly.user.message.MessageNotificationProperties;
 import com.soukly.user.session.SessionProperties;
 
 @Configuration(proxyBeanMethods = false)
 @EnableAsync
 @EnableScheduling
-@EnableConfigurationProperties({ UserProperties.class, SessionProperties.class })
+@EnableConfigurationProperties({ UserProperties.class, SessionProperties.class,
+        MessageNotificationProperties.class })
 class UserServiceConfig {
 
     /**

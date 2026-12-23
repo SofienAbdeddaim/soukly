@@ -54,6 +54,15 @@ The gateway route `messaging-stream` has no response timeout.
 Streams live in the memory of the instance: one instance runs per environment. Running several would need a broker
 fan-out (Redpanda or PostgreSQL `LISTEN/NOTIFY`).
 
+## Message events (CHAT-03)
+
+`message.sent` (to the recipient) and `conversation.read` (for a reader whose read marker moved, also by answering)
+are written in `outbox_events` in the transaction of the message or of the read, and relayed to
+`soukly.message-events` every second (`soukly.messaging.outbox.*`, the relay of `common`). Contract:
+[`docs/events/message-events.md`](../../docs/events/message-events.md). The event carries the first 60 characters of
+the message, never its body, and `recipientOnline` when the recipient has a live stream open. user-service sends the
+push notification and the delayed email.
+
 ## Run locally
 
 ```bash

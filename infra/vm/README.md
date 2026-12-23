@@ -237,7 +237,7 @@ docker compose -p soukly-prod --env-file /opt/soukly/prod/.env -f compose.yml up
 ```
 
 `--wait` returns once every service is healthy. Topics are created by `redpanda-init`
-(`soukly.listing-events`, `soukly.user-events`, `soukly.social-events` and their `.dlq`), since
+(`soukly.listing-events`, `soukly.user-events`, `soukly.social-events`, `soukly.message-events` and their `.dlq`), since
 Redpanda runs without automatic topic creation. Never run `docker compose down -v` on the VM:
 it deletes the databases.
 

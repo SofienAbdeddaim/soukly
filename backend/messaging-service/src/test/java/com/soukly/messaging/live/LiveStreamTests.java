@@ -99,6 +99,17 @@ class LiveStreamTests extends IntegrationTest {
     }
 
     @Test
+    void theEventOfAMessageSaysWhenItsRecipientIsOnline() throws Exception {
+        ready(open(seller));
+
+        start(buyer, "Bonjour");
+
+        // No push for a recipient who sees the message live (CHAT-03)
+        assertThat(jdbc.queryForObject("SELECT payload->'data'->>'recipientOnline' FROM outbox_events "
+                + "WHERE aggregate_id = ? AND type = 'message.sent'", String.class, seller)).isEqualTo("true");
+    }
+
+    @Test
     void theOtherDevicesOfTheSenderGetTheirOwnMessage() throws Exception {
         Stream buyerPhone = ready(open(buyer));
 

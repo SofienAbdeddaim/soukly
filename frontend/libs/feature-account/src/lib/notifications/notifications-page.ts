@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideBell } from '@lucide/angular';
 import { PUSH_NOTIFICATIONS, PushPermission } from '@soukly/auth';
@@ -6,18 +7,30 @@ import { UiAlert, UiButton, UiSkeleton, UiSwitch } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
 import { NotificationSettings, NotificationsApi } from './notifications-api';
 
-/** The switches of the page, in their order. */
-const TYPES = ['listingExpiring', 'postPublished', 'postFailed'] as const;
-type NotificationType = (typeof TYPES)[number];
+/** The switches of the push notifications, in their order. */
+const TYPES = ['newMessage', 'listingExpiring', 'postPublished', 'postFailed'] as const;
+/** The switches of the emails (CHAT-03), shown on the web site too. */
+const EMAIL_TYPES = ['newMessageEmail'] as const;
+type NotificationType = (typeof TYPES)[number] | (typeof EMAIL_TYPES)[number];
 
 /**
  * "Notifications" (`/{lang}/account/notifications`, MOB-06): the permission of the phone, and one
  * switch per type of notification, saved at once on the server (they apply to every device of the
- * account). On the web site, where there is no push, the page only says so.
+ * account). On the web site, where there is no push, the page says so and keeps the email
+ * switches (CHAT-03).
  */
 @Component({
   selector: 'app-notifications-page',
-  imports: [TranslocoPipe, LucideBell, UiAlert, UiButton, UiSkeleton, UiSwitch, PageHeader],
+  imports: [
+    NgTemplateOutlet,
+    TranslocoPipe,
+    LucideBell,
+    UiAlert,
+    UiButton,
+    UiSkeleton,
+    UiSwitch,
+    PageHeader,
+  ],
   template: `
     <app-page-header
       titleId="notifications-title"
@@ -59,46 +72,64 @@ type NotificationType = (typeof TYPES)[number];
 
         <div class="card">
           <h2 class="card__title">{{ 'account.notifications.types' | transloco }}</h2>
-          @switch (state()) {
-            @case ('loading') {
-              <ui-skeleton variant="line" />
-              <ui-skeleton variant="line" />
-              <ui-skeleton variant="line" />
-            }
-            @case ('error') {
-              <ui-alert type="error" data-testid="notifications-load-error">
-                {{ 'account.notifications.load-error' | transloco }}
-              </ui-alert>
-              <button ui-button variant="secondary" type="button" (click)="load()">
-                {{ 'account.listings.retry' | transloco }}
-              </button>
-            }
-            @case ('ready') {
-              @if (saveFailed()) {
-                <ui-alert type="error">{{ 'account.errors.unexpected' | transloco }}</ui-alert>
-              }
-              @if (settings(); as current) {
-                @for (type of types; track type) {
-                  <div class="setting">
-                    <ui-switch
-                      [attr.data-testid]="'notifications-' + type"
-                      [checked]="current[type]"
-                      [busy]="saving()"
-                      (checkedChange)="change(type, $event)"
-                    >
-                      {{ 'account.notifications.' + type + '.label' | transloco }}
-                    </ui-switch>
-                    <p class="setting__hint">
-                      {{ 'account.notifications.' + type + '.hint' | transloco }}
-                    </p>
-                  </div>
-                }
-              }
-            }
-          }
+          <ng-container
+            [ngTemplateOutlet]="switches"
+            [ngTemplateOutletContext]="{ $implicit: types }"
+          />
         </div>
       }
+
+      <div class="card" data-testid="notifications-emails">
+        <h2 class="card__title">{{ 'account.notifications.emails' | transloco }}</h2>
+        <ng-container
+          [ngTemplateOutlet]="switches"
+          [ngTemplateOutletContext]="{ $implicit: emailTypes }"
+        />
+      </div>
     </section>
+
+    <ng-template #switches let-list>
+      @switch (state()) {
+        @case ('loading') {
+          @for (type of list; track type) {
+            <ui-skeleton variant="line" />
+          }
+        }
+        @case ('error') {
+          <!-- Once, in the last card -->
+          @if (list === emailTypes) {
+            <ui-alert type="error" data-testid="notifications-load-error">
+              {{ 'account.notifications.load-error' | transloco }}
+            </ui-alert>
+            <button ui-button variant="secondary" type="button" (click)="load()">
+              {{ 'account.listings.retry' | transloco }}
+            </button>
+          }
+        }
+        @case ('ready') {
+          @if (saveFailed() === list) {
+            <ui-alert type="error">{{ 'account.errors.unexpected' | transloco }}</ui-alert>
+          }
+          @if (settings(); as current) {
+            @for (type of asTypes(list); track type) {
+              <div class="setting">
+                <ui-switch
+                  [attr.data-testid]="'notifications-' + type"
+                  [checked]="current[type]"
+                  [busy]="saving()"
+                  (checkedChange)="change(type, $event, list)"
+                >
+                  {{ 'account.notifications.' + type + '.label' | transloco }}
+                </ui-switch>
+                <p class="setting__hint">
+                  {{ 'account.notifications.' + type + '.hint' | transloco }}
+                </p>
+              </div>
+            }
+          }
+        }
+      }
+    </ng-template>
   `,
   styleUrl: '../profile/profile-card.css',
   styles: `
@@ -142,14 +173,17 @@ export class NotificationsPage implements OnInit {
   private readonly api = inject(NotificationsApi);
 
   protected readonly types = TYPES;
+  protected readonly emailTypes = EMAIL_TYPES;
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly settings = signal<NotificationSettings | null>(null);
   protected readonly permission = signal<PushPermission | null>(null);
   protected readonly saving = signal(false);
-  protected readonly saveFailed = signal(false);
+  /** The list of switches whose last change failed, to show the error next to it. */
+  protected readonly saveFailed = signal<readonly NotificationType[] | null>(null);
   protected readonly enabling = signal(false);
 
   ngOnInit(): void {
+    void this.load();
     if (!this.push) {
       return;
     }
@@ -157,7 +191,11 @@ export class NotificationsPage implements OnInit {
       (permission) => this.permission.set(permission),
       () => this.permission.set(null),
     );
-    void this.load();
+  }
+
+  /** The template context is untyped: the lists are always one of `TYPES` or `EMAIL_TYPES`. */
+  protected asTypes(list: unknown): readonly NotificationType[] {
+    return list as readonly NotificationType[];
   }
 
   protected async load(): Promise<void> {
@@ -185,19 +223,23 @@ export class NotificationsPage implements OnInit {
   }
 
   /** Saved at once; the switch goes back when the server refuses. */
-  protected async change(type: NotificationType, value: boolean): Promise<void> {
+  protected async change(
+    type: NotificationType,
+    value: boolean,
+    list: readonly NotificationType[],
+  ): Promise<void> {
     const previous = this.settings();
     if (!previous) {
       return;
     }
     this.settings.set({ ...previous, [type]: value });
     this.saving.set(true);
-    this.saveFailed.set(false);
+    this.saveFailed.set(null);
     try {
       this.settings.set(await this.api.save({ ...previous, [type]: value }));
     } catch {
       this.settings.set(previous);
-      this.saveFailed.set(true);
+      this.saveFailed.set(list);
     } finally {
       this.saving.set(false);
     }
