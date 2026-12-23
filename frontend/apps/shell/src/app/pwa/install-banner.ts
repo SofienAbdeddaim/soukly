@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { LucideShare } from '@lucide/angular';
 import { UiButton } from '@soukly/ui';
 import { filter, map } from 'rxjs';
 import { InstallPrompt } from './install-prompt';
@@ -10,6 +11,7 @@ import { InstallPrompt } from './install-prompt';
 const TEXTS = {
   prompt: 'install.text',
   ios: 'install.ios-text',
+  'ios-chrome': 'install.ios-chrome-text',
   'in-app': 'install.in-app-text',
   manual: 'install.manual-text',
 } as const;
@@ -20,17 +22,18 @@ const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
 /**
  * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on phones, in
  * the bottom corner on wide tablets, from the first visit; never on a computer (InstallPrompt). On Chromium, "Install" opens the browser's
- * dialog; otherwise the card says where the command is: the Share menu on iPhone and iPad, the
+ * dialog; otherwise the card says where the command is: the Share menu on iPhone and iPad (in the
+ * address bar at the top in Chrome there), the
  * browser menu on other phones, "Open in browser" inside the Facebook and Instagram apps.
  */
 @Component({
   selector: 'app-install-banner',
-  imports: [TranslocoPipe, UiButton],
+  imports: [TranslocoPipe, UiButton, LucideShare],
   template: `
     @if (mode(); as mode) {
       <section
         aria-labelledby="install-banner-title"
-        class="fixed inset-x-3 bottom-20 z-20 flex gap-3 rounded-lg border border-border bg-surface p-4 shadow-overlay md:inset-x-auto md:end-4 md:bottom-4 md:w-96"
+        class="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 flex gap-3 rounded-lg border border-border bg-surface p-4 shadow-overlay md:inset-x-auto md:end-4 md:bottom-4 md:w-96"
         data-testid="install-banner"
       >
         <img src="/icons/icon-192.png" alt="" width="48" height="48" class="size-12 rounded-md" />
@@ -39,6 +42,15 @@ const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
             {{ 'install.title' | transloco }}
           </h2>
           <p class="m-0 text-sm text-text-muted">
+            @if (mode === 'ios' || mode === 'ios-chrome') {
+              <svg
+                lucideShare
+                [size]="16"
+                class="me-1 inline-block align-text-bottom text-text"
+                aria-hidden="true"
+                data-testid="install-share-icon"
+              ></svg>
+            }
             {{ texts[mode] | transloco }}
           </p>
           <div class="flex flex-wrap gap-2">

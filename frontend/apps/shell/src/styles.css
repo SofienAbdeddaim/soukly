@@ -4,3 +4,8 @@
 
 @source './app';
 @source '../../../libs/layout/src';
+
+/* viewport-fit=cover (index.html): keeps the page clear of the notch in landscape on iPhone. */
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}

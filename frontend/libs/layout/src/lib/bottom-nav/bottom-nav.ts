@@ -16,6 +16,9 @@ import { UnreadBadge } from '../messages-link/unread-badge';
  * Bottom navigation bar below 768px, as on mockup A mobile. "Post" is highlighted.
  * "Favourites" is hidden while no V1 ticket covers favourites. "Messages" (CHAT-04) carries the
  * count of the conversations with unread messages.
+ * It reaches the bottom edge of the screen and pads itself above the iPhone home indicator
+ * (safe-area inset, with viewport-fit=cover), on its own compositing layer (transform-gpu) so that
+ * it stays put while Safari and Chrome on iPhone hide and show their toolbars during a scroll.
  */
 @Component({
   selector: 'app-bottom-nav',
@@ -34,7 +37,7 @@ import { UnreadBadge } from '../messages-link/unread-badge';
   template: `
     <nav
       [attr.aria-label]="'bottom-nav.label' | transloco"
-      class="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-surface md:hidden"
+      class="fixed inset-x-0 bottom-0 z-10 transform-gpu border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       data-testid="bottom-nav"
     >
       <ul class="m-0 grid list-none grid-cols-5 p-0">

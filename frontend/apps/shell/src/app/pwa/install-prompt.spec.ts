@@ -170,6 +170,14 @@ describe('InstallPrompt', () => {
     expect(create().mode()).toBe('ios');
   });
 
+  it('points to the Share button of the address bar in Chrome on iPhone', () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1',
+    );
+
+    expect(create().mode()).toBe('ios-chrome');
+  });
+
   it('offers nothing when Soukly already runs as an installed app', () => {
     chromeOnAndroid();
     Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });

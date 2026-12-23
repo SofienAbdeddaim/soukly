@@ -1,5 +1,5 @@
 import { computed, DOCUMENT, inject, Injectable, signal } from '@angular/core';
-import { isHandheld, isInAppBrowser, isIos, isMobile } from './device';
+import { isHandheld, isInAppBrowser, isIos, isIosChrome, isMobile } from './device';
 import { takeEarlyInstallEvent } from './install-event';
 
 /** localStorage keys of the install banner (MOB-01). No personal data: a flag and a date. */
@@ -20,13 +20,15 @@ export interface BeforeInstallPromptEvent extends Event {
 
 /**
  * - `prompt`: the browser can show its own install dialog (Chromium);
- * - `ios`: iPhone or iPad, where the only way is "Share, then Add to Home Screen";
+ * - `ios`: iPhone or iPad, where the only way is "Share, then Add to Home Screen" (no browser
+ *   there lets a page open an install dialog, so there is never an "Install" button);
+ * - `ios-chrome`: the same in Chrome on iPhone or iPad, whose Share button is in the address bar;
  * - `in-app`: the built-in browser of Facebook or Instagram, which cannot install: open the page
  *   in the phone's browser first;
  * - `manual`: another phone browser that gave no install dialog (yet): its menu has the command;
  * - `null`: nothing to offer (a computer, even one whose browser can install, or already installed).
  */
-export type InstallMode = 'prompt' | 'ios' | 'in-app' | 'manual' | null;
+export type InstallMode = 'prompt' | 'ios' | 'ios-chrome' | 'in-app' | 'manual' | null;
 
 /**
  * Whether to offer installing Soukly on the home screen, and how: on a phone from the first
@@ -139,7 +141,7 @@ export function fallbackMode(navigator: Navigator | undefined): InstallMode {
     return 'in-app';
   }
   if (isIos(navigator)) {
-    return 'ios';
+    return isIosChrome(navigator) ? 'ios-chrome' : 'ios';
   }
   return isMobile(navigator) ? 'manual' : null;
 }

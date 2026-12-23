@@ -85,6 +85,24 @@ test.describe('install banner', () => {
     });
   });
 
+  test.describe('in Chrome on iPhone', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1',
+    });
+
+    test('points to the Share button of the address bar', async ({ page }) => {
+      await page.goto('/fr');
+      await expect(page.getByTestId('catalog-home')).toBeVisible();
+
+      const banner = page.getByTestId('install-banner');
+      await expect(banner).toContainText(
+        "Touchez l'icône « Partager » dans la barre d'adresse en haut, puis « Sur l'écran d'accueil ».",
+      );
+      await expect(banner.getByRole('button')).toHaveText(['Plus tard']);
+    });
+  });
+
   test.describe('on an Android phone', () => {
     test.use({
       userAgent:
