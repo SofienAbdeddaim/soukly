@@ -61,26 +61,9 @@ test.describe('install banner', () => {
     });
   }
 
-  test('a first visitor is offered the install, and "Plus tard" hides it', async ({ page }) => {
+  test('a computer never gets the banner, even when its browser can install', async ({ page }) => {
     await page.goto('/fr');
     await expect(page.getByTestId('catalog-home')).toBeVisible();
-    await browserCanInstall(page);
-
-    const banner = page.getByTestId('install-banner');
-    await expect(banner).toBeVisible();
-    await expect(banner.getByRole('heading')).toHaveText("Installez l'application Soukly");
-    await expect(banner.getByRole('button', { name: 'Installer' })).toBeVisible();
-
-    await banner.getByRole('button', { name: 'Plus tard' }).click();
-
-    await expect(banner).toBeHidden();
-    expect(await page.evaluate(() => localStorage.getItem('soukly.install.snoozed-at'))).not.toBe(
-      null,
-    );
-  });
-
-  test('the banner stays out of the publish form', async ({ page }) => {
-    await page.goto('/fr/publish/new');
     await browserCanInstall(page);
 
     await expect(page.getByTestId('install-banner')).toBeHidden();
@@ -120,6 +103,31 @@ test.describe('install banner', () => {
 
       await browserCanInstall(page);
       await expect(banner.getByRole('button', { name: 'Installer' })).toBeVisible();
+    });
+
+    test('a first visitor is offered the install, and "Plus tard" hides it', async ({ page }) => {
+      await page.goto('/fr');
+      await expect(page.getByTestId('catalog-home')).toBeVisible();
+      await browserCanInstall(page);
+
+      const banner = page.getByTestId('install-banner');
+      await expect(banner).toBeVisible();
+      await expect(banner.getByRole('heading')).toHaveText("Installez l'application Soukly");
+      await expect(banner.getByRole('button', { name: 'Installer' })).toBeVisible();
+
+      await banner.getByRole('button', { name: 'Plus tard' }).click();
+
+      await expect(banner).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('soukly.install.snoozed-at'))).not.toBe(
+        null,
+      );
+    });
+
+    test('the banner stays out of the publish form', async ({ page }) => {
+      await page.goto('/fr/publish/new');
+      await browserCanInstall(page);
+
+      await expect(page.getByTestId('install-banner')).toBeHidden();
     });
   });
 
