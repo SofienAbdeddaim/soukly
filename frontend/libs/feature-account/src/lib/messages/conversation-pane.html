@@ -23,7 +23,8 @@
     {{ 'account.listings.retry' | transloco }}
   </button>
 </div>
-} @case ('ready') { @if (conversation(); as conversation) {
+} @case ('ready') { @if (conversation(); as conversation) { @let name =
+conversation.counterpart.displayName ?? ('account.messages.deleted-member' | transloco);
 <header class="pane__header">
   @if (standalone()) {
   <a
@@ -38,11 +39,65 @@
   }
   <div class="pane__who">
     <h2 class="pane__name" id="conversation-title" data-testid="conversation-name">
-      {{ conversation.counterpart.displayName ?? ('account.messages.deleted-member' | transloco) }}
+      <bdi>{{ name }}</bdi>
     </h2>
     <p class="pane__role">{{ 'account.messages.counterpart.' + conversation.role | transloco }}</p>
   </div>
+  <button
+    type="button"
+    class="pane__menu"
+    data-testid="conversation-menu"
+    [cdkMenuTriggerFor]="menu"
+    [disabled]="acting()"
+    [attr.aria-label]="'account.messages.menu.label' | transloco"
+  >
+    <svg lucideEllipsisVertical [size]="22" aria-hidden="true"></svg>
+  </button>
+  <ng-template #menu>
+    <div class="menu" cdkMenu data-testid="conversation-menu-panel">
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        data-testid="menu-archive"
+        (cdkMenuItemTriggered)="archive(!conversation.archived)"
+      >
+        <svg lucideArchive [size]="18" aria-hidden="true"></svg>
+        {{ 'account.messages.menu.' + (conversation.archived ? 'unarchive' : 'archive') | transloco
+        }}
+      </button>
+      @if (conversation.closed !== 'account-deleted') {
+      <button
+        type="button"
+        class="menu__item"
+        cdkMenuItem
+        data-testid="menu-block"
+        (cdkMenuItemTriggered)="block(!conversation.blockedByMe)"
+      >
+        <svg lucideBan [size]="18" aria-hidden="true"></svg>
+        {{ 'account.messages.menu.' + (conversation.blockedByMe ? 'unblock' : 'block') | transloco
+        }}
+      </button>
+      }
+      <button
+        type="button"
+        class="menu__item menu__item--danger"
+        cdkMenuItem
+        data-testid="menu-report"
+        (cdkMenuItemTriggered)="report(name)"
+      >
+        <svg lucideFlag [size]="18" aria-hidden="true"></svg>
+        {{ 'account.messages.menu.report' | transloco }}
+      </button>
+    </div>
+  </ng-template>
 </header>
+
+@if (actionFailed()) {
+<ui-alert type="error" class="pane__alert" data-testid="conversation-action-error">
+  {{ 'account.messages.action-error' | transloco }}
+</ui-alert>
+}
 
 <a
   class="listing"
@@ -55,8 +110,8 @@
   <span class="listing__photo" aria-hidden="true"></span>
   }
   <span class="listing__text">
-    <span class="listing__title">{{ conversation.listing.title }}</span>
-    <span class="listing__price"> {{ price() ?? ('account.messages.on-quote' | transloco) }} </span>
+    <span class="listing__title" dir="auto">{{ conversation.listing.title }}</span>
+    <span class="listing__price">{{ price() ?? ('account.messages.on-quote' | transloco) }}</span>
   </span>
   <span class="listing__link">{{ 'account.messages.view-listing' | transloco }}</span>
 </a>
@@ -89,7 +144,7 @@
     [class.bubble--mine]="message.sentByMe"
     [attr.data-testid]="message.sentByMe ? 'message-mine' : 'message-theirs'"
   >
-    <p class="bubble__body">{{ message.body }}</p>
+    <p class="bubble__body" dir="auto">{{ message.body }}</p>
     <p class="bubble__meta">
       <span class="ui-visually-hidden">
         {{ (message.sentByMe ? 'account.messages.sent-by-me' : 'account.messages.sent-by-them') |
@@ -108,6 +163,24 @@
   <span>{{ 'account.messages.safety' | transloco }}</span>
 </p>
 
+@if (conversation.closed; as closed) { @let blockedByMe = closed === 'blocked' &&
+conversation.blockedByMe;
+<div class="closed" data-testid="conversation-closed" #end>
+  <p>{{ 'account.messages.closed.' + (blockedByMe ? 'blocked-by-me' : closed) | transloco }}</p>
+  @if (blockedByMe) {
+  <button
+    ui-button
+    variant="secondary"
+    type="button"
+    data-testid="conversation-unblock"
+    [disabled]="acting()"
+    (click)="block(false)"
+  >
+    {{ 'account.messages.menu.unblock' | transloco }}
+  </button>
+  }
+</div>
+} @else {
 <form class="composer" novalidate (submit)="$event.preventDefault(); send()" #end>
   @if (sendError(); as error) {
   <ui-alert type="error" class="composer__error" data-testid="composer-error">
@@ -139,4 +212,4 @@
     </button>
   </div>
 </form>
-} } }
+} } } }

@@ -1,7 +1,7 @@
 ---
 title: Politique de confidentialité
-version: 2026-11-10
-effectiveDate: 2026-11-10
+version: 2026-12-23
+effectiveDate: 2026-12-23
 draft: true
 ---
 
@@ -22,6 +22,13 @@ Ces données servent à faire fonctionner votre compte, à publier vos annonces,
 - Un compte supprimé disparaît tout de suite ; ses données sont effacées définitivement 30 jours plus tard.
 - Les sauvegardes de la base de données sont conservées 7 jours.
 - [Autres durées à compléter après relecture juridique.]
+
+## Messages {#messages}
+
+- Les messages que vous échangez avec un autre membre au sujet d'une annonce sont conservés pour que vous puissiez relire la conversation. Votre adresse email et votre numéro de téléphone n'y sont jamais montrés ; seul votre nom affiché l'est.
+- Une conversation sans nouveau message pendant 12 mois est effacée avec ses messages. Les conversations d'un compte supprimé sont fermées tout de suite et effacées 30 jours plus tard.
+- Si vous signalez un membre, notre équipe peut lire la conversation concernée pour traiter le signalement. Un blocage ou un signalement n'est pas montré à l'autre membre.
+- Une notification sur votre téléphone ou un email peut vous prévenir d'un nouveau message, avec son début ; vous pouvez les désactiver dans vos notifications.
 
 ## Partage avec Facebook et Instagram {#social-networks}
 

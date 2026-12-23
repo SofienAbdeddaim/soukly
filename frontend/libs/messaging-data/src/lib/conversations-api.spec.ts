@@ -43,4 +43,18 @@ describe('ConversationsApi', () => {
     http.expectOne('/api/conversations/unread-count').flush({ conversations: 3 });
     expect(await count).toBe(3);
   });
+
+  it('archives, blocks and reports a conversation (CHAT-05)', () => {
+    void api.archive('c1', true);
+    expect(http.expectOne('/api/conversations/c1/archive').request.method).toBe('POST');
+    void api.archive('c1', false);
+    expect(http.expectOne('/api/conversations/c1/archive').request.method).toBe('DELETE');
+    void api.block('c1', true);
+    expect(http.expectOne('/api/conversations/c1/block').request.method).toBe('POST');
+    void api.block('c1', false);
+    expect(http.expectOne('/api/conversations/c1/block').request.method).toBe('DELETE');
+    void api.report('c1', 'SCAM', true);
+    const report = http.expectOne('/api/conversations/c1/report');
+    expect(report.request.body).toEqual({ reason: 'SCAM', block: true });
+  });
 });

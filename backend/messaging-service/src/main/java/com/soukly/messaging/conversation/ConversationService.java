@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,9 +16,14 @@ import com.soukly.messaging.directory.ListingDirectory;
 import com.soukly.messaging.directory.ListingSummary;
 import com.soukly.messaging.directory.MemberDirectory;
 
-/** Conversations between a buyer and the seller of a listing, and their messages (CHAT-01). */
+/**
+ * Conversations between a buyer and the seller of a listing, and their messages (CHAT-01); archive, block and report
+ * (CHAT-05).
+ */
 @Service
 public class ConversationService {
+
+    private static final Logger log = LoggerFactory.getLogger(ConversationService.class);
 
     private final ConversationRepository repository;
     private final ConversationLimits limits;
@@ -45,7 +52,8 @@ public class ConversationService {
      * Writes to the seller of a listing: starts the conversation of {@code buyerId} about it, or adds to the one that
      * exists.
      *
-     * @throws ConversationRefusedException unknown listing, own listing, listing not online
+     * @throws ConversationRefusedException unknown listing, own listing, listing not online, a block between the two
+     *                                      members, a closed conversation
      * @throws LimitReachedException        too many conversations started or messages sent
      */
     @Transactional
@@ -63,12 +71,16 @@ public class ConversationService {
             if (!listing.online()) {
                 throw new ConversationRefusedException(Reason.LISTING_NOT_ONLINE);
             }
+            if (repository.blockedBetween(buyerId, listing.sellerId())) {
+                throw new ConversationRefusedException(Reason.BLOCKED);
+            }
             limits.checkNewConversation(buyerId);
             limits.checkMessage(buyerId);
             repository.insert(UUID.randomUUID(), buyerId, listing, clock.instant());
             // Created by this request, or by a concurrent one of the same buyer that held the lock first
             conversation = repository.findForUpdate(listingId, buyerId).orElseThrow();
         } else {
+            checkOpen(conversation);
             limits.checkMessage(buyerId);
         }
         Message message = repository.addMessage(conversation, buyerId, body, clock.instant());
@@ -79,6 +91,7 @@ public class ConversationService {
 
     /**
      * @throws ConversationNotFoundException unknown, or the caller is not part of it
+     * @throws ConversationRefusedException a block between the two members, a closed conversation
      * @throws LimitReachedException         too many messages sent
      */
     @Transactional
@@ -86,6 +99,7 @@ public class ConversationService {
         String body = MessageBodies.normalize(rawBody, properties.limits().maxMessageLength());
         repository.lockMember(senderId);
         Conversation conversation = member(repository.findForUpdate(conversationId).orElse(null), senderId);
+        checkOpen(conversation);
         limits.checkMessage(senderId);
         Message message = repository.addMessage(conversation, senderId, body, clock.instant());
         events.publishEvent(new ConversationEvents.MessageAdded(conversation, message));
@@ -151,6 +165,71 @@ public class ConversationService {
     @Transactional(readOnly = true)
     public int unreadConversations(UUID userId) {
         return repository.unreadConversations(userId);
+    }
+
+    /**
+     * Archives the conversation for the caller, or brings it back ({@code archived} false). A new message brings it
+     * back on its own.
+     *
+     * @throws ConversationNotFoundException unknown, or the caller is not part of it
+     */
+    @Transactional
+    public ConversationResponse archive(UUID userId, UUID conversationId, boolean archived) {
+        Conversation conversation = member(repository.find(conversationId).orElse(null), userId);
+        repository.setArchived(conversationId, conversation.roleOf(userId), archived);
+        return view(repository.find(conversationId).orElseThrow(), userId);
+    }
+
+    /**
+     * Blocks the other member of the conversation, or lifts the block ({@code blocked} false): no message between them
+     * in any conversation while it lasts. The blocked member is not told; their messages are refused.
+     *
+     * @throws ConversationNotFoundException unknown, or the caller is not part of it
+     */
+    @Transactional
+    public ConversationResponse block(UUID userId, UUID conversationId, boolean blocked) {
+        Conversation conversation = member(repository.find(conversationId).orElse(null), userId);
+        UUID other = conversation.counterpartOf(userId);
+        if (blocked) {
+            repository.block(userId, other, clock.instant());
+        } else {
+            repository.unblock(userId, other);
+        }
+        return view(repository.find(conversationId).orElseThrow(), userId);
+    }
+
+    /** What a member reports about a conversation. */
+    public enum ReportReason {
+        SPAM, SCAM, ABUSE, OTHER
+    }
+
+    /**
+     * Reports the other member of the conversation to the moderation; {@code block} also blocks them. One report per
+     * member and conversation: a new one replaces the reason.
+     *
+     * @throws ConversationNotFoundException unknown, or the caller is not part of it
+     */
+    @Transactional
+    public ConversationResponse report(UUID userId, UUID conversationId, ReportReason reason, boolean block) {
+        Conversation conversation = member(repository.find(conversationId).orElse(null), userId);
+        UUID other = conversation.counterpartOf(userId);
+        repository.report(conversationId, userId, other, reason.name(), clock.instant());
+        if (block) {
+            repository.block(userId, other, clock.instant());
+        }
+        // Ids only: the moderation reads the conversation itself
+        log.info("Conversation {} reported for {}", conversationId, reason);
+        return view(repository.find(conversationId).orElseThrow(), userId);
+    }
+
+    private static void checkOpen(Conversation conversation) {
+        Closure closure = conversation.closure();
+        if (closure == Closure.BLOCKED) {
+            throw new ConversationRefusedException(Reason.BLOCKED);
+        }
+        if (closure != null) {
+            throw new ConversationRefusedException(Reason.CONVERSATION_CLOSED);
+        }
     }
 
     private ConversationResponse view(Conversation conversation, UUID userId) {

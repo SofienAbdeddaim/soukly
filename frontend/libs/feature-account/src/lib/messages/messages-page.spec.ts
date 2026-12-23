@@ -39,6 +39,9 @@ function conversation(id: string, overrides: Partial<ConversationView> = {}): Co
     },
     unreadCount: 0,
     createdAt: '2026-12-20T10:00:00Z',
+    archived: false,
+    closed: null,
+    blockedByMe: false,
     ...overrides,
   };
 }
@@ -351,5 +354,115 @@ describe('MessagesPage', () => {
     expect(query('conversation-name')?.textContent).toContain('عضو محذوف');
     expect(query('conversation-safety')?.textContent).toContain('التقوا في مكان عام');
     expect(query('composer-input')?.getAttribute('placeholder')).toBe('رسالتك');
+  });
+
+  describe('safety (CHAT-05)', () => {
+    /** Opens the menu of the conversation and picks an item. */
+    async function pick(
+      query: (testId: string) => HTMLElement | null,
+      render: () => Promise<void>,
+      item: string,
+    ) {
+      query('conversation-menu')?.click();
+      await render();
+      (document.querySelector(`[data-testid=${item}]`) as HTMLElement).click();
+      await render();
+    }
+
+    afterEach(() =>
+      document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove()),
+    );
+
+    it('blocks the other member: the composer gives way to a banner that unblocks', async () => {
+      const { http, query, render } = await setup('/c1', { desktop: true });
+      inbox(http, [conversation('c1')]);
+      open(http, conversation('c1'), [message('m1')]);
+      await render();
+
+      await pick(query, render, 'menu-block');
+      http
+        .expectOne({ method: 'POST', url: '/api/conversations/c1/block' })
+        .flush(conversation('c1', { closed: 'blocked', blockedByMe: true }));
+      await render();
+
+      expect(query('composer-input')).toBeNull();
+      expect(query('conversation-closed')?.textContent).toContain('Vous avez bloqué ce membre');
+      (query('conversation-unblock') as HTMLButtonElement).click();
+      http
+        .expectOne({ method: 'DELETE', url: '/api/conversations/c1/block' })
+        .flush(conversation('c1'));
+      await render();
+      expect(query('composer-input')).not.toBeNull();
+    });
+
+    it('reports the other member with a reason, and blocks them by default', async () => {
+      const { http, query, render } = await setup('/c1');
+      inbox(http, [conversation('c1')]);
+      open(http, conversation('c1'), [message('m1')]);
+      await render();
+
+      await pick(query, render, 'menu-report');
+      const dialog = document.querySelector('[data-testid=report-dialog]') as HTMLElement;
+      expect(dialog.querySelector('h2')?.textContent).toContain('Karim B.');
+      const confirm = dialog.querySelector('[data-testid=report-confirm]') as HTMLButtonElement;
+      expect(confirm.disabled).toBe(true);
+      (dialog.querySelector('[data-testid=report-reason-SCAM]') as HTMLInputElement).click();
+      await render();
+      confirm.click();
+      await render();
+
+      const report = http.expectOne({ method: 'POST', url: '/api/conversations/c1/report' });
+      expect(report.request.body).toEqual({ reason: 'SCAM', block: true });
+      report.flush(conversation('c1', { closed: 'blocked', blockedByMe: true }));
+      await render();
+      expect(query('conversation-closed')).not.toBeNull();
+    });
+
+    it('archives the conversation and goes back to the inbox, where it left the box', async () => {
+      const { http, query, render } = await setup('/c1', { desktop: true });
+      inbox(http, [conversation('c1'), conversation('c2')]);
+      open(http, conversation('c1'), [message('m1')]);
+      await render();
+
+      await pick(query, render, 'menu-archive');
+      http
+        .expectOne({ method: 'POST', url: '/api/conversations/c1/archive' })
+        .flush(conversation('c1', { archived: true }));
+      await render();
+
+      expect(query('inbox-row-c1')).toBeNull();
+      expect(query('inbox-row-c2')).not.toBeNull();
+      expect(query('messages-none')).not.toBeNull();
+    });
+
+    it('says why a conversation is closed and keeps it readable', async () => {
+      const { http, query, all, render } = await setup('/c1');
+      const closed = conversation('c1', { closed: 'listing-removed' });
+      inbox(http, [closed]);
+      open(http, closed, [message('m1')]);
+      await render();
+
+      expect(all('message-theirs')).toHaveLength(1);
+      expect(query('composer-input')).toBeNull();
+      expect(query('conversation-closed')?.textContent).toContain("n'est plus en ligne");
+    });
+
+    it('shows a removed listing in the inbox, and lists the archived conversations', async () => {
+      const { http, query, element, render } = await setup('');
+      inbox(http, [conversation('c1', { closed: 'listing-removed' })]);
+      await render();
+      expect(text(query('inbox-row-c1') as HTMLElement)).toContain(
+        'Annonce retirée · Peugeot 208 Allure 2019',
+      );
+
+      const archived = [...element().querySelectorAll('[data-testid=inbox-boxes] button')].find(
+        (button) => button.textContent?.includes('Archivées'),
+      ) as HTMLButtonElement;
+      archived.click();
+      await render();
+      inbox(http, [], 'archived');
+      await render();
+      expect(query('inbox-empty')?.textContent).toContain('Aucune conversation archivée');
+    });
   });
 });

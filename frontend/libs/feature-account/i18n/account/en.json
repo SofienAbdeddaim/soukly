@@ -591,12 +591,14 @@
       "label": "Conversations to show",
       "all": "All",
       "buying": "Buying",
-      "selling": "Selling"
+      "selling": "Selling",
+      "archived": "Archived"
     },
     "empty": {
       "all": "No messages yet. Write to a seller from a listing.",
       "buying": "You haven't written to any seller.",
-      "selling": "No buyer has written to you yet."
+      "selling": "No buyer has written to you yet.",
+      "archived": "No archived conversation."
     },
     "role": {
       "BUYER": "You're buying",
@@ -626,7 +628,43 @@
       "limit": "You've sent a lot of messages. Try again in {{minutes}} min.",
       "listing-not-online": "This listing is no longer online.",
       "own-listing": "This is your listing.",
-      "unexpected": "The message wasn't sent. Try again."
+      "unexpected": "The message wasn't sent. Try again.",
+      "blocked": "You can no longer write to this member.",
+      "conversation-closed": "This conversation is closed."
+    },
+    "listing-removed": "Listing removed",
+    "menu": {
+      "label": "Conversation options",
+      "archive": "Archive",
+      "unarchive": "Move back to inbox",
+      "block": "Block this member",
+      "unblock": "Unblock this member",
+      "report": "Report"
+    },
+    "action-error": "That didn't work. Try again.",
+    "archived": "Conversation archived.",
+    "blocked": "Member blocked: they can no longer write to you.",
+    "unblocked": "Member unblocked.",
+    "reported": "Thank you, our team will look into this report.",
+    "closed": {
+      "account-deleted": "This member deleted their account: the conversation is closed.",
+      "blocked": "You can no longer write to this member.",
+      "blocked-by-me": "You blocked this member: no messages go between you.",
+      "listing-removed": "This listing is no longer online: the conversation is closed."
+    },
+    "report": {
+      "title": "Report {{name}}",
+      "legend": "What is happening?",
+      "reasons": {
+        "SCAM": "Scam or suspicious payment request",
+        "SPAM": "Advertising or repeated messages",
+        "ABUSE": "Insults or threats",
+        "OTHER": "Something else"
+      },
+      "block": "Also block this member",
+      "hint": "The member is not told. Our team will be able to read this conversation.",
+      "confirm": "Report",
+      "cancel": "Cancel"
     }
   }
 }

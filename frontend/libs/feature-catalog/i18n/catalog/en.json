@@ -208,7 +208,9 @@
       "limit": "You've sent a lot of messages. Try again in {{minutes}} min.",
       "listing-not-online": "This listing is no longer online.",
       "own-listing": "This is your listing.",
-      "unexpected": "The message wasn't sent. Try again."
+      "unexpected": "The message wasn't sent. Try again.",
+      "blocked": "You can no longer write to this seller.",
+      "conversation-closed": "This conversation is closed."
     }
   }
 }

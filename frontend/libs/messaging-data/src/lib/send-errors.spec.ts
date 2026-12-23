@@ -26,6 +26,10 @@ describe('sendErrorOf', () => {
       code: 'listing-not-online',
     });
     expect(sendErrorOf(problem('own-listing', 409))).toEqual({ code: 'own-listing' });
+    expect(sendErrorOf(problem('blocked', 409))).toEqual({ code: 'blocked' });
+    expect(sendErrorOf(problem('conversation-closed', 409))).toEqual({
+      code: 'conversation-closed',
+    });
   });
 
   it('treats anything else as unexpected', () => {

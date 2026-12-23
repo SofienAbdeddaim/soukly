@@ -210,3 +210,57 @@ test.describe('messages, desktop (1280px)', () => {
     await expect(buttons.nth(1)).toHaveText('Afficher le numéro');
   });
 });
+
+test.describe('messages, safety (CHAT-05)', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('report with a reason blocks the member, then unblock opens the composer', async ({
+    page,
+  }) => {
+    const api = await fakeBackEnd(page);
+    await page.goto(`/fr/account/messages/${KARIM_ID}`);
+
+    await page.getByTestId('conversation-menu').click();
+    await page.getByTestId('menu-report').click();
+    const dialog = page.getByTestId('report-dialog');
+    await expect(dialog.getByRole('heading')).toContainText('Signaler');
+    await expectNoSeriousA11yViolations(page);
+    await dialog.getByLabel('Arnaque ou demande de paiement suspecte').check();
+    await expect(dialog.getByTestId('report-block')).toBeChecked();
+    await dialog.getByTestId('report-confirm').click();
+
+    await expect(page.getByTestId('conversation-closed')).toContainText(
+      'Vous avez bloqué ce membre',
+    );
+    await expect(page.getByTestId('composer-input')).toHaveCount(0);
+    expect(api.reports).toEqual([{ conversationId: KARIM_ID, reason: 'SCAM', block: true }]);
+
+    await page.getByTestId('conversation-unblock').click();
+    await expect(page.getByTestId('composer-input')).toBeVisible();
+  });
+
+  test('archive: the conversation leaves the inbox for the archived box', async ({ page }) => {
+    await fakeBackEnd(page);
+    await page.goto(`/fr/account/messages/${AMEL_ID}`);
+
+    await page.getByTestId('conversation-menu').click();
+    await page.getByTestId('menu-archive').click();
+    await expect(page).toHaveURL('/fr/account/messages');
+    await expect(page.getByTestId(`inbox-row-${AMEL_ID}`)).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'Archivées' }).click();
+    await expect(page.getByTestId(`inbox-row-${AMEL_ID}`)).toBeVisible();
+  });
+
+  test('a deleted account: readable, closed, no block in the menu', async ({ page }) => {
+    await fakeBackEnd(page);
+    await page.goto(`/fr/account/messages/${DELETED_ID}`);
+
+    await expect(page.getByTestId('conversation-name')).toHaveText('Membre supprimé');
+    await expect(page.getByTestId('message-mine')).toContainText('Merci, bonne journée.');
+    await expect(page.getByTestId('conversation-closed')).toContainText('supprimé son compte');
+    await page.getByTestId('conversation-menu').click();
+    await expect(page.getByTestId('menu-report')).toBeVisible();
+    await expect(page.getByTestId('menu-block')).toHaveCount(0);
+  });
+});

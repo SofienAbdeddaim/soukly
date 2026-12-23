@@ -591,12 +591,14 @@
       "label": "Conversations à afficher",
       "all": "Tous",
       "buying": "J'achète",
-      "selling": "Je vends"
+      "selling": "Je vends",
+      "archived": "Archivées"
     },
     "empty": {
       "all": "Aucun message pour l'instant. Écrivez à un vendeur depuis une annonce.",
       "buying": "Vous n'avez écrit à aucun vendeur.",
-      "selling": "Aucun acheteur ne vous a encore écrit."
+      "selling": "Aucun acheteur ne vous a encore écrit.",
+      "archived": "Aucune conversation archivée."
     },
     "role": {
       "BUYER": "Vous achetez",
@@ -626,7 +628,43 @@
       "limit": "Vous avez envoyé beaucoup de messages. Réessayez dans {{minutes}} min.",
       "listing-not-online": "Cette annonce n'est plus en ligne.",
       "own-listing": "C'est votre annonce.",
-      "unexpected": "Le message n'est pas parti. Réessayez."
+      "unexpected": "Le message n'est pas parti. Réessayez.",
+      "blocked": "Vous ne pouvez plus écrire à ce membre.",
+      "conversation-closed": "Cette conversation est fermée."
+    },
+    "listing-removed": "Annonce retirée",
+    "menu": {
+      "label": "Options de la conversation",
+      "archive": "Archiver",
+      "unarchive": "Remettre dans la boîte",
+      "block": "Bloquer ce membre",
+      "unblock": "Débloquer ce membre",
+      "report": "Signaler"
+    },
+    "action-error": "L'action n'a pas abouti. Réessayez.",
+    "archived": "Conversation archivée.",
+    "blocked": "Membre bloqué : il ne peut plus vous écrire.",
+    "unblocked": "Membre débloqué.",
+    "reported": "Merci, notre équipe va examiner ce signalement.",
+    "closed": {
+      "account-deleted": "Ce membre a supprimé son compte : la conversation est fermée.",
+      "blocked": "Vous ne pouvez plus écrire à ce membre.",
+      "blocked-by-me": "Vous avez bloqué ce membre : aucun message ne passe entre vous.",
+      "listing-removed": "Cette annonce n'est plus en ligne : la conversation est fermée."
+    },
+    "report": {
+      "title": "Signaler {{name}}",
+      "legend": "Que se passe-t-il ?",
+      "reasons": {
+        "SCAM": "Arnaque ou demande de paiement suspecte",
+        "SPAM": "Messages publicitaires ou répétés",
+        "ABUSE": "Propos insultants ou menaçants",
+        "OTHER": "Autre chose"
+      },
+      "block": "Bloquer aussi ce membre",
+      "hint": "Le membre n'est pas prévenu. Notre équipe pourra lire cette conversation.",
+      "confirm": "Signaler",
+      "cancel": "Annuler"
     }
   }
 }
