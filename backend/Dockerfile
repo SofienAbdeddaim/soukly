@@ -1,4 +1,4 @@
-# Image of one Java service (DEP-01), shared by the 4 services. Build context: backend/.
+# Image of one Java service (DEP-01), shared by the 5 services. Build context: backend/.
 #
 #   docker build -f backend/Dockerfile --build-arg SERVICE=listing-service \
 #     --build-arg EXTRA_PACKAGES=libvips-tools --build-arg SERVICE_PORT=8082 \
@@ -10,7 +10,7 @@
 # ---- Build: compile the service and split its jar into layers ----
 FROM eclipse-temurin:21.0.12.1_1-jdk-noble@sha256:b468c3fc688b14450571494f588bd939378e7fd542ed5a73f8efc13f17872a87 AS build
 
-# Maven module to package: gateway, user-service, listing-service or social-publisher.
+# Maven module to package: gateway, user-service, listing-service, social-publisher or messaging-service.
 ARG SERVICE
 # Optional Maven Central mirror (for example behind a corporate proxy); empty = Maven Central.
 ARG MAVEN_MIRROR_URL=""
@@ -44,7 +44,7 @@ FROM eclipse-temurin:21.0.12.1_1-jre-noble@sha256:000fd431958bc81a24abe1e8e5f0f0
 
 # Space-separated apt packages needed at runtime (libvips-tools for listing-service and social-publisher).
 ARG EXTRA_PACKAGES=""
-# Port the service listens on (8080 to 8083), documented by EXPOSE.
+# Port the service listens on (8080 to 8084), documented by EXPOSE.
 ARG SERVICE_PORT=8080
 
 # EXTRA_PACKAGES is split on purpose; versions come from the pinned base image's Ubuntu release.

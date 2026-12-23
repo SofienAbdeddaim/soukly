@@ -1,0 +1,46 @@
+server:
+  port: ${MESSAGING_SERVICE_PORT:8084}
+
+spring:
+  application:
+    name: messaging-service
+  datasource:
+    # Local defaults match docker-compose.yml (SETUP-02); the password comes from SPRING_DATASOURCE_PASSWORD
+    # or, when the root .env is sourced, from MESSAGING_SVC_DB_PASSWORD.
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/soukly_messaging}
+    username: ${SPRING_DATASOURCE_USERNAME:messaging_svc}
+    password: ${SPRING_DATASOURCE_PASSWORD:${MESSAGING_SVC_DB_PASSWORD:}}
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+soukly:
+  messaging:
+    jwt:
+      # Same values as the gateway (SETUP-06): JWKS of user-service, internal only, and issuer of the access tokens
+      jwk-set-uri: ${USER_SERVICE_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
+      issuer: ${JWT_ISSUER:soukly-user-service}
+      clock-skew: 30s
+    # The listing a buyer writes about (GET /internal/listings/{id}/summary) and the display names of the members
+    # (GET /internal/users/{id}/public-profile), with the shared X-Internal-Token
+    listing-service:
+      base-url: ${LISTING_SERVICE_URL:http://localhost:8082}
+    user-service:
+      base-url: ${USER_SERVICE_URL:http://localhost:8081}
+      # A display name changed in the profile shows in the conversations after at most this delay
+      profile-cache-ttl: 10m
+      profile-cache-size: 10000
+    internal-api-token: ${INTERNAL_API_TOKEN:}
+    connect-timeout: 2s
+    read-timeout: 5s
+    # Against spam: new conversations a member may start per 24 hours (moving window), messages a member may send per
+    # hour, and the length of a message once trimmed
+    limits:
+      new-conversations-per-day: 20
+      messages-per-hour: 60
+      max-message-length: 2000

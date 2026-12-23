@@ -86,6 +86,39 @@ class InternalListingApiTests extends IntegrationTest {
     }
 
     @Test
+    void theSummaryOfAListingGivesItsSellerTitlePriceAndCover() throws Exception {
+        UUID id = TestListings.published(mockMvc, jdbc, owner, TestListings.COMPLETE_FURNITURE, 1);
+
+        mockMvc.perform(get("/internal/listings/" + id + "/summary")
+                .header(InternalTokenFilter.HEADER, INTERNAL_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(id.toString()))
+                .andExpect(jsonPath("$.sellerId").value(owner.toString()))
+                .andExpect(jsonPath("$.status").value("PUBLISHED"))
+                .andExpect(jsonPath("$.title").isString())
+                .andExpect(jsonPath("$.priceMode").isString())
+                .andExpect(jsonPath("$.thumbnailUrl").isString())
+                .andExpect(jsonPath("$.online").value(true));
+    }
+
+    @Test
+    void theSummaryOfAnExpiredListingSaysItIsNotOnline() throws Exception {
+        UUID id = TestListings.published(mockMvc, jdbc, owner, TestListings.COMPLETE_FURNITURE, 1);
+        jdbc.update("UPDATE listings SET expires_at = ? WHERE id = ?", Timestamp.from(clock.instant().minusSeconds(60)),
+                id);
+
+        mockMvc.perform(get("/internal/listings/" + id + "/summary")
+                .header(InternalTokenFilter.HEADER, INTERNAL_TOKEN))
+                .andExpect(jsonPath("$.status").value("EXPIRED"))
+                .andExpect(jsonPath("$.online").value(false));
+        mockMvc.perform(get("/internal/listings/" + UUID.randomUUID() + "/summary")
+                .header(InternalTokenFilter.HEADER, INTERNAL_TOKEN))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/internal/listings/" + id + "/summary"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void anInternalEndpointNeedsTheSharedTokenNotAnAccessToken() throws Exception {
         UUID id = TestListings.published(mockMvc, jdbc, owner, TestListings.COMPLETE_FURNITURE, 1);
 

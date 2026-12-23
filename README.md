@@ -166,6 +166,7 @@ curl http://localhost:8082/actuator/health        # {"status":"UP",...}
 | `user-service`                            | 8081 | `com.soukly.user`    |
 | `listing-service`                         | 8082 | `com.soukly.listing` |
 | `social-publisher`                        | 8083 | `com.soukly.social`  |
+| `messaging-service`                       | 8084 | `com.soukly.messaging` |
 | `common` (library)                        | -    | `com.soukly.common`  |
 
 Every service exposes `GET /actuator/health`.
@@ -254,6 +255,22 @@ Social networks of Soukly (package `com.soukly.social`, database `soukly_social`
 
 It needs `SOCIAL_TOKEN_ENC_KEY` (32 random bytes in base64, `openssl rand -base64 32`) to start, `META_APP_ID` / `META_APP_SECRET` plus the Facebook Login for Business configurations `META_FACEBOOK_LOGIN_CONFIG_ID` (Page) and `META_INSTAGRAM_LOGIN_CONFIG_ID` (Instagram account) to connect the networks (Meta "Unified login", see [social-publisher](backend/social-publisher/README.md)). It consumes `user.deleted` (group `social-publisher`) to delete the connections of a deleted account. It shows the status of each post on "My listings" (`/social/posts`, SOC-06) and produces `social.connection.needs-reconnect` on `soukly.social-events` ([contract](docs/events/social-events.md)), which user-service turns into an email. With `HOUSE_USER_ID` (the id of the Soukly account that connected Soukly's own Page and Instagram account in "My networks"), every listing is also posted there unless its seller unticks "Soukly's pages" (SOC-07, table `house_posts`, metric `social.house_posts`); empty, this is off.
 
+## messaging-service
+
+Conversations between a buyer and the seller of a listing (CHAT-01; package `com.soukly.messaging`, database `soukly_messaging`, port 8084): one conversation per listing and buyer, text messages of at most 2,000 characters, read markers and unread counts. Every endpoint needs a JWT; a member who is not part of a conversation gets `404`.
+
+| Endpoint (through the gateway, all with JWT)        | Body                    | Answers                                                                                                                                        |
+| --------------------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/conversations`                           | `{ listingId, body }`   | `201` new conversation or `200` added to the existing one, `{ conversation, message, created }`; `400`, `404` `listing-not-found`, `409` `own-listing` / `listing-not-online`, `429` `conversation-limit-reached` / `message-limit-reached` + `Retry-After`, `503` |
+| `GET /api/conversations?box=all\|buying\|selling&cursor&limit` |                         | `200` `{ items, nextCursor }`, most recent activity first, each with its listing card, the other member's display name and `unreadCount`        |
+| `GET /api/conversations/unread-count`               |                         | `200` `{ conversations }`: conversations with at least one unread message                                                                       |
+| `GET /api/conversations/{id}`                       |                         | `200`, `404` `conversation-not-found`                                                                                                           |
+| `GET /api/conversations/{id}/messages?cursor&limit` |                         | `200` `{ items, nextCursor }`, oldest first, `read` on the caller's own messages                                                                |
+| `POST /api/conversations/{id}/messages`             | `{ body }`              | `201`, `400` `body.required` / `body.too-long`, `404`, `429` `message-limit-reached`                                                            |
+| `POST /api/conversations/{id}/read`                 |                         | `204`                                                                                                                                          |
+
+Limits against spam: 20 new conversations per member per 24 hours and 60 messages per member per hour, over moving windows (`soukly.messaging.limits.*`). When a conversation starts, the service reads the listing from `GET /internal/listings/{id}/summary` of listing-service (seller, title, price, cover: kept as a copy shown above the conversation) and the display names from the public profile of user-service, both with `INTERNAL_API_TOKEN`; names are cached 10 minutes and never stored. Message bodies are never logged.
+
 ## Gateway
 
 The front end only calls the gateway (`http://localhost:8080`, Spring Cloud Gateway on WebFlux). It routes to the services, applies CORS, checks the JWT, adds `X-Request-Id`, limits the authentication endpoints and answers its own errors in `application/problem+json`.
@@ -267,6 +284,7 @@ The `/api` prefix is removed before forwarding: `GET /api/listings/42` reaches `
 | `/api/users/**`                                                        | `user-service`     | `USER_SERVICE_URL` (`http://localhost:8081`)    |
 | `/api/listings/**`, `/api/categories/**`, `/api/locations/**` (CAT-01) | `listing-service`  | `LISTING_SERVICE_URL` (`http://localhost:8082`) |
 | `/api/social/**`                                                       | `social-publisher` | `SOCIAL_SERVICE_URL` (`http://localhost:8083`)  |
+| `/api/conversations/**` (CHAT-01)                                      | `messaging-service` | `MESSAGING_SERVICE_URL` (`http://localhost:8084`) |
 
 ### Access policy
 
@@ -344,7 +362,7 @@ Without `.env`, Compose refuses to start and names the missing variable. On firs
 
 Every image is pinned to an exact version published for `linux/amd64` and `linux/arm64` (checked on 2026-10-14). PostgreSQL is on the latest patch of version 18 (`18.6`).
 
-- **PostgreSQL**: one database and one user per service (`soukly_user` / `user_svc`, `soukly_listing` / `listing_svc`, `soukly_social` / `social_svc`), created on first start by `infra/postgres/init/01-databases.sh`. Each user can only connect to its own database. The script only runs on an empty volume: after changing a password in `.env`, reset with `down -v`.
+- **PostgreSQL**: one database and one user per service (`soukly_user` / `user_svc`, `soukly_listing` / `listing_svc`, `soukly_social` / `social_svc`, `soukly_messaging` / `messaging_svc`), created on first start by `infra/postgres/init/01-databases.sh`. Each user can only connect to its own database. The one-shot `postgres-init` runs the same idempotent script at every `up`, so a database added later is created on an existing volume; it never changes a password: after changing one in `.env`, reset with `down -v`.
 - **Redpanda**: one node in `dev-container` mode. Services running outside Docker use `localhost:19092`, containers use `redpanda:9092`. Topics are created automatically on first use, locally only. Event contracts are in [`docs/events/`](docs/events/) (listing events: ANN-03); read messages in Redpanda Console (http://localhost:8090, `tools` profile).
 - **Garage**: path-style access (`http://localhost:3900/soukly-listings/<key>`), region `garage`. The key ID follows the Garage format (`GK` + 24 hex characters) and the secret has 64 hex characters. Garage restricts `PutBucketCors` and `PutBucketWebsite` to the bucket owner: `garage-init` grants this right to the key for the duration of the calls, then removes it. The photos are public on the website endpoint, `http://soukly-listings.web.localhost:3902/listings/<key>` (`PHOTO_PUBLIC_BASE_URL`; browsers and curl resolve `*.localhost` to the loopback address, otherwise add `127.0.0.1 soukly-listings.web.localhost` to the hosts file); a routing rule answers `404` for `incoming/`, where the browsers upload the originals.
 - **Mailpit**: SMTP on `localhost:1025` without authentication, emails visible at http://localhost:8025.
@@ -396,6 +414,7 @@ Five images, one per deployable part, published on GHCR as `ghcr.io/<owner>/souk
 | `soukly-user-service`     | `backend/Dockerfile`, `SERVICE=user-service`     | 8081 |                                            |
 | `soukly-listing-service`  | `backend/Dockerfile`, `SERVICE=listing-service`  | 8082 | `libvips-tools` (photos, ANN-02)           |
 | `soukly-social-publisher` | `backend/Dockerfile`, `SERVICE=social-publisher` | 8083 | `libvips-tools` (Instagram images, SOC-05) |
+| `soukly-messaging-service` | `backend/Dockerfile`, `SERVICE=messaging-service` | 8084 | chat between buyers and sellers (CHAT-01) |
 | `soukly-frontend`         | `frontend/Dockerfile`                            | 8080 | shell and the 3 remotes, served by Caddy   |
 
 - **Java images**: built with JDK 21, run on the Temurin 21 JRE (Ubuntu 24.04 "noble"), base images pinned by tag and digest. The jar is split into Spring Boot layers (dependencies, loader, snapshot dependencies, application), so a new commit usually only changes the last layer. The process runs as UID `10001` with `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75`.
@@ -459,7 +478,7 @@ soukly/
 ├── infra/             # postgres/init, garage (local), vm (server setup), edge (HTTPS Caddy), compose (dev/prod stacks), backup
 ├── scripts/           # infra-check.sh, gen-jwt-key.sh (local JWT key)
 ├── frontend/          # Nx workspace (pnpm)
-└── backend/           # Maven: common, gateway, user-service, listing-service, social-publisher, e2e-tests
+└── backend/           # Maven: common, gateway, user-service, listing-service, social-publisher, messaging-service, e2e-tests
 ```
 
 ## Conventions

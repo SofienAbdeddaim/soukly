@@ -24,6 +24,7 @@ services:
       USER_SVC_DB_PASSWORD: ${USER_SVC_DB_PASSWORD:?USER_SVC_DB_PASSWORD is not set}
       LISTING_SVC_DB_PASSWORD: ${LISTING_SVC_DB_PASSWORD:?LISTING_SVC_DB_PASSWORD is not set}
       SOCIAL_SVC_DB_PASSWORD: ${SOCIAL_SVC_DB_PASSWORD:?SOCIAL_SVC_DB_PASSWORD is not set}
+      MESSAGING_SVC_DB_PASSWORD: ${MESSAGING_SVC_DB_PASSWORD:?MESSAGING_SVC_DB_PASSWORD is not set}
     volumes:
       # Postgres 18 images keep their data under /var/lib/postgresql/<major>/docker.
       - postgres-data:/var/lib/postgresql
@@ -36,6 +37,27 @@ services:
       retries: 30
       start_period: 20s
     mem_limit: 1g
+
+  # One-shot (CHAT-01): runs the initialisation script again on the existing data directory, so that
+  # a database added after the first start (soukly_messaging) is created. Idempotent.
+  postgres-init:
+    image: postgres:18.6
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["bash", "/docker-entrypoint-initdb.d/01-databases.sh"]
+    environment:
+      PGHOST: postgres
+      POSTGRES_USER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is not set}
+      USER_SVC_DB_PASSWORD: ${USER_SVC_DB_PASSWORD:?USER_SVC_DB_PASSWORD is not set}
+      LISTING_SVC_DB_PASSWORD: ${LISTING_SVC_DB_PASSWORD:?LISTING_SVC_DB_PASSWORD is not set}
+      SOCIAL_SVC_DB_PASSWORD: ${SOCIAL_SVC_DB_PASSWORD:?SOCIAL_SVC_DB_PASSWORD is not set}
+      MESSAGING_SVC_DB_PASSWORD: ${MESSAGING_SVC_DB_PASSWORD:?MESSAGING_SVC_DB_PASSWORD is not set}
+    volumes:
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    mem_limit: 128m
 
   # Single Redpanda node in production mode, without topic auto-creation: topics are created by
   # redpanda-init. redpanda/redpanda.yaml replaces the image's default node configuration, which
@@ -93,6 +115,7 @@ services:
       USER_SERVICE_URL: http://user-service:8081
       LISTING_SERVICE_URL: http://listing-service:8082
       SOCIAL_SERVICE_URL: http://social-publisher:8083
+      MESSAGING_SERVICE_URL: http://messaging-service:8084
       USER_SERVICE_JWKS_URI: http://user-service:8081/.well-known/jwks.json
       JWT_ISSUER: ${JWT_ISSUER:-soukly-user-service}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?CORS_ALLOWED_ORIGINS is not set}
@@ -225,6 +248,35 @@ services:
       retries: 12
       start_period: 60s
     mem_limit: 640m
+
+  # Conversations between buyers and sellers (CHAT-01)
+  messaging-service:
+    <<: *java-service
+    image: ghcr.io/${IMAGE_OWNER:-sofienabdeddaim}/soukly-messaging-service:${IMAGE_TAG:?IMAGE_TAG is not set}
+    depends_on:
+      postgres-init:
+        condition: service_completed_successfully
+      redpanda-init:
+        condition: service_completed_successfully
+    environment:
+      APP_VERSION: ${IMAGE_TAG:?IMAGE_TAG is not set}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/soukly_messaging
+      SPRING_DATASOURCE_USERNAME: messaging_svc
+      SPRING_DATASOURCE_PASSWORD: ${MESSAGING_SVC_DB_PASSWORD:?MESSAGING_SVC_DB_PASSWORD is not set}
+      # The listing a buyer writes about and the display names: internal endpoints, with INTERNAL_API_TOKEN
+      LISTING_SERVICE_URL: http://listing-service:8082
+      USER_SERVICE_URL: http://user-service:8081
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:?INTERNAL_API_TOKEN is not set}
+      # Access tokens validated again by the service, with the same JWKS and issuer as the gateway.
+      USER_SERVICE_JWKS_URI: http://user-service:8081/.well-known/jwks.json
+      JWT_ISSUER: ${JWT_ISSUER:-soukly-user-service}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8084/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    mem_limit: 512m
 
   frontend:
     image: ghcr.io/${IMAGE_OWNER:-sofienabdeddaim}/soukly-frontend:${IMAGE_TAG:?IMAGE_TAG is not set}

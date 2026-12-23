@@ -16,7 +16,8 @@ import com.nimbusds.jose.jwk.RSAKey;
 
 /**
  * Base of the gateway integration tests: a real gateway on a random port, in front of fake user-service (which
- * also serves the JWKS) and listing-service. social-publisher points to a closed port, as if it were stopped.
+ * also serves the JWKS), listing-service and messaging-service. social-publisher points to a closed port, as if it were
+ * stopped.
  * All subclasses share one application context.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -27,6 +28,7 @@ public abstract class GatewayIntegrationTest {
     protected static final RSAKey SIGNING_KEY = TestJwts.newKey("key-1");
     protected static final FakeService USER_SERVICE = FakeService.startWithJwks("user-service", JWTS::jwks);
     protected static final FakeService LISTING_SERVICE = FakeService.start("listing-service");
+    protected static final FakeService MESSAGING_SERVICE = FakeService.start("messaging-service");
     private static final int STOPPED_SERVICE_PORT = freePort();
 
     static {
@@ -40,6 +42,7 @@ public abstract class GatewayIntegrationTest {
     static void gatewayProperties(DynamicPropertyRegistry registry) {
         registry.add("USER_SERVICE_URL", USER_SERVICE::url);
         registry.add("LISTING_SERVICE_URL", LISTING_SERVICE::url);
+        registry.add("MESSAGING_SERVICE_URL", MESSAGING_SERVICE::url);
         registry.add("SOCIAL_SERVICE_URL", () -> "http://127.0.0.1:" + STOPPED_SERVICE_PORT);
         // The web front end, then the mobile app origins of Android and iOS (MOB-02), as on the VM.
         registry.add("CORS_ALLOWED_ORIGINS", () -> "http://localhost:4200,https://localhost,capacitor://localhost");
@@ -49,6 +52,7 @@ public abstract class GatewayIntegrationTest {
     void resetServices() {
         USER_SERVICE.reset();
         LISTING_SERVICE.reset();
+        MESSAGING_SERVICE.reset();
         client = client.mutate().responseTimeout(Duration.ofSeconds(15)).build();
     }
 

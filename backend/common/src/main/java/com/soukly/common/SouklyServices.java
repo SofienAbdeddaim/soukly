@@ -9,6 +9,7 @@ public final class SouklyServices {
     public static final String USER_SERVICE = "user-service";
     public static final String LISTING_SERVICE = "listing-service";
     public static final String SOCIAL_PUBLISHER = "social-publisher";
+    public static final String MESSAGING_SERVICE = "messaging-service";
 
     private SouklyServices() {
     }

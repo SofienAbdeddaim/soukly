@@ -3,7 +3,7 @@
 # and before each prod deployment by deploy.sh (DEP-04) with a label:
 #   pg-backup.sh                       # <YYYY-MM-DD>/<db>.dump
 #   pg-backup.sh predeploy-<sha>       # <YYYY-MM-DD>/predeploy-<sha>/<db>.dump
-#   1. pg_dump (custom format) of soukly_user, soukly_listing and soukly_social, from the postgres
+#   1. pg_dump (custom format) of soukly_user, soukly_listing, soukly_social and soukly_messaging, from the postgres
 #      container of the soukly-prod project;
 #   2. upload to the private bucket soukly-backups of an S3-compatible object storage (Hetzner
 #      Object Storage, Oracle Object Storage...), under <YYYY-MM-DD>/;
@@ -35,7 +35,7 @@ PROJECT="${BACKUP_COMPOSE_PROJECT:-soukly-prod}"
 RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-7}"
 WORK_DIR="${BACKUP_WORK_DIR:-/opt/soukly/backups/work}"
 AWS_CLI_IMAGE="amazon/aws-cli:2.38.0"
-DATABASES=(soukly_user soukly_listing soukly_social)
+DATABASES=(soukly_user soukly_listing soukly_social soukly_messaging)
 
 log() { echo "[backup] $*"; }
 

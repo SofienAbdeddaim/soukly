@@ -12,6 +12,7 @@ class SouklyServicesTest {
                 SouklyServices.GATEWAY,
                 SouklyServices.USER_SERVICE,
                 SouklyServices.LISTING_SERVICE,
-                SouklyServices.SOCIAL_PUBLISHER)).hasSize(4);
+                SouklyServices.SOCIAL_PUBLISHER,
+                SouklyServices.MESSAGING_SERVICE)).hasSize(5);
     }
 }
