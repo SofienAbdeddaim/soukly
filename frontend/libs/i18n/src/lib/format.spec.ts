@@ -1,9 +1,13 @@
 import {
   currencySymbol,
+  formatDayMonth,
   formatLocalDate,
   formatNumber,
   formatPrice,
+  formatRelativeDay,
   formatRelativeTime,
+  formatTime,
+  formatWeekday,
 } from './format';
 
 /** Intl puts direction marks (U+200E, U+200F) and non-breaking spaces in its output. */
@@ -66,6 +70,27 @@ describe('formats', () => {
       expect(plain(formatRelativeTime(hoursAgo(72), 'en-TN', now))).toBe('3 days ago');
       expect(plain(formatRelativeTime(hoursAgo(24 * 14), 'en-TN', now))).toBe('2 weeks ago');
       expect(plain(formatRelativeTime(now, 'en-TN', now))).toBe('now');
+    });
+  });
+
+  describe('dates of the messages (CHAT-04)', () => {
+    const date = new Date(2026, 11, 12, 17, 42);
+
+    it('gives the time with Latin digits', () => {
+      expect(formatTime(date, 'fr-TN')).toBe('17:42');
+      expect(plain(formatTime(date, 'ar-TN'))).toBe('17:42');
+      expect(formatTime(new Date(2026, 11, 12, 9, 5), 'en-TN')).toBe('09:05');
+    });
+
+    it('gives the day and month without the year', () => {
+      expect(plain(formatDayMonth(date, 'fr-TN'))).toBe('12 déc.');
+      expect(formatDayMonth(date, 'en-TN')).not.toMatch(/2026/);
+    });
+
+    it('gives the day of the week and today or yesterday as words', () => {
+      expect(formatWeekday(date, 'fr-TN')).toBe('sam.');
+      expect(formatRelativeDay(0, 'fr-TN')).toBe('aujourd’hui');
+      expect(formatRelativeDay(-1, 'ar-TN')).toBe('أمس');
     });
   });
 });

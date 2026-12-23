@@ -99,3 +99,43 @@ export function formatRelativeTime(
     () => new Intl.RelativeTimeFormat(withLatinDigits(locale), { numeric: 'auto' }),
   ).format(Math.round(seconds / size), unit);
 }
+
+/**
+ * Hour and minutes on 24 hours in every language, as Tunisia writes them: "17:42" (CHAT-04). The
+ * CLDR data of fr-TN and en-TN would give "5:42 PM".
+ */
+export function formatTime(value: DateInput, locale: string): string {
+  return cached(
+    `time|${locale}`,
+    () =>
+      new Intl.DateTimeFormat(withLatinDigits(locale), {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      }),
+  ).format(toDate(value));
+}
+
+/** Day and short month, without the year: "12 déc.", "Dec 12" (CHAT-04). */
+export function formatDayMonth(value: DateInput, locale: string): string {
+  return cached(
+    `day-month|${locale}`,
+    () => new Intl.DateTimeFormat(withLatinDigits(locale), { day: 'numeric', month: 'short' }),
+  ).format(toDate(value));
+}
+
+/** Short day of the week: "lun.", "Mon" (CHAT-04). */
+export function formatWeekday(value: DateInput, locale: string): string {
+  return cached(
+    `weekday|${locale}`,
+    () => new Intl.DateTimeFormat(withLatinDigits(locale), { weekday: 'short' }),
+  ).format(toDate(value));
+}
+
+/** "aujourd’hui", "hier", "اليوم": a day relative to today, as a word (CHAT-04). */
+export function formatRelativeDay(days: number, locale: string): string {
+  return cached(
+    `relative|${locale}`,
+    () => new Intl.RelativeTimeFormat(withLatinDigits(locale), { numeric: 'auto' }),
+  ).format(days, 'day');
+}

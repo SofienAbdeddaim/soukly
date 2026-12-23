@@ -8,14 +8,16 @@
     "account-menu": "Account menu",
     "my-account": "My account",
     "my-listings": "My listings",
-    "logout": "Log out"
+    "logout": "Log out",
+    "messages": "Messages"
   },
   "bottom-nav": {
     "label": "Main navigation",
     "home": "Home",
     "search": "Search",
     "publish": "Post",
-    "account": "Account"
+    "account": "Account",
+    "messages": "Messages"
   },
   "footer": {
     "label": "Useful links",
@@ -65,5 +67,8 @@
     "in-app-text": "To install it, open this page in your browser: menu (⋯), then “Open in browser”.",
     "install": "Install",
     "later": "Not now"
+  },
+  "messages": {
+    "unread": "{{ count }} unread conversation(s)"
   }
 }

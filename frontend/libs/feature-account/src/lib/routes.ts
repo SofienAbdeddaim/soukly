@@ -7,6 +7,7 @@ import { AccountComingSoon } from './coming-soon/account-coming-soon';
 import { ForgotPasswordPage } from './forgot-password/forgot-password-page';
 import { ResetLinkSentPage } from './forgot-password/reset-link-sent-page';
 import { MyListingsPage } from './listings/my-listings-page';
+import { MessagesPage } from './messages/messages-page';
 import { NotificationsPage } from './notifications/notifications-page';
 import { LoginPage } from './login/login-page';
 import { ChangeEmailPage } from './profile/change-email-page';
@@ -56,6 +57,17 @@ export const accountRoutes: Routes = [
       { path: 'social/facebook/page', component: PageChoicePage, canActivate: [authGuard] },
       // Push notifications of the mobile app (MOB-06): permission and one switch per type.
       { path: 'notifications', component: NotificationsPage, canActivate: [authGuard] },
+      // Messages (CHAT-04): the inbox, and a conversation in the same page. The child routes only
+      // carry the id: MessagesPage reads it and stays on screen when a conversation opens.
+      {
+        path: 'messages',
+        component: MessagesPage,
+        canActivate: [authGuard],
+        children: [
+          { path: '', children: [] },
+          { path: ':id', children: [] },
+        ],
+      },
       // Former waiting pages of the welcome screen (AUTH-03).
       { path: 'networks/:network', redirectTo: 'social' },
       { path: '**', component: AccountComingSoon },

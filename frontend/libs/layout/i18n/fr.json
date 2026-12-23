@@ -8,14 +8,16 @@
     "account-menu": "Menu du compte",
     "my-account": "Mon compte",
     "my-listings": "Mes annonces",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "messages": "Messages"
   },
   "bottom-nav": {
     "label": "Navigation principale",
     "home": "Accueil",
     "search": "Recherche",
     "publish": "Déposer",
-    "account": "Compte"
+    "account": "Compte",
+    "messages": "Messages"
   },
   "footer": {
     "label": "Liens utiles",
@@ -65,5 +67,8 @@
     "in-app-text": "Pour l'installer, ouvrez cette page dans votre navigateur : menu (⋯), puis « Ouvrir dans le navigateur ».",
     "install": "Installer",
     "later": "Plus tard"
+  },
+  "messages": {
+    "unread": "{{ count }} conversation(s) non lue(s)"
   }
 }

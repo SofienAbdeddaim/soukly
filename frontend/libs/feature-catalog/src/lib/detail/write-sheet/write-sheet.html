@@ -1,0 +1,74 @@
+<div class="sheet__handle" aria-hidden="true"></div>
+<div class="sheet__header">
+  <span class="sheet__initial" aria-hidden="true">{{ data.sellerInitial }}</span>
+  <div class="sheet__who">
+    <h2 id="write-sheet-title" class="sheet__title">
+      {{ 'catalog.write.title' | transloco: { name: isolatedName } }}
+    </h2>
+    <p class="sheet__listing" dir="auto">
+      {{ data.title }} · <bdi>{{ data.price ?? ('catalog.card.on-quote' | transloco) }}</bdi>
+    </p>
+  </div>
+  <button
+    type="button"
+    class="sheet__close"
+    [attr.aria-label]="'catalog.actions.close' | transloco"
+    (click)="dialogRef.close()"
+  >
+    <svg lucideX [size]="20" aria-hidden="true"></svg>
+  </button>
+</div>
+
+<form class="write" novalidate (submit)="$event.preventDefault(); send()">
+  <div
+    class="write__quick"
+    role="group"
+    [attr.aria-label]="'catalog.write.quick.label' | transloco"
+  >
+    @for (question of questions; track question) { @let text = 'catalog.write.quick.' + question |
+    transloco;
+    <button
+      type="button"
+      class="write__chip"
+      [attr.data-testid]="'write-quick-' + question"
+      (click)="pick(text)"
+    >
+      {{ text }}
+    </button>
+    }
+  </div>
+
+  <label class="write__label" for="write-body">{{ 'catalog.write.label' | transloco }}</label>
+  <textarea
+    id="write-body"
+    class="write__input"
+    rows="3"
+    data-testid="write-body"
+    [attr.maxlength]="maxLength"
+    [value]="body()"
+    (input)="input($event)"
+  ></textarea>
+
+  @if (error(); as error) {
+  <ui-alert type="error" data-testid="write-error">
+    {{ 'catalog.write.errors.' + error.code | transloco: error }}
+  </ui-alert>
+  }
+
+  <p class="sheet__safety" data-testid="write-safety">
+    <svg lucideShieldCheck [size]="18" aria-hidden="true"></svg>
+    <span>{{ 'catalog.write.safety' | transloco }}</span>
+  </p>
+
+  <button
+    ui-button
+    type="submit"
+    size="lg"
+    class="write__send"
+    data-testid="write-send"
+    [disabled]="!canSend()"
+    [loading]="sending()"
+  >
+    {{ 'catalog.write.send' | transloco }}
+  </button>
+</form>

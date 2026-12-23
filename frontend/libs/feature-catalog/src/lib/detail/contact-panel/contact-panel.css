@@ -4,8 +4,29 @@
   gap: 6px;
 }
 
+.panel__buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .panel__button {
   inline-size: 100%;
+}
+
+/* Mobile bar: the message button takes the room, the phone button stays square */
+.panel__buttons--bar {
+  flex-direction: row;
+}
+
+.panel__buttons--bar .panel__button {
+  flex: 1;
+}
+
+.panel__buttons--bar .panel__button--number {
+  flex: none;
+  inline-size: var(--control-height-lg);
+  padding-inline: 0;
 }
 
 .panel__hint {

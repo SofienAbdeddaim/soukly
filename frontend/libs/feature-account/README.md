@@ -1,6 +1,6 @@
 # @soukly/feature-account
 
-Pages and routes of the account area (AUTH): registration, login, password reset, profile, my listings, social networks, as an Nx buildable library (MOB-02). Two apps use the same `accountRoutes`:
+Pages and routes of the account area (AUTH): registration, login, password reset, profile, my listings, social networks, notifications, messages (CHAT-04: inbox and conversations under `messages` and `messages/:id`), as an Nx buildable library (MOB-02). Two apps use the same `accountRoutes`:
 
 - `apps/mfe-account` exposes them to the shell through Native Federation as `./routes` (web site);
 - the mobile app bundles them directly, without federation.

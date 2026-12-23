@@ -3,8 +3,10 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe } from '@soukly/i18n';
+import { UnreadConversations } from '@soukly/messaging-data';
 import { UiButton, UiLogoMark } from '@soukly/ui';
 import { LanguageSwitcher } from '../language-switcher/language-switcher';
+import { UnreadBadge } from '../messages-link/unread-badge';
 import { UserMenu } from '../user-menu/user-menu';
 
 /**
@@ -21,6 +23,7 @@ import { UserMenu } from '../user-menu/user-menu';
     LocalePathPipe,
     LanguageSwitcher,
     UserMenu,
+    UnreadBadge,
   ],
   template: `
     <header class="bg-brand text-on-brand">
@@ -46,6 +49,16 @@ import { UserMenu } from '../user-menu/user-menu';
                 {{ 'header.login' | transloco }}
               </a>
             }
+            @if (auth.isAuthenticated()) {
+              <a
+                [routerLink]="'/account/messages' | localePath"
+                class="inline-flex min-h-11 items-center gap-1.5 px-2 text-on-brand no-underline underline-offset-4 hover:underline"
+                data-testid="header-messages"
+              >
+                {{ 'header.messages' | transloco }}
+                <app-unread-badge [count]="unread.count()" />
+              </a>
+            }
             <a ui-button [routerLink]="'/publish/new' | localePath">
               {{ 'header.post-listing' | transloco }}
             </a>
@@ -58,4 +71,9 @@ import { UserMenu } from '../user-menu/user-menu';
 })
 export class Header {
   protected readonly auth = inject(AuthService);
+  protected readonly unread = inject(UnreadConversations);
+
+  constructor() {
+    this.unread.start();
+  }
 }

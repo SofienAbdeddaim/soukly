@@ -177,8 +177,10 @@
     [authenticated]="auth.isAuthenticated()"
     [contact]="store.contact()"
     [myListingsCommands]="myListingsCommands()"
+    [compact]="!desktop()"
+    (write)="openWriteSheet()"
     (reveal)="reveal()"
-    (login)="login()"
+    (login)="login($event)"
   />
 </ng-template>
 } } }

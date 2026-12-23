@@ -1,0 +1,132 @@
+:host {
+  display: block;
+}
+
+.inbox__boxes {
+  padding-block: 12px 8px;
+  padding-inline: 16px;
+}
+
+.inbox__skeleton,
+.inbox__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 16px;
+  padding-inline: 16px;
+}
+
+.inbox__empty {
+  color: var(--color-text-muted);
+}
+
+.inbox__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.inbox__rows > li {
+  border-block-end: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  padding-inline: 13px 16px;
+  border-inline-start: 3px solid transparent;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.row:hover,
+.row--selected {
+  background-color: var(--color-surface-muted);
+}
+
+.row--selected {
+  border-inline-start-color: var(--color-accent);
+}
+
+.row__photo {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-border);
+  object-fit: cover;
+}
+
+.row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-inline-size: 0;
+}
+
+.row__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row__name,
+.row__listing,
+.row__last {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row__name {
+  flex: 1;
+  font-size: 0.9375rem;
+}
+
+.row__time,
+.row__listing {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.row__time {
+  flex: none;
+  font-size: 0.75rem;
+}
+
+.row__last {
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+.row--unread .row__name,
+.row--unread .row__last {
+  font-weight: 600;
+}
+
+.row__count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding-inline: 6px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.inbox__more {
+  display: flex;
+  justify-content: center;
+  padding-block: 16px;
+}

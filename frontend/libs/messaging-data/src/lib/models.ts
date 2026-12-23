@@ -33,3 +33,44 @@ export type LiveEvent =
 
 /** State of the live connection, for a discreet "reconnecting" hint. */
 export type LiveStatus = 'off' | 'connecting' | 'live' | 'polling';
+
+/** Side of the member in a conversation. */
+export type ConversationRole = 'BUYER' | 'SELLER';
+
+/** Box of the inbox: every conversation, the ones where the member buys, or sells. */
+export type InboxBox = 'all' | 'buying' | 'selling';
+
+/** A conversation as its member sees it (CHAT-01): never the id, email or phone of the other one. */
+export interface ConversationView {
+  id: string;
+  role: ConversationRole;
+  /** Copy of the listing taken when the conversation started. */
+  listing: {
+    id: string;
+    title: string;
+    priceMode: 'FIXED' | 'ON_QUOTE' | string;
+    /** Whole dinars; null "on quote". */
+    price: number | null;
+    currency: string;
+    thumbnailUrl: string | null;
+    status: string;
+  };
+  /** `displayName` null: the account was closed. */
+  counterpart: { displayName: string | null };
+  lastMessage: { preview: string; sentByMe: boolean; sentAt: string } | null;
+  unreadCount: number;
+  createdAt: string;
+}
+
+export interface Page<T> {
+  items: T[];
+  /** Pass it back to read the next page; null at the end. */
+  nextCursor: string | null;
+}
+
+/** Answer of `POST /conversations`: the conversation, new or existing, and the message. */
+export interface StartedConversation {
+  conversation: ConversationView;
+  message: MessageView;
+  created: boolean;
+}

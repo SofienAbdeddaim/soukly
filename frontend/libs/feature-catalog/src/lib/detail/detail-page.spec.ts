@@ -14,6 +14,7 @@ import {
   TEST_ID,
 } from '@soukly/listing-data';
 import { card, catalogI18n, catalogProviders, FakeSearchApi } from '../testing/catalog-testing';
+import { ConversationsApi, StartedConversation } from '@soukly/messaging-data';
 import { DetailPage, shorten } from './detail-page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -44,8 +45,21 @@ class FakeListingPageApi {
   }
 }
 
+/** The conversations API (CHAT-04), answered by the test. */
+class FakeConversationsApi {
+  answer: () => Promise<StartedConversation> = async () =>
+    ({ conversation: { id: 'conversation-1' }, created: true }) as StartedConversation;
+  readonly started: { listingId: string; body: string }[] = [];
+
+  start(listingId: string, body: string): Promise<StartedConversation> {
+    this.started.push({ listingId, body });
+    return this.answer();
+  }
+}
+
 describe('DetailPage', () => {
   let api: FakeListingPageApi;
+  let conversations: FakeConversationsApi;
   let search: FakeSearchApi;
   const authenticated = signal(false);
 
@@ -58,6 +72,7 @@ describe('DetailPage', () => {
       api.reading = options.reading;
     }
     search = new FakeSearchApi();
+    conversations = new FakeConversationsApi();
     authenticated.set(options.signedIn ?? false);
     TestBed.configureTestingModule({
       imports: [catalogI18n(options.lang)],
@@ -65,10 +80,12 @@ describe('DetailPage', () => {
         provideRouter([
           { path: ':lang/listings/:id', component: DetailPage },
           { path: ':lang/account/login', children: [] },
+          { path: ':lang/account/messages/:id', children: [] },
           { path: ':lang', children: [] },
         ]),
         ...catalogProviders(search),
         { provide: ListingPageApi, useValue: api },
+        { provide: ConversationsApi, useValue: conversations },
         {
           provide: AuthService,
           useValue: {
@@ -232,6 +249,94 @@ describe('DetailPage', () => {
     expect(document.querySelector('[data-testid="contact-sheet"]')).toBeNull();
   });
 
+  it('offers to write to the seller first, the number second', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`);
+
+    const buttons = [...element.querySelectorAll('app-contact-panel button')];
+    expect(buttons.map((button) => button.getAttribute('data-testid'))).toEqual([
+      'write-message',
+      'show-number',
+    ]);
+    expect(text(buttons[0])).toBe('Envoyer un message');
+    expect(text(element.querySelector('[data-testid="login-hint"]'))).toBe(
+      'Connexion requise pour écrire au vendeur ou voir son numéro',
+    );
+  });
+
+  it('sends a visitor who wants to write to the login, back to the message sheet', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`);
+
+    element.querySelector<HTMLButtonElement>('[data-testid="write-message"]')?.click();
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe(
+      `/fr/account/login?returnUrl=%2Ffr%2Flistings%2F${TEST_ID}%3Fcontact%3Dmessage`,
+    );
+  });
+
+  it('writes to the seller from the sheet and opens the conversation', async () => {
+    const { harness, element } = await open(`/fr/listings/${TEST_ID}`, { signedIn: true });
+
+    element.querySelector<HTMLButtonElement>('[data-testid="write-message"]')?.click();
+    await settle();
+    harness.detectChanges();
+
+    const sheet = document.querySelector('[data-testid="write-sheet"]') as HTMLElement;
+    expect(text(sheet.querySelector('h2')).replace(/[\u2068\u2069]/gu, '')).toMatch(/^Écrire à /u);
+    const body = sheet.querySelector<HTMLTextAreaElement>('[data-testid="write-body"]');
+    expect(body?.value).toBe('Bonjour, est-ce toujours disponible ?');
+    expect(text(sheet.querySelector('[data-testid="write-safety"]'))).toContain(
+      'Ne partagez jamais de code reçu par SMS',
+    );
+
+    sheet.querySelector<HTMLButtonElement>('[data-testid="write-quick-negotiable"]')?.click();
+    await settle();
+    harness.detectChanges();
+    expect(body?.value).toBe('Le prix est-il négociable ?');
+
+    sheet.querySelector<HTMLButtonElement>('[data-testid="write-send"]')?.click();
+    await settle();
+    await settle();
+
+    expect(conversations.started).toEqual([
+      { listingId: TEST_ID, body: 'Le prix est-il négociable ?' },
+    ]);
+    expect(TestBed.inject(Router).url).toBe('/fr/account/messages/conversation-1');
+    expect(document.querySelector('[data-testid="write-sheet"]')).toBeNull();
+  });
+
+  it('opens the message sheet on its own back from the login, then leaves the URL', async () => {
+    await open(`/fr/listings/${TEST_ID}?contact=message`, { signedIn: true });
+    await settle();
+
+    expect(document.querySelector('[data-testid="write-sheet"]')).not.toBeNull();
+    expect(api.contacts).toEqual([]);
+    expect(TestBed.inject(Router).url).toBe(`/fr/listings/${TEST_ID}`);
+  });
+
+  it('says in the sheet when the listing can no longer be written about', async () => {
+    const { harness, element } = await open(`/fr/listings/${TEST_ID}`, { signedIn: true });
+    conversations.answer = () =>
+      Promise.reject(
+        new HttpErrorResponse({
+          status: 409,
+          error: { type: 'urn:soukly:problem:listing-not-online', status: 409 },
+        }),
+      );
+
+    element.querySelector<HTMLButtonElement>('[data-testid="write-message"]')?.click();
+    await settle();
+    harness.detectChanges();
+    document.querySelector<HTMLButtonElement>('[data-testid="write-send"]')?.click();
+    await settle();
+    harness.detectChanges();
+
+    expect(text(document.querySelector('[data-testid="write-error"]'))).toBe(
+      "Cette annonce n'est plus en ligne.",
+    );
+    expect(TestBed.inject(Router).url).toBe(`/fr/listings/${TEST_ID}`);
+  });
+
   it('shows a banner instead of the contact button to the owner', async () => {
     const { element } = await open(`/fr/listings/${TEST_ID}`, {
       signedIn: true,
@@ -248,6 +353,7 @@ describe('DetailPage', () => {
 
     expect(element.querySelector('[data-testid="owner-banner"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="show-number"]')).toBeNull();
+    expect(element.querySelector('[data-testid="write-message"]')).toBeNull();
   });
 
   it('shows similar listings when the listing is gone', async () => {
