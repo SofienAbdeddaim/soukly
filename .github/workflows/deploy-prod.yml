@@ -215,7 +215,7 @@ jobs:
       - name: Tag the images with the version
         run: |
           registry="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
-          for name in gateway user-service listing-service social-publisher frontend; do
+          for name in gateway user-service listing-service social-publisher messaging-service frontend; do
             # Same manifests, one more tag: nothing is rebuilt.
             docker buildx imagetools create --tag "$registry/soukly-$name:$VERSION" "$registry/soukly-$name:$SHA"
           done

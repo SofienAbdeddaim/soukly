@@ -33,6 +33,13 @@ spring:
                 - Path=/api/social/**
               filters:
                 - StripPrefix=1
+            # Conversations between buyers and sellers (CHAT-01)
+            - id: messaging-service
+              uri: ${MESSAGING_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/conversations,/api/conversations/**
+              filters:
+                - StripPrefix=1
 
 soukly:
   gateway:

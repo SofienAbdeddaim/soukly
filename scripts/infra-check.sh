@@ -54,7 +54,9 @@ fi
 pass "listing_svc is refused on soukly_user"
 [[ "$(psql_as user_svc USER_SVC_DB_PASSWORD soukly_user)" == "1" ]] || fail "user_svc cannot connect to soukly_user"
 [[ "$(psql_as social_svc SOCIAL_SVC_DB_PASSWORD soukly_social)" == "1" ]] || fail "social_svc cannot connect to soukly_social"
-pass "user_svc and social_svc connect to their own database"
+[[ "$(psql_as messaging_svc MESSAGING_SVC_DB_PASSWORD soukly_messaging)" == "1" ]] \
+  || fail "messaging_svc cannot connect to soukly_messaging"
+pass "user_svc, social_svc and messaging_svc connect to their own database"
 
 step "Kafka (Redpanda)"
 echo ping | compose exec -T redpanda rpk topic produce infra.check --allow-auto-topic-creation >/dev/null || fail "cannot produce to infra.check"

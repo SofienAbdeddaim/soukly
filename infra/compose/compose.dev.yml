@@ -27,6 +27,9 @@ services:
   social-publisher:
     mem_limit: 512m
 
+  messaging-service:
+    mem_limit: 384m
+
   garage:
     image: dxflrs/garage:v2.4.1
     restart: unless-stopped

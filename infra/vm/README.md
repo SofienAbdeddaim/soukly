@@ -438,7 +438,7 @@ sends the SHA to the VM. `deploy.sh dev <sha>` on the VM:
 
 1. refuses anything but `dev`/`prod` and a full SHA, and takes a lock per environment (a second
    deployment waits; the workflow also queues runs with `concurrency: deploy-dev`);
-2. checks that the 5 images `ghcr.io/<owner>/soukly-*:<sha>` exist, otherwise stops without
+2. checks that the 6 images `ghcr.io/<owner>/soukly-*:<sha>` exist, otherwise stops without
    touching anything;
 3. downloads the Compose files of that commit from the public repository
    (`codeload.github.com`, archive of `<sha>`, only `infra/compose`, `infra/postgres` and
@@ -548,12 +548,12 @@ not start; in that case no tag and no release are created.
    1. checks the prod domain, then that this commit was deployed successfully in dev
       (`/opt/soukly/dev/deployments.log`); otherwise stops with
       `version never deployed successfully in dev`;
-   2. checks the 5 images, then **backs up the 3 prod databases** to the backup bucket under
+   2. checks the 6 images, then **backs up the 4 prod databases** to the backup bucket under
       `<date>/predeploy-<sha>/`; if the backup fails, stops without touching prod;
    3. deploys and checks the site as for dev (section 7), and returns to the previous version
       when the new one does not start.
 6. The `release` job runs only after a successful deployment: annotated tag `vX.Y.Z` on the
-   commit, GitHub release with the notes, and the `vX.Y.Z` tag added to the 5 images (no
+   commit, GitHub release with the notes, and the `vX.Y.Z` tag added to the 6 images (no
    rebuild).
 
 The `summary` job ends every run with its result, the version, who launched it and the

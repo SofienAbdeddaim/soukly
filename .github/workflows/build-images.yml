@@ -63,7 +63,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # The 5 images and how to build them; an image already tagged with the SHA is skipped.
+      # The 6 images and how to build them; an image already tagged with the SHA is skipped.
       - id: plan
         env:
           SHA: ${{ steps.sha.outputs.sha }}
@@ -75,6 +75,7 @@ jobs:
             {"image":"user-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=user-service\nSERVICE_PORT=8081"},
             {"image":"listing-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=listing-service\nSERVICE_PORT=8082\nEXTRA_PACKAGES=libvips-tools"},
             {"image":"social-publisher","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=social-publisher\nSERVICE_PORT=8083\nEXTRA_PACKAGES=libvips-tools"},
+            {"image":"messaging-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=messaging-service\nSERVICE_PORT=8084"},
             {"image":"frontend","context":"frontend","file":"frontend/Dockerfile","build_args":""}
           ]'
           platforms='[
@@ -230,7 +231,7 @@ jobs:
       - name: Check the images
         run: |
           status=0
-          for name in gateway user-service listing-service social-publisher frontend; do
+          for name in gateway user-service listing-service social-publisher messaging-service frontend; do
             image="$REGISTRY/soukly-$name:$SHA"
             docker pull --quiet "$image" > /dev/null
             user=$(docker image inspect --format '{{.Config.User}}' "$image")
@@ -285,7 +286,7 @@ jobs:
             fi
             echo "| Image | Status | linux/amd64 | linux/arm64 |"
             echo "| --- | --- | --- | --- |"
-            for name in gateway user-service listing-service social-publisher frontend; do
+            for name in gateway user-service listing-service social-publisher messaging-service frontend; do
               image="$REGISTRY/soukly-$name"
               if jq -e --arg n "$name" 'index($n)' <<< "$BUILT" > /dev/null; then status=built; else status=reused; fi
               if index=$(docker buildx imagetools inspect --raw "$image:$SHA" 2> /dev/null); then

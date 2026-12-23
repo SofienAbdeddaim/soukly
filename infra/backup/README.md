@@ -2,7 +2,7 @@
 
 Every night at 03:00 (Africa/Tunis), `soukly-backup.timer` runs `pg-backup.sh` as `deploy`:
 
-1. `pg_dump -Fc` (custom format) of `soukly_user`, `soukly_listing` and `soukly_social`, from the
+1. `pg_dump -Fc` (custom format) of `soukly_user`, `soukly_listing`, `soukly_social` and `soukly_messaging`, from the
    `postgres` container of the `soukly-prod` project;
 2. upload to the private bucket `soukly-backups` of an S3-compatible object storage (Oracle
    Object Storage by default), under `<YYYY-MM-DD>/`;
@@ -38,7 +38,7 @@ lifecycle rule, so that it is visible in the repository and works the same on an
 4. First run by hand, then check the bucket:
    ```bash
    sudo systemctl start soukly-backup
-   systemctl status soukly-backup          # "Done: 3 databases saved under soukly-backups/<date>/"
+   systemctl status soukly-backup          # "Done: 4 databases saved under soukly-backups/<date>/"
    systemctl list-timers soukly-backup     # next run at 03:00
    ```
 
@@ -63,11 +63,11 @@ The same steps restore prod, or copy prod into dev to test a backup (done once f
    ```bash
    cd /opt/soukly/src/infra/compose
    docker compose -p soukly-<env> --env-file /opt/soukly/<env>/.env -f compose.yml [-f compose.dev.yml] \
-     stop gateway user-service listing-service social-publisher
+     stop gateway user-service listing-service social-publisher messaging-service
    ```
 3. Restore each database in one transaction, owned by the role of its service:
    ```bash
-   for spec in "soukly_user user_svc" "soukly_listing listing_svc" "soukly_social social_svc"; do
+   for spec in "soukly_user user_svc" "soukly_listing listing_svc" "soukly_social social_svc" "soukly_messaging messaging_svc"; do
      read -r db role <<< "$spec"
      docker exec -i soukly-<env>-postgres-1 pg_restore -U postgres -d "$db" \
        --clean --if-exists --no-owner --role="$role" --single-transaction --exit-on-error \
@@ -81,6 +81,6 @@ The same steps restore prod, or copy prod into dev to test a backup (done once f
    prod's personal data: restore into dev only to test, then reset it.
 
 Tested locally on 2026-10-16 with the dev and prod stacks of this ticket (a local Garage bucket
-standing in for the object storage): backup of the 3 databases, deletion of a folder older than
+standing in for the object storage): backup of the 4 databases, deletion of a folder older than
 7 days, failure on a missing bucket (exit status 1), and restore into dev in about 20 seconds,
 with the rows readable by `listing_svc`.

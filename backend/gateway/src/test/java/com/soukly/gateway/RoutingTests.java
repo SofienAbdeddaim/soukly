@@ -62,6 +62,27 @@ class RoutingTests extends GatewayIntegrationTest {
     }
 
     @Test
+    void conversationsNeedATokenAndGoToMessagingService() {
+        client.get().uri("/api/conversations").exchange().expectStatus().isUnauthorized();
+        client.post().uri("/api/conversations/42/messages").contentType(MediaType.APPLICATION_JSON).bodyValue("{}")
+                .exchange().expectStatus().isUnauthorized();
+        assertThat(MESSAGING_SERVICE.received()).isEmpty();
+
+        client.get().uri("/api/conversations?box=selling")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.service").isEqualTo("messaging-service");
+        client.get().uri("/api/conversations/unread-count")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(MESSAGING_SERVICE.received()).extracting(Received::uri)
+                .containsExactly("/conversations?box=selling", "/conversations/unread-count");
+    }
+
+    @Test
     void referentialsArePublicAndRoutedToListingService() {
         for (String path : new String[] { "/api/categories", "/api/categories/vehicles.cars/attributes",
                 "/api/locations/governorates", "/api/locations/governorates/sfax/delegations" }) {

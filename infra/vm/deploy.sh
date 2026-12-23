@@ -13,7 +13,7 @@
 # flag is "untested" (urgent fix) or "redeploy" (a version tag that already ran in prod); the prod
 # databases are backed up (pg-backup.sh, label predeploy-<sha>), and a failed backup stops here.
 #
-# Steps: check the arguments, lock the environment, check that the 5 images of the commit exist on
+# Steps: check the arguments, lock the environment, check that the 6 images of the commit exist on
 # GHCR, download the Compose files of that commit from the public repository, pull and start the
 # stack (IMAGE_TAG=<sha>), check the site through the edge Caddy. Success: the version becomes
 # "current". Failure: the logs of the failing services are printed and the current version is
@@ -35,7 +35,7 @@ DEPLOY_TIMEOUT="${DEPLOY_TIMEOUT:-300}"
 # Time given to the edge Caddy and the gateway to answer the checks after start-up, in seconds.
 CHECK_TIMEOUT="${CHECK_TIMEOUT:-60}"
 KEEP_RELEASES=5
-IMAGES=(gateway user-service listing-service social-publisher frontend)
+IMAGES=(gateway user-service listing-service social-publisher messaging-service frontend)
 
 log() { printf '[deploy %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 fail() {
