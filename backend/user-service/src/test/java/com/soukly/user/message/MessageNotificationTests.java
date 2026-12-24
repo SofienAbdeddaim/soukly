@@ -25,8 +25,8 @@ import jakarta.mail.internet.MimeMessage;
 
 /**
  * Notifications of the messages between members (CHAT-03), from events produced to the real topic as
- * messaging-service does: a push notification right away unless a page is open, an email when the message is still
- * unread after 15 minutes, at most one per conversation per hour, cancelled by reading, and both switches.
+ * messaging-service does: a push notification right away unless a page is open, an email for every message, none
+ * for a message read already, and both switches.
  */
 class MessageNotificationTests extends IntegrationTest {
 
@@ -71,9 +71,6 @@ class MessageNotificationTests extends IntegrationTest {
         assertThat(notification.message().data()).isEqualTo(Map.of("type", "new-message", "path",
                 "/" + lang + "/account/messages/" + conversation));
         awaitProcessed(eventId);
-        // No email yet
-        job.runOnce();
-        assertThat(SMTP.received()).isEmpty();
     }
 
     @Test
@@ -92,17 +89,12 @@ class MessageNotificationTests extends IntegrationTest {
     }
 
     @Test
-    void aMessageStillUnreadAfterFifteenMinutesGetsOneEmailPerHourAtMost() throws Exception {
+    void everyNewMessageGetsItsOwnEmailAtOnce() throws Exception {
         language(seller, "fr");
         UUID first = UUID.randomUUID();
         send(sent(first, 1, false));
         awaitProcessed(first);
 
-        clock.advance(Duration.ofMinutes(14));
-        job.runOnce();
-        assertThat(SMTP.received()).isEmpty();
-
-        clock.advance(Duration.ofMinutes(2));
         job.runOnce();
         MimeMessage email = SMTP.awaitEmails(1, TIMEOUT.toMillis()).getFirst();
         assertThat(email.getAllRecipients()[0].toString()).isEqualTo("amira@example.tn");
@@ -114,37 +106,40 @@ class MessageNotificationTests extends IntegrationTest {
         assertThat(TestSmtpServer.part(email, "text/html")).contains("href=\"" + link + "\"",
                 "dir=\"auto\">" + PREVIEW + "</p>").doesNotContain("karim@example.tn", "+216");
 
-        // A second message 10 minutes later: its email waits for one hour after the first
-        clock.advance(Duration.ofMinutes(10));
+        // Two more messages a few seconds later, the second while a page is open: one email each, in order
         UUID second = UUID.randomUUID();
-        send(sent(second, 2, false));
+        send(sent(second, 2, false, "Je peux passer demain ?"));
+        UUID third = UUID.randomUUID();
+        send(sent(third, 3, true, "Vers 10 h ?"));
         awaitProcessed(second);
-        clock.advance(Duration.ofMinutes(20));
+        awaitProcessed(third);
         job.runOnce();
-        assertThat(SMTP.received()).hasSize(1);
-        clock.advance(Duration.ofMinutes(31));
+        List<MimeMessage> emails = SMTP.awaitEmails(3, TIMEOUT.toMillis());
+        assertThat(emails).hasSize(3);
+        assertThat(TestSmtpServer.part(emails.get(1), "text/plain")).contains("Je peux passer demain ?");
+        assertThat(TestSmtpServer.part(emails.get(2), "text/plain")).contains("Vers 10 h ?");
+
+        // Nothing left to send, and the same event delivered again sends no second email
+        send(sent(third, 3, true, "Vers 10 h ?"));
+        Thread.sleep(300);
         job.runOnce();
-        assertThat(SMTP.awaitEmails(2, TIMEOUT.toMillis())).hasSize(2);
+        assertThat(SMTP.received()).hasSize(3);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM message_email_queue", Integer.class)).isZero();
     }
 
     @Test
-    void readingTheConversationCancelsTheEmail() throws Exception {
-        UUID message = UUID.randomUUID();
-        send(sent(message, 3, false));
-        awaitProcessed(message);
+    void aMessageReadAlreadyGetsNoEmail() throws Exception {
         UUID read = UUID.randomUUID();
         send(read(read, seller, 3));
         awaitProcessed(read);
 
-        clock.advance(Duration.ofMinutes(20));
-        job.runOnce();
-        assertThat(SMTP.received()).isEmpty();
-        // The same message delivered late is not announced again
+        // The message delivered late, after the conversation was read: no email, no push
         UUID late = UUID.randomUUID();
-        push.reset();
         send(sent(late, 3, false));
         awaitProcessed(late);
+        job.runOnce();
         Thread.sleep(300);
+        assertThat(SMTP.received()).isEmpty();
         assertThat(push.sent()).isEmpty();
     }
 
@@ -157,13 +152,11 @@ class MessageNotificationTests extends IntegrationTest {
         send(sent(eventId, 1, false));
         awaitProcessed(eventId);
 
-        clock.advance(Duration.ofMinutes(20));
         job.runOnce();
         Thread.sleep(300);
         assertThat(push.sent()).isEmpty();
         assertThat(SMTP.received()).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM message_emails WHERE due_at IS NOT NULL",
-                Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM message_email_queue", Integer.class)).isZero();
     }
 
     @Test
@@ -191,10 +184,14 @@ class MessageNotificationTests extends IntegrationTest {
     }
 
     private String sent(UUID eventId, long sequence, boolean online) {
+        return sent(eventId, sequence, online, PREVIEW);
+    }
+
+    private String sent(UUID eventId, long sequence, boolean online, String preview) {
         return envelope(eventId, MessageEvents.MESSAGE_SENT, seller, """
                 { "conversationId": "%s", "sequence": %d, "listingId": "%s", "listingTitle": "%s",
                   "senderId": "%s", "preview": "%s", "recipientOnline": %s }"""
-                .formatted(conversation, sequence, UUID.randomUUID(), TITLE, buyer, PREVIEW, online));
+                .formatted(conversation, sequence, UUID.randomUUID(), TITLE, buyer, preview, online));
     }
 
     private String read(UUID eventId, UUID reader, long upTo) {

@@ -19,7 +19,7 @@ import com.soukly.user.mail.NewMessageMailer.MessageMailNotSentException;
 import com.soukly.user.push.PushPreferences;
 
 /**
- * Sends the emails of the messages still unread after the delay (CHAT-03), every {@code check-interval}. The due rows
+ * Sends the email of every new message (CHAT-03), every {@code check-interval}. The due rows
  * are locked ({@code FOR UPDATE SKIP LOCKED}), so two instances never send the same email. An email the member turned
  * off, or for a closed account, is dropped; one the SMTP server refused is tried again after {@code retry-after}.
  */
@@ -50,8 +50,8 @@ class MessageEmailJob {
         this.clock = clock;
     }
 
-    @Scheduled(fixedDelayString = "${soukly.user.message-emails.check-interval:PT1M}",
-            initialDelayString = "${soukly.user.message-emails.check-interval:PT1M}")
+    @Scheduled(fixedDelayString = "${soukly.user.message-emails.check-interval:PT10S}",
+            initialDelayString = "${soukly.user.message-emails.check-interval:PT10S}")
     void run() {
         try {
             while (runOnce() >= properties.batchSize()) {
@@ -79,13 +79,13 @@ class MessageEmailJob {
         UserAccount recipient = accounts.findById(email.recipientId()).orElse(null);
         if (recipient == null || recipient.status() != AccountStatus.ACTIVE
                 || !preferences.of(recipient.id()).newMessageEmail()) {
-            emails.dropped(email);
+            emails.done(email);
             return;
         }
         try {
             mailer.send(recipient, email.conversationId(), notifications.senderName(email.senderId()),
                     email.listingTitle(), email.preview());
-            emails.sent(email, now);
+            emails.done(email);
         } catch (MessageMailNotSentException e) {
             log.warn("{}; tried again in {}", e.getMessage(), properties.retryAfter());
             emails.retryAt(email, now.plus(properties.retryAfter()));

@@ -284,12 +284,12 @@ in the consumer group `user-service` (`message` package).
 - **`message.sent`** (the recipient is `userId`): a push notification `new-message` at once to the devices of the
   recipient ("Karim B. sent you a message", `"<listing>": <first 60 characters>`, opens
   `/{lang}/account/messages/{conversationId}`), unless `recipientOnline` (a page of Soukly is open and shows the
-  message live) or the `newMessage` switch is off. The message is also recorded in `message_emails` as pending, due
-  15 minutes later (`soukly.user.message-emails.delay`), or one hour after the last email of the conversation
-  (`min-gap`): a second message does not push a pending email back.
-- **`conversation.read`** (the reader is `userId`): the pending email of the conversation is dropped when it covers
-  only read messages; `read_up_to` also stops an older `message.sent` delivered late.
-- **`MessageEmailJob`**, every minute: locks the due rows (`FOR UPDATE SKIP LOCKED`) and sends the email `new-message`
+  message live) or the `newMessage` switch is off. Every message also gets its own email: a row of
+  `message_email_queue` (one per recipient, conversation and sequence), due at once.
+- **`conversation.read`** (the reader is `userId`): `message_emails.read_up_to` records how far the member read; an
+  older `message.sent` delivered late gets neither a push notification nor an email.
+- **`MessageEmailJob`**, every 10 seconds (`soukly.user.message-emails.check-interval`): locks the due rows
+  (`FOR UPDATE SKIP LOCKED`), oldest first, and sends the email `new-message`
   (templates `mail/new-message.{html,txt}`, three languages: who wrote, about which listing, the first 60 characters,
   a "Reply" button, a safety reminder and a link to turn these emails off), unless the account is not `ACTIVE` or the
   `newMessageEmail` switch is off. Refused by the SMTP server, it is tried again 5 minutes later. The address and

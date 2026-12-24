@@ -63,10 +63,10 @@ Java classes: `com.soukly.common.event.MessageEvents`, `MessageEventEnvelope`, `
 
 ## Types
 
-| Type                | When                                                                                               | Consumed by                                                                                                                                                            |
-| ------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `message.sent`      | a member sends a message (the first of a conversation or an answer); `userId` is the **recipient** | `user-service`: push notification at once (MOB-06 devices) unless `recipientOnline`, and email if still unread after 15 minutes, at most one per conversation per hour |
-| `conversation.read` | a member reads a conversation that had unread messages, or answers it; `userId` is the **reader**  | `user-service`: cancels the pending email of the conversation                                                                                                          |
+| Type                | When                                                                                               | Consumed by                                                                                                                              |
+| ------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `message.sent`      | a member sends a message (the first of a conversation or an answer); `userId` is the **recipient** | `user-service`: push notification at once (MOB-06 devices) unless `recipientOnline`, and an email for every message, sent within seconds |
+| `conversation.read` | a member reads a conversation that had unread messages, or answers it; `userId` is the **reader**  | `user-service`: records how far the member read (a late `message.sent` for a read message sends nothing)                                 |
 
 ### `message.sent`
 

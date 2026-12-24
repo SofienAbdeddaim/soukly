@@ -580,8 +580,8 @@
       "hint": "Au sujet d'une de vos annonces, ou en réponse à votre message."
     },
     "newMessageEmail": {
-      "label": "Un message n'est pas lu",
-      "hint": "Un email 15 minutes après, au plus un par heure et par conversation."
+      "label": "Un nouveau message",
+      "hint": "Un email pour chaque message reçu."
     }
   },
   "messages": {

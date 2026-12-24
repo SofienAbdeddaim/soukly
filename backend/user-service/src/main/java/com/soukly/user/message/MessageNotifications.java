@@ -18,8 +18,8 @@ import com.soukly.user.push.PushNotifications;
 
 /**
  * What a new message does for its recipient (CHAT-03): a push notification right away, unless a page of Soukly is
- * open (the message shows there live), and an email if it is still unread after a delay, at most once per
- * conversation within {@code minGap}. Reading the conversation cancels the email. Deduplicated by {@code eventId}.
+ * open (the message shows there live), and an email for every message, queued at once. A message read already (an
+ * event delivered late) gets neither. Deduplicated by {@code eventId}.
  */
 @Service
 class MessageNotifications {
@@ -30,16 +30,14 @@ class MessageNotifications {
     private final UserAccountRepository accounts;
     private final PushNotifications push;
     private final MessageEmails emails;
-    private final MessageNotificationProperties properties;
     private final Clock clock;
 
     MessageNotifications(ProcessedEvents processed, UserAccountRepository accounts, PushNotifications push,
-            MessageEmails emails, MessageNotificationProperties properties, Clock clock) {
+            MessageEmails emails, Clock clock) {
         this.processed = processed;
         this.accounts = accounts;
         this.push = push;
         this.emails = emails;
-        this.properties = properties;
         this.clock = clock;
     }
 
@@ -55,8 +53,8 @@ class MessageNotifications {
             log.info("No notification for event {}: account {} is not active", eventId, recipientId);
             return;
         }
-        boolean unread = emails.pending(recipientId, data.conversationId(), data.sequence(), data.senderId(),
-                data.listingTitle(), data.preview(), now.plus(properties.delay()), properties.minGap().toSeconds());
+        boolean unread = emails.queue(recipientId, data.conversationId(), data.sequence(), data.senderId(),
+                data.listingTitle(), data.preview(), now);
         if (unread && !data.recipientOnline()) {
             push.newMessage(recipient, data.conversationId(), senderName(data.senderId()), data.listingTitle(),
                     data.preview());

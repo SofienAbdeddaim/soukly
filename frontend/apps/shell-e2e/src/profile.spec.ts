@@ -45,7 +45,7 @@ test.describe('my profile', () => {
     await expect(page.getByTestId('notifications-app-only')).toBeVisible();
     const email = page.getByTestId('notifications-newMessageEmail').getByRole('switch');
     await expect(email).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByTestId('notifications-emails')).toContainText("Un message n'est pas lu");
+    await expect(page.getByTestId('notifications-emails')).toContainText('Un nouveau message');
     await expectNoSeriousA11yViolations(page);
 
     await email.click();
