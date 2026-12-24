@@ -11,7 +11,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideChevronDown, LucideGlobe } from '@lucide/angular';
-import { Lang, LANG_NAMES, LocaleService, SUPPORTED_LANGS, urlInLang } from '@soukly/i18n';
+import {
+  Lang,
+  LANG_NAMES,
+  LANG_SHORT_NAMES,
+  LocaleService,
+  SUPPORTED_LANGS,
+  urlInLang,
+} from '@soukly/i18n';
 import { filter, map } from 'rxjs';
 
 /**
@@ -33,7 +40,7 @@ import { filter, map } from 'rxjs';
     <button
       #toggle
       type="button"
-      class="inline-flex min-h-11 items-center gap-2 rounded-md border border-border-strong px-3 text-on-brand"
+      class="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border-strong px-2.5 text-on-brand sm:gap-2 sm:px-3"
       aria-controls="language-menu"
       [attr.aria-expanded]="open()"
       data-testid="language-switcher"
@@ -41,8 +48,12 @@ import { filter, map } from 'rxjs';
     >
       <svg lucideGlobe [size]="18" aria-hidden="true"></svg>
       <span class="sr-only">{{ 'header.language-switcher' | transloco }}:</span>
-      <span [attr.lang]="current()">{{ names[current()] }}</span>
-      <svg lucideChevronDown [size]="16" aria-hidden="true"></svg>
+      <!-- Below 640px the header has no room for the full name: a short code is shown, the name is still read out -->
+      <span class="sr-only sm:not-sr-only" [attr.lang]="current()">{{ names[current()] }}</span>
+      <span class="text-sm font-medium sm:hidden" aria-hidden="true" data-testid="language-short">{{
+        shortNames[current()]
+      }}</span>
+      <svg lucideChevronDown class="hidden sm:block" [size]="16" aria-hidden="true"></svg>
     </button>
     <ul
       id="language-menu"
@@ -76,6 +87,7 @@ export class LanguageSwitcher {
 
   protected readonly langs = SUPPORTED_LANGS;
   protected readonly names = LANG_NAMES;
+  protected readonly shortNames = LANG_SHORT_NAMES;
   protected readonly open = signal(false);
   protected readonly current = this.locale.lang;
 

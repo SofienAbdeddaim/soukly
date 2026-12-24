@@ -11,7 +11,9 @@ import { UserMenu } from '../user-menu/user-menu';
 
 /**
  * Indigo header of ambiance A. Below 768px only the logo, the language switcher and, once signed in,
- * the member menu stay: the bottom bar takes over the "log in" and "post an ad" actions.
+ * the member menu stay: the bottom bar takes over the "log in" and "post an ad" actions. Below 640px
+ * the switcher shows a short code and the member menu only its icon, so that nothing overlaps the
+ * logo on a 320px phone.
  */
 @Component({
   selector: 'app-header',
@@ -27,15 +29,15 @@ import { UserMenu } from '../user-menu/user-menu';
   ],
   template: `
     <header class="bg-brand text-on-brand">
-      <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3 md:px-6">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-4 md:px-6">
         <a
           [routerLink]="'/' | localePath"
-          class="flex items-center gap-2 font-display text-3xl leading-none text-accent no-underline"
+          class="flex shrink-0 items-center gap-2 font-display text-3xl leading-none text-accent no-underline"
         >
           <ui-logo-mark [size]="40" />
           <span class="pt-1">{{ 'brand' | transloco }}</span>
         </a>
-        <div class="ms-auto flex items-center gap-3">
+        <div class="ms-auto flex min-w-0 items-center gap-2 sm:gap-3">
           <app-language-switcher />
           @if (auth.isAuthenticated()) {
             <app-user-menu />

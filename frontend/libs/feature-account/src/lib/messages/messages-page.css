@@ -28,6 +28,7 @@
     display: grid;
     grid-template-columns: minmax(18rem, 24rem) 1fr;
     max-inline-size: 72rem;
+    min-block-size: calc(100vh - 4rem);
     min-block-size: calc(100dvh - 4rem);
     margin-inline: auto;
     border-inline: 1px solid var(--color-border);
@@ -37,8 +38,10 @@
     position: sticky;
     inset-block-start: 0;
     align-self: start;
+    max-block-size: 100vh;
     max-block-size: 100dvh;
-    overflow-block: auto;
+    /* overflow-y, not overflow-block: Safari and older Chrome ignore the logical one */
+    overflow-y: auto;
     border-inline-end: 1px solid var(--color-border);
   }
 

@@ -30,18 +30,19 @@ import { LocalePathPipe, LocaleService } from '@soukly/i18n';
     <button
       #toggle
       type="button"
-      class="inline-flex min-h-11 max-w-48 items-center gap-2 rounded-md px-2 text-on-brand"
+      class="inline-flex min-h-11 max-w-48 min-w-11 items-center justify-center gap-2 rounded-md px-2 text-on-brand"
       aria-controls="user-menu"
       [attr.aria-expanded]="open()"
       data-testid="user-menu"
       (click)="open.set(!open())"
     >
-      <svg lucideCircleUser [size]="22" aria-hidden="true"></svg>
+      <svg lucideCircleUser class="shrink-0" [size]="22" aria-hidden="true"></svg>
       <span class="sr-only">{{ 'header.account-menu' | transloco }}:</span>
-      <span class="truncate font-medium" data-testid="user-name">{{
+      <!-- Below 640px only the icon shows (the bottom bar has "Account" too); the name is still read out -->
+      <span class="sr-only font-medium sm:not-sr-only sm:truncate" data-testid="user-name">{{
         auth.user()?.displayName
       }}</span>
-      <svg lucideChevronDown [size]="16" aria-hidden="true"></svg>
+      <svg lucideChevronDown class="hidden shrink-0 sm:block" [size]="16" aria-hidden="true"></svg>
     </button>
     <ul
       id="user-menu"

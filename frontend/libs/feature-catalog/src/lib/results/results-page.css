@@ -186,8 +186,10 @@
   .results__aside {
     position: sticky;
     inset-block-start: 16px;
+    max-block-size: calc(100vh - 32px);
     max-block-size: calc(100dvh - 32px);
-    overflow-block: auto;
+    /* overflow-y, not overflow-block: Safari and older Chrome ignore the logical one */
+    overflow-y: auto;
     padding: 20px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
