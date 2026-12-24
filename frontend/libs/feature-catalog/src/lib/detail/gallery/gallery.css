@@ -11,7 +11,8 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow-inline: auto;
+  /* overflow-x, not overflow-inline: Safari and older Chrome ignore the logical one (no swipe) */
+  overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   background-color: var(--color-surface-muted);

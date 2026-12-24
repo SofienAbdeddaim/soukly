@@ -40,6 +40,19 @@
   color: var(--color-primary);
 }
 
+/* Five narrow columns on the smallest phones: a smaller text, cut between syllables, not letters */
+@media (max-width: 379px) {
+  .families {
+    column-gap: 4px;
+  }
+
+  .families__link {
+    font-size: 0.6875rem;
+    overflow-wrap: normal;
+    hyphens: auto;
+  }
+}
+
 @media (min-width: 768px) {
   .families {
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

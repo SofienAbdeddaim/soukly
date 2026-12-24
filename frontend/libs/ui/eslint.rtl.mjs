@@ -164,7 +164,8 @@ export default [
     plugins: { css },
     rules: {
       // Sizes and viewport units do not depend on the writing direction: only the
-      // left/right properties and values are forbidden.
+      // left/right properties and values are forbidden. overflow-x/-y neither, and they are
+      // required: Safari and older Chrome ignore overflow-inline/-block (no scroll, no swipe).
       'css/prefer-logical-properties': [
         'error',
         {
@@ -175,6 +176,8 @@ export default [
             'min-height',
             'max-width',
             'max-height',
+            'overflow-x',
+            'overflow-y',
           ],
           allowUnits: ['vh', 'vw', 'dvh', 'dvw', 'svh', 'svw', 'lvh', 'lvw', 'cqh', 'cqw'],
         },
