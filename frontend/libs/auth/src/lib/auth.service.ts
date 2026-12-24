@@ -32,6 +32,8 @@ export class AuthService {
 
   /** The signed-in member, or null. */
   readonly user = computed(() => this.session()?.user ?? null);
+  /** The member is an owner of Soukly: the owner dashboard and its link show. */
+  readonly isOwner = computed(() => this.session()?.user.owner === true);
   readonly isAuthenticated = computed(() => this.session() !== null);
 
   accessToken(): string | null {

@@ -15,7 +15,7 @@ import {
   TOKEN_STORE,
 } from '@soukly/auth';
 import { acceptLanguageInterceptor, provideI18n, PUBLIC_ORIGIN } from '@soukly/i18n';
-import { PHOTO_SOURCE } from '@soukly/listing-data';
+import { PHOTO_SOURCE, TRAFFIC_PLATFORM, TrafficPings } from '@soukly/listing-data';
 import { ExternalNavigation, ShareSheet, SOCIAL_CONNECT_FROM_APP } from '@soukly/social-data';
 import { appRoutes } from './app.routes';
 import { apiOriginInterceptor } from './config/api-origin.interceptor';
@@ -76,8 +76,14 @@ export function createAppConfig(config: MobileConfig): ApplicationConfig {
           return () => (push instanceof NativePush ? push.forget() : Promise.resolve());
         },
       },
+      // Owner dashboard: visits from a device count as the app, `nx serve mobile` as the web site.
+      {
+        provide: TRAFFIC_PLATFORM,
+        useFactory: () => (inject(NativeBridge).isNative() ? 'app' : 'web'),
+      },
       provideAppInitializer(() => {
         inject(NativeShell).start();
+        inject(TrafficPings).start();
         inject(DeepLinks).start();
         const push = inject(PUSH_NOTIFICATIONS);
         if (push instanceof NativePush) {

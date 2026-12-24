@@ -299,6 +299,23 @@ in the consumer group `user-service` (`message` package).
 - **Deduplication and errors**: the same as the other events (`processed_events`, 3 retries, then
   `soukly.message-events.dlq`).
 
+## Owner dashboard
+
+An active account whose sign-in address is listed in `OWNER_EMAILS` (any case) is an **owner**: its access tokens
+carry the roles `USER` and `OWNER`, and `user.owner` is `true` in the login and refresh responses. Every service
+turns the `roles` claim into `ROLE_*` authorities and refuses its `/admin/**` paths without `ROLE_OWNER` (`403`).
+The role is read at each login and refresh, so adding or removing an address takes effect within 15 minutes.
+
+- `POST /traffic/pings` (public, always `204`, `Cache-Control: no-store`): body
+  `{ "visitorId", "platform": "web|app", "device": "mobile|desktop", "source": "direct|facebook|instagram|google|other" }`,
+  every field optional. A missing or invalid `visitorId` is ignored, an unknown value counts as the default. Only
+  the SHA-256 of the visitor id is stored: `traffic_devices` (first and last ping; online now = a ping in the last
+  2 minutes) and `traffic_visits` (one row per visitor and Tunisian day). A daily purge
+  (`soukly.user.traffic.purge-cron`) erases what is older than 400 days.
+- `GET /users/admin/stats?period=today|7d|30d|all` (owners only, default `7d`, `400` for another value): active
+  accounts and accounts verified in the period, distinct visitors (per day, web or app, phone or computer, by
+  source), people online now, app installs seen and new in the period.
+
 ## Configuration
 
 | Variable                                              | Local default                                        | Use                                                                             |
@@ -315,6 +332,7 @@ in the consumer group `user-service` (`message` package).
 | `JWT_PRIVATE_KEY_PATH`                                | `../../.secrets/jwt/jwt-private.pem`                 | active private key (PEM PKCS#8)                                                 |
 | `JWT_KEY_ID`                                          | `local`                                              | `kid` of the active key                                                         |
 | `JWT_PREVIOUS_KEY_ID`, `JWT_PREVIOUS_PUBLIC_KEY_PATH` | empty                                                | previous key during a rotation                                                  |
+| `OWNER_EMAILS`                                        | empty (nobody)                                       | sign-in addresses (comma-separated) of the owners, who see the owner dashboard  |
 | `JWT_ISSUER`                                          | `soukly-user-service`                                | `iss` claim, same value on the gateway                                          |
 | `ACCESS_TOKEN_TTL`                                    | `15m`                                                | lifetime of an access token                                                     |
 | `REFRESH_TOKEN_TTL`                                   | `30d`                                                | lifetime of a refresh token, renewed by every refresh                           |

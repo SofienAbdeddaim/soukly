@@ -77,6 +77,15 @@ soukly:
     # A deleted account is erased for good after this; stated in the privacy policy (LEG-01)
     account-purge-after: ${ACCOUNT_PURGE_AFTER:30d}
     account-purge-cron: "0 45 3 * * *"
+    # Owner dashboard: sign-in addresses of the owners of Soukly (comma-separated); empty: nobody sees it
+    owner:
+      emails: ${OWNER_EMAILS:}
+    # Anonymous visit counting of the owner dashboard: a visitor seen in the last online-window is online now; visits
+    # and visitors older than retention are erased by the purge, stated in the privacy policy (LEG-01)
+    traffic:
+      online-window: 2m
+      retention: 400d
+      purge-cron: "0 15 4 * * *"
     # Email of every new message (CHAT-03), from soukly.message-events: queued at once, sent by the job every
     # check-interval; refused by the SMTP server, tried again after retry-after
     message-emails:

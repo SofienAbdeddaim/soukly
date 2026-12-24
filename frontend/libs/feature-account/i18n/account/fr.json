@@ -666,5 +666,71 @@
       "confirm": "Signaler",
       "cancel": "Annuler"
     }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "updated": "Mis à jour à {{time}} (heure de Tunis)",
+    "refresh": "Actualiser",
+    "error": "Les chiffres n’ont pas pu être chargés. Réessayez dans un instant.",
+    "partial": "Certains chiffres n’ont pas pu être chargés. Les autres sont affichés ci-dessous.",
+    "none": "Rien sur cette période.",
+    "period": {
+      "legend": "Période",
+      "today": "Aujourd’hui",
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "all": "Depuis le début"
+    },
+    "tiles": {
+      "legend": "Chiffres clés",
+      "online": "En ligne maintenant",
+      "online-split": "Site : {{web}} · Appli : {{app}}",
+      "visitors": "Visiteurs",
+      "app": "Installations de l’appli",
+      "app-new": "Nouvelles sur la période : {{count}}",
+      "posted": "Nouvelles annonces",
+      "live": "Annonces en ligne",
+      "expiring": "Expirent sous 7 jours : {{count}}",
+      "accounts": "Nouveaux comptes",
+      "accounts-total": "Comptes au total : {{count}}"
+    },
+    "trend": {
+      "change": "{{change}} % par rapport à la période précédente",
+      "new": "Aucun sur la période précédente",
+      "same": "Comme la période précédente"
+    },
+    "chart": {
+      "title": "Visiteurs et annonces publiées par jour",
+      "visitors": "Visiteurs",
+      "posted": "Nouvelles annonces"
+    },
+    "platforms": {
+      "title": "Où sont les visiteurs",
+      "mobile-web": "Site sur téléphone",
+      "app": "Appli Soukly",
+      "desktop-web": "Site sur ordinateur"
+    },
+    "sources": {
+      "title": "Arrivés depuis",
+      "direct": "Accès direct ou favori",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "google": "Google",
+      "other": "Autres sites"
+    },
+    "categories": "Annonces publiées par catégorie",
+    "governorates": "Gouvernorats les plus actifs",
+    "activity": {
+      "title": "Activité",
+      "views": "Vues des annonces",
+      "renewed": "Annonces renouvelées",
+      "house": "Nouvelles annonces pour les pages Soukly",
+      "conversations": "Discussions ouvertes",
+      "messages": "Messages envoyés",
+      "facebook": "Publications Facebook",
+      "instagram": "Publications Instagram",
+      "failed": "En échec : {{count}}",
+      "reports": "Discussions signalées au total : {{count}}"
+    }
   }
 }

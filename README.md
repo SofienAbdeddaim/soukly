@@ -189,6 +189,8 @@ Accounts of Soukly (package `com.soukly.user`, database `soukly_user`, schema ma
 | `POST /api/users/password/forgot`     | `{ email }`                                                                      | `202` (always), `400` malformed email                                                                   |
 | `POST /api/users/password/reset`      | `{ token, newPassword }`, header `Origin`                                        | `200` like `login` (other devices signed out), `400` `reset-token-invalid` / `validation-failed`, `403` |
 
+**Owner dashboard**: the accounts whose sign-in address is in `OWNER_EMAILS` (comma-separated, for example `privacy@soukly.tn`) get the `OWNER` role in their access token and see `/{lang}/account/dashboard`. Each service serves its own figures under `/admin/**`, refused without that role: `/api/users/admin/stats` (accounts, visitors, people online, app installs), `/api/listings/admin/stats`, `/api/conversations/admin/stats` and `/api/social/admin/stats`, each with `?period=today|7d|30d|all` in Tunisian days. Visitors are counted by user-service from the anonymous pings of the front end (`POST /api/traffic/pings`, public, limited per IP by the gateway with `RATE_LIMIT_TRAFFIC_PER_MINUTE`): only the SHA-256 of a random id kept in local storage, never linked to an account, erased after 400 days.
+
 Sessions last **30 days, renewed at every refresh**: the access token (JWT RS256) lives 15 minutes, the refresh token rotates at each use and a reused one revokes its session. Rules, keys and rotation: [`backend/user-service/README.md`](backend/user-service/README.md#sessions).
 
 Running it locally against the Docker infrastructure (PostgreSQL and Mailpit):

@@ -21,6 +21,13 @@ spring:
                 - Path=/api/users/**
               filters:
                 - StripPrefix=1
+            # Anonymous visit pings of the owner dashboard: user-service counts the visitors
+            - id: traffic
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/traffic/**
+              filters:
+                - StripPrefix=1
             - id: listing-service
               uri: ${LISTING_SERVICE_URL:http://localhost:8082}
               predicates:
@@ -67,6 +74,8 @@ soukly:
       search-per-minute: ${RATE_LIMIT_SEARCH_PER_MINUTE:120}
       # POST /api/listings/{id}/views: keeps one IP from inflating the view counts
       views-per-minute: ${RATE_LIMIT_VIEWS_PER_MINUTE:60}
+      # POST /api/traffic/pings: one ping per open page and per minute, so this leaves room for a few tabs per IP
+      traffic-per-minute: ${RATE_LIMIT_TRAFFIC_PER_MINUTE:30}
     # Comma-separated IPs or CIDR ranges of the reverse proxy; empty = X-Forwarded-For is never trusted
     trusted-proxies: ${GATEWAY_TRUSTED_PROXIES:}
 

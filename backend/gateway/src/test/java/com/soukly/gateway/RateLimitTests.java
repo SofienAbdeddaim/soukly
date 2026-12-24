@@ -14,7 +14,7 @@ import org.springframework.test.web.reactive.server.WebTestClient.ResponseSpec;
 
 import com.soukly.gateway.support.GatewayIntegrationTest;
 
-// These tests use up the login, register, resend, password, email confirmation, search and view budgets of the gateway.
+// These tests use up the login, register, resend, password, email confirmation, search, view and visit ping budgets of the gateway.
 // Their own context (the extra property changes the context cache key) keeps requests of the other test classes
 // (CorsTests and RoutingTests search) out of these budgets whatever the class order, and leaves the budgets of the
 // shared context untouched; it is closed afterwards.
@@ -116,6 +116,31 @@ class RateLimitTests extends GatewayIntegrationTest {
         assertThat(LISTING_SERVICE.received()).hasSize(60 + extra);
         assertThat(LISTING_SERVICE.received().getFirst().headers().getFirst("X-Visitor-Id"))
                 .isEqualTo("9b2f4c1e-7a3d-4e8b-9c0a-1f2e3d4c5b6a");
+    }
+
+    @Test
+    void visitPingsArePublicAndLimitedToThirtyPerMinuteWithTheirOwnBudget() {
+        for (int i = 0; i < 30; i++) {
+            ping().expectStatus().isOk();
+        }
+        // The bucket refills by 1 every 2 seconds while the 30 pings run: a few more may pass before the 429
+        int extra = 0;
+        EntityExchangeResult<String> refused = ping().expectBody(String.class).returnResult();
+        while (refused.getStatus().is2xxSuccessful()) {
+            extra++;
+            assertThat(extra).isLessThan(10);
+            refused = ping().expectBody(String.class).returnResult();
+        }
+
+        assertThat(refused.getStatus()).isEqualTo(HttpStatus.TOO_MANY_REQUESTS);
+        assertThat(USER_SERVICE.received()).hasSize(30 + extra);
+    }
+
+    private ResponseSpec ping() {
+        return client.post().uri("/api/traffic/pings")
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue("{}")
+                .exchange();
     }
 
     private ResponseSpec view() {

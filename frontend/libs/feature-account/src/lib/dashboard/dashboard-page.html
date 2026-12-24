@@ -1,0 +1,230 @@
+<app-page-header
+  titleId="dashboard-title"
+  [title]="'account.dashboard.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.back' | transloco"
+/>
+
+<section
+  class="dashboard"
+  aria-labelledby="dashboard-title"
+  [attr.aria-busy]="state() === 'loading' ? 'true' : null"
+  data-testid="dashboard-page"
+>
+  <div class="dashboard__bar">
+    <ui-toggle-group
+      class="dashboard__periods"
+      [legend]="'account.dashboard.period.legend' | transloco"
+      [options]="
+        options(
+          'account.dashboard.period.today' | transloco,
+          'account.dashboard.period.7d' | transloco,
+          'account.dashboard.period.30d' | transloco,
+          'account.dashboard.period.all' | transloco
+        )
+      "
+      [value]="period()"
+      (valueChange)="choose($event)"
+      data-testid="dashboard-periods"
+    />
+    <div class="dashboard__updated">
+      @if (updatedLabel()) {
+      <span data-testid="dashboard-updated"
+        >{{ 'account.dashboard.updated' | transloco: { time: updatedLabel() } }}</span
+      >
+      }
+      <button
+        ui-button
+        variant="secondary"
+        type="button"
+        [disabled]="state() === 'loading'"
+        (click)="load()"
+        data-testid="dashboard-refresh"
+      >
+        <svg lucideRefreshCw [size]="16" aria-hidden="true"></svg>
+        {{ 'account.dashboard.refresh' | transloco }}
+      </button>
+    </div>
+  </div>
+
+  @if (state() === 'loading' && !stats()) {
+  <div class="dashboard__tiles">
+    @for (tile of [1, 2, 3, 4, 5, 6]; track tile) {
+    <ui-skeleton variant="card" blockSize="104px" />
+    }
+  </div>
+  <ui-skeleton variant="card" blockSize="260px" />
+  } @else if (allFailed()) {
+  <ui-alert type="error" data-testid="dashboard-error">
+    {{ 'account.dashboard.error' | transloco }}
+  </ui-alert>
+  } @else if (stats(); as current) { @if (!current.users || !current.listings || !current.messaging
+  || !current.social) {
+  <ui-alert type="error" data-testid="dashboard-partial">
+    {{ 'account.dashboard.partial' | transloco }}
+  </ui-alert>
+  }
+
+  <ul class="dashboard__tiles" [attr.aria-label]="'account.dashboard.tiles.legend' | transloco">
+    @for (tile of tiles(); track tile.id) {
+    <li
+      class="tile"
+      [class.tile--online]="tile.id === 'online'"
+      [attr.data-testid]="'tile-' + tile.id"
+    >
+      <span class="tile__label">
+        @if (tile.id === 'online') {
+        <span class="tile__dot" aria-hidden="true"></span>
+        } {{ tile.label | transloco }}
+      </span>
+      <span class="tile__value">{{ tile.value }}</span>
+      @if (tile.hint) {
+      <span
+        class="tile__hint"
+        [class.tile__hint--up]="tile.trend === 'up'"
+        [class.tile__hint--down]="tile.trend === 'down'"
+        >{{ tile.hint | transloco: tile.hintParams }}</span
+      >
+      }
+    </li>
+    }
+  </ul>
+
+  <div class="dashboard__grid">
+    @if (chart().length) {
+    <div class="card card--wide" data-testid="dashboard-chart">
+      <div class="card__head">
+        <h2 class="card__title">{{ 'account.dashboard.chart.title' | transloco }}</h2>
+        <p class="legend" aria-hidden="true">
+          <span class="legend__key legend__key--visitors"></span>
+          {{ 'account.dashboard.chart.visitors' | transloco }}
+          <span class="legend__key legend__key--posted"></span>
+          {{ 'account.dashboard.chart.posted' | transloco }}
+        </p>
+      </div>
+      <ol class="chart" [class.chart--dense]="chart().length > 7">
+        @for (day of chart(); track $index) {
+        <li class="chart__day">
+          <span class="chart__bars">
+            <span
+              class="chart__bar chart__bar--visitors"
+              [style.block-size.%]="day.visitors"
+              [attr.title]="day.visitorsLabel"
+            ></span>
+            <span
+              class="chart__bar chart__bar--posted"
+              [style.block-size.%]="day.posted"
+              [attr.title]="day.postedLabel"
+            ></span>
+          </span>
+          <span class="chart__label">{{ day.label }}</span>
+          <span class="visually-hidden"
+            >{{ 'account.dashboard.chart.visitors' | transloco }} {{ day.visitorsLabel }}, {{
+            'account.dashboard.chart.posted' | transloco }} {{ day.postedLabel }}</span
+          >
+        </li>
+        }
+      </ol>
+    </div>
+    } @if (current.users) {
+    <div class="card" data-testid="dashboard-sources">
+      <h2 class="card__title">{{ 'account.dashboard.platforms.title' | transloco }}</h2>
+      <ng-container
+        *ngTemplateOutlet="barList; context: { $implicit: platforms(), tone: 'brand' }"
+      />
+      @if (sources().length) {
+      <h3 class="card__subtitle">{{ 'account.dashboard.sources.title' | transloco }}</h3>
+      <ng-container *ngTemplateOutlet="barList; context: { $implicit: sources(), tone: 'brand' }" />
+      }
+    </div>
+    } @if (current.listings) {
+    <div class="card" data-testid="dashboard-categories">
+      <h2 class="card__title">{{ 'account.dashboard.categories' | transloco }}</h2>
+      @if (categories().length) {
+      <ng-container
+        *ngTemplateOutlet="barList; context: { $implicit: categories(), tone: 'accent' }"
+      />
+      } @else {
+      <p class="card__empty">{{ 'account.dashboard.none' | transloco }}</p>
+      }
+    </div>
+    <div class="card" data-testid="dashboard-governorates">
+      <h2 class="card__title">{{ 'account.dashboard.governorates' | transloco }}</h2>
+      @if (governorates().length) {
+      <ng-container
+        *ngTemplateOutlet="barList; context: { $implicit: governorates(), tone: 'accent' }"
+      />
+      } @else {
+      <p class="card__empty">{{ 'account.dashboard.none' | transloco }}</p>
+      }
+    </div>
+    }
+
+    <div class="card" data-testid="dashboard-activity">
+      <h2 class="card__title">{{ 'account.dashboard.activity.title' | transloco }}</h2>
+      <dl class="activity">
+        @if (activity().views !== null) {
+        <div class="activity__item">
+          <dt>{{ 'account.dashboard.activity.views' | transloco }}</dt>
+          <dd>{{ activity().views }}</dd>
+        </div>
+        <div class="activity__item" data-testid="activity-renewed">
+          <dt>{{ 'account.dashboard.activity.renewed' | transloco }}</dt>
+          <dd>{{ activity().renewed }}</dd>
+        </div>
+        <div class="activity__item" data-testid="activity-house">
+          <dt>{{ 'account.dashboard.activity.house' | transloco }}</dt>
+          <dd>{{ activity().houseShared }}</dd>
+        </div>
+        } @if (activity().conversations !== null) {
+        <div class="activity__item">
+          <dt>{{ 'account.dashboard.activity.conversations' | transloco }}</dt>
+          <dd>{{ activity().conversations }}</dd>
+        </div>
+        <div class="activity__item">
+          <dt>{{ 'account.dashboard.activity.messages' | transloco }}</dt>
+          <dd>{{ activity().messages }}</dd>
+        </div>
+        } @for (network of ['facebook', 'instagram']; track network) { @let posts = network ===
+        'facebook' ? activity().facebook : activity().instagram; @if (posts) {
+        <div class="activity__item" [attr.data-testid]="'activity-' + network">
+          <dt>{{ 'account.dashboard.activity.' + network | transloco }}</dt>
+          <dd>
+            {{ posts.published }} @if (posts.failed > 0) {
+            <span class="activity__failed"
+              >{{ 'account.dashboard.activity.failed' | transloco: { count: posts.failed } }}</span
+            >
+            }
+          </dd>
+        </div>
+        } }
+      </dl>
+      @if (activity().reports) {
+      <p class="activity__reports" data-testid="dashboard-reports">
+        {{ 'account.dashboard.activity.reports' | transloco: { count: activity().reports } }}
+      </p>
+      }
+    </div>
+  </div>
+  }
+</section>
+
+<ng-template #barList let-bars let-tone="tone">
+  <ul class="bars">
+    @for (bar of bars; track bar.label) {
+    <li class="bars__row">
+      <span class="bars__text">
+        <span>{{ bar.labelKey ? (bar.labelKey | transloco) : bar.label }}</span>
+        <span class="bars__value">{{ bar.value }}</span>
+      </span>
+      <span class="bars__track" aria-hidden="true">
+        <span
+          class="bars__fill"
+          [class.bars__fill--accent]="tone === 'accent'"
+          [style.inline-size.%]="bar.percent"
+        ></span>
+      </span>
+    </li>
+    }
+  </ul>
+</ng-template>

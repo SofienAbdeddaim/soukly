@@ -34,10 +34,11 @@ public class ViewService {
      */
     @Transactional
     public boolean record(UUID listingId, UUID visitorId) {
-        if (!repository.recordVisitor(listingId, visitorId, today(), clock.instant())) {
+        LocalDate today = today();
+        if (!repository.recordVisitor(listingId, visitorId, today, clock.instant())) {
             return false;
         }
-        repository.increment(listingId);
+        repository.increment(listingId, today);
         return true;
     }
 

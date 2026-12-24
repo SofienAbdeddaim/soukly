@@ -50,6 +50,8 @@ class SecurityConfig {
             post("/users/password/forgot"),
             post("/users/password/reset"),
             post("/users/email/confirm"),
+            // Anonymous visit pings of the owner dashboard
+            post("/traffic/pings"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/.well-known/jwks.json"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/actuator/health"),
             PathPatternRequestMatcher.pathPattern("/error"));
@@ -94,6 +96,8 @@ class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                        // The figures of the owner dashboard: the owners of Soukly only
+                        .requestMatchers(PathPatternRequestMatcher.pathPattern("/users/admin/**")).hasRole("OWNER")
                         .requestMatchers(PUBLIC).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer

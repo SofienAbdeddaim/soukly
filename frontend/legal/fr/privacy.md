@@ -1,7 +1,7 @@
 ---
 title: Politique de confidentialité
-version: 2026-12-23
-effectiveDate: 2026-12-23
+version: 2026-12-24
+effectiveDate: 2026-12-24
 draft: true
 ---
 
@@ -21,6 +21,7 @@ Ces données servent à faire fonctionner votre compte, à publier vos annonces,
 - Une annonce supprimée disparaît tout de suite ; ses données et ses photos sont effacées définitivement 30 jours plus tard, avec la liste des numéros affichés pour cette annonce.
 - Un compte supprimé disparaît tout de suite ; ses données sont effacées définitivement 30 jours plus tard.
 - Les sauvegardes de la base de données sont conservées 7 jours.
+- Les comptages anonymes de visites (voir [Cookies et stockage local](#cookies)) sont effacés après 400 jours.
 - [Autres durées à compléter après relecture juridique.]
 
 ## Messages {#messages}
@@ -46,7 +47,9 @@ Vous pouvez modifier les informations de votre compte depuis « Mon profil » et
 
 ## Cookies et stockage local {#cookies}
 
-Soukly n'utilise qu'un cookie technique, nécessaire pour rester connecté. Le navigateur garde aussi en mémoire votre langue, votre gouvernorat et le brouillon de votre annonce. Aucun outil de mesure d'audience ni de publicité n'est utilisé.
+Soukly n'utilise qu'un cookie technique, nécessaire pour rester connecté. Le navigateur garde aussi en mémoire votre langue, votre gouvernorat et le brouillon de votre annonce.
+
+Pour compter ses visites, Soukly garde un identifiant de visiteur aléatoire dans votre navigateur ou dans l'application (le même compte les vues d'une annonce). Tant qu'une page est ouverte, il transmet à nos serveurs cet identifiant, le fait que vous utilisiez le site ou l'application, un téléphone ou un ordinateur, et si vous êtes arrivé depuis Facebook, Instagram, Google, un autre site ou directement. Nous ne gardons qu'une empreinte irréversible de l'identifiant, jamais liée à votre compte, à votre nom ni à votre position, et l'effaçons après 400 jours. Aucun outil tiers de mesure d'audience ni de publicité n'est utilisé.
 
 ## Contact {#contact}
 

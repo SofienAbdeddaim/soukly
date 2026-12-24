@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
-version: 2026-12-23
-effectiveDate: 2026-12-23
+version: 2026-12-24
+effectiveDate: 2026-12-24
 draft: true
 ---
 
@@ -21,6 +21,7 @@ This data is used to run your account, publish your listings, let buyers contact
 - A deleted listing disappears at once; its data and photos are erased for good 30 days later, along with the list of numbers revealed for that listing.
 - A deleted account disappears at once; its data is erased for good 30 days later.
 - Database backups are kept for 7 days.
+- The anonymous visit counts (see [Cookies and local storage](#cookies)) are erased after 400 days.
 - [Other periods to be completed after legal review.]
 
 ## Messages {#messages}
@@ -46,7 +47,9 @@ You can change your account information from "My profile" and delete your accoun
 
 ## Cookies and local storage {#cookies}
 
-Soukly only uses one technical cookie, needed to stay signed in. Your browser also remembers your language, your governorate and the draft of your listing. No audience measurement or advertising tool is used.
+Soukly only uses one technical cookie, needed to stay signed in. Your browser also remembers your language, your governorate and the draft of your listing.
+
+To count its visits, Soukly keeps a random visitor id in your browser or in the app (the same one counts the views of a listing page). While a page is open, it tells our servers this id, whether you use the website or the app, a phone or a computer, and whether you came from Facebook, Instagram, Google, another site or directly. We keep only an irreversible fingerprint of the id, never linked to your account, your name or your location, and erase it after 400 days. No third-party audience measurement or advertising tool is used.
 
 ## Contact {#contact}
 

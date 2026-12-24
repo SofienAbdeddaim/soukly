@@ -16,14 +16,18 @@ import org.springframework.security.web.server.util.matcher.ServerWebExchangeMat
  * (categories and locations); ANN-05 keeps {@code GET /api/listings/mine} protected; AUTH-05 added the confirmation of a
  * new address ({@code email/confirm}, opened from an email, maybe on another device), while every
  * {@code /api/users/me/**} path needs a token. A view of a listing page ({@code POST /api/listings/{id}/views}) is
- * counted for anyone. The JWKS of user-service is never routed: the gateway reads it
+ * counted for anyone, and so is a visit ping of the owner dashboard ({@code POST /api/traffic/pings}); its figures
+ * ({@code GET /api/listings/admin/**} included) need a token. The JWKS of user-service is never routed: the gateway reads it
  * internally.
  */
 public final class PublicPaths {
 
-    /** Under a public pattern, yet protected: the listings of the caller (ANN-05) look like the reading of a listing. */
+    /**
+     * Under a public pattern, yet protected: the listings of the caller (ANN-05) look like the reading of a listing, and
+     * so do the figures of the owner dashboard.
+     */
     private static final ServerWebExchangeMatcher PROTECTED = ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET,
-            "/api/listings/mine");
+            "/api/listings/mine", "/api/listings/admin/**");
 
     public static final ServerWebExchangeMatcher MATCHER = new AndServerWebExchangeMatcher(
             new NegatedServerWebExchangeMatcher(PROTECTED), new OrServerWebExchangeMatcher(
@@ -36,7 +40,8 @@ public final class PublicPaths {
                     "/api/users/verify-email/resend",
                     "/api/users/password/**",
                     "/api/users/email/confirm",
-                    "/api/listings/*/views"),
+                    "/api/listings/*/views",
+                    "/api/traffic/pings"),
             ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET,
                     "/api/listings/**",
                     "/api/categories/**",

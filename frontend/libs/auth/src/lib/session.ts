@@ -5,6 +5,8 @@ export interface AuthUser {
   id: string;
   displayName: string;
   preferredLanguage: Lang;
+  /** An owner of Soukly, who sees the owner dashboard (absent from older answers: not an owner). */
+  owner?: boolean;
 }
 
 /**

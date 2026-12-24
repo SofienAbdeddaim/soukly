@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from '@soukly/auth';
+import { authGuard, guestGuard, ownerGuard } from '@soukly/auth';
 import { provideI18nScope } from '@soukly/i18n';
 import { CheckEmailPage } from './check-email/check-email-page';
 import { ConfirmEmailPage } from './confirm-email/confirm-email-page';
+import { DashboardPage } from './dashboard/dashboard-page';
 import { AccountComingSoon } from './coming-soon/account-coming-soon';
 import { ForgotPasswordPage } from './forgot-password/forgot-password-page';
 import { ResetLinkSentPage } from './forgot-password/reset-link-sent-page';
@@ -68,6 +69,8 @@ export const accountRoutes: Routes = [
           { path: ':id', children: [] },
         ],
       },
+      // Owner dashboard: the figures of the site and of the app, for the owners of Soukly only.
+      { path: 'dashboard', component: DashboardPage, canActivate: [ownerGuard] },
       // Former waiting pages of the welcome screen (AUTH-03).
       { path: 'networks/:network', redirectTo: 'social' },
       { path: '**', component: AccountComingSoon },

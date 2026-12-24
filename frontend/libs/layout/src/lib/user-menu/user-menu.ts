@@ -14,7 +14,8 @@ import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 
 /**
  * Menu of the signed-in member in the header (disclosure pattern, like the language switcher): a
- * button with the display name, which opens "My account" and "Log out". Logging out closes the
+ * button with the display name, which opens "My account", "My listings", the owner dashboard for
+ * an owner of Soukly, and "Log out". Logging out closes the
  * session on the server, then goes back to the home page.
  */
 @Component({
@@ -68,6 +69,18 @@ import { LocalePathPipe, LocaleService } from '@soukly/i18n';
           {{ 'header.my-listings' | transloco }}
         </a>
       </li>
+      @if (auth.isOwner()) {
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-sm px-3 text-text no-underline hover:bg-surface-muted"
+            [routerLink]="'/account/dashboard' | localePath"
+            data-testid="user-menu-dashboard"
+            (click)="open.set(false)"
+          >
+            {{ 'header.dashboard' | transloco }}
+          </a>
+        </li>
+      }
       <li>
         <button
           type="button"
