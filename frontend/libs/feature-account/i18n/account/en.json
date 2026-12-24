@@ -580,8 +580,8 @@
       "hint": "About one of your listings, or in reply to your message."
     },
     "newMessageEmail": {
-      "label": "A message is still unread",
-      "hint": "An email 15 minutes later, at most one per hour and per conversation."
+      "label": "A new message",
+      "hint": "An email for every message you receive."
     }
   },
   "messages": {

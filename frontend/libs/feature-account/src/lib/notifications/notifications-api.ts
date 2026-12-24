@@ -13,7 +13,7 @@ export interface NotificationSettings {
   postFailed: boolean;
   /** A member wrote (CHAT-03): push notification. */
   newMessage: boolean;
-  /** A message is still unread after 15 minutes (CHAT-03): email, on the web site too. */
+  /** Every new message (CHAT-03): email, on the web site too. */
   newMessageEmail: boolean;
 }
 

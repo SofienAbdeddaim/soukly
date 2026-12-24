@@ -55,7 +55,7 @@ describe('NotificationsPage', () => {
     expect(element().querySelectorAll('ui-switch')).toHaveLength(1);
     expect(switchOf('newMessageEmail').getAttribute('aria-checked')).toBe('true');
     expect(element().querySelector('[data-testid=notifications-emails]')?.textContent).toContain(
-      "Un message n'est pas lu",
+      'Un nouveau message',
     );
     http.verify();
   });
