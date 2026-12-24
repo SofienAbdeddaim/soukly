@@ -123,6 +123,7 @@ services:
       RATE_LIMIT_AUTH_PER_MINUTE: ${RATE_LIMIT_AUTH_PER_MINUTE:-10}
       RATE_LIMIT_SEARCH_PER_MINUTE: ${RATE_LIMIT_SEARCH_PER_MINUTE:-120}
       RATE_LIMIT_VIEWS_PER_MINUTE: ${RATE_LIMIT_VIEWS_PER_MINUTE:-60}
+      RATE_LIMIT_TRAFFIC_PER_MINUTE: ${RATE_LIMIT_TRAFFIC_PER_MINUTE:-30}
     networks:
       default:
       edge:
@@ -166,6 +167,8 @@ services:
       # Push notifications (MOB-06): path of the Firebase service account key in the container, for example
       # /run/secrets/jwt/firebase-service-account.json (file copied next to the JWT keys). Empty: push turned off.
       FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
+      # Owner dashboard: sign-in addresses (comma-separated) of the accounts that see it. Empty: nobody.
+      OWNER_EMAILS: ${OWNER_EMAILS:-}
     volumes:
       # Keys generated on the VM by infra/vm/gen-jwt-keys.sh <env>.
       - ${JWT_SECRETS_DIR:?JWT_SECRETS_DIR is not set}:/run/secrets/jwt:ro

@@ -39,11 +39,17 @@ class ViewRepository {
                 .update() == 1;
     }
 
-    void increment(UUID listingId) {
+    /** One more view of {@code listingId}, and one more view of any listing on {@code day} (owner dashboard). */
+    void increment(UUID listingId, LocalDate day) {
         jdbc.sql("""
                 INSERT INTO listing_view_counts (listing_id, total) VALUES (:listing, 1)
                 ON CONFLICT (listing_id) DO UPDATE SET total = listing_view_counts.total + 1""")
                 .param("listing", listingId)
+                .update();
+        jdbc.sql("""
+                INSERT INTO listing_view_days (day, total) VALUES (:day, 1)
+                ON CONFLICT (day) DO UPDATE SET total = listing_view_days.total + 1""")
+                .param("day", day)
                 .update();
     }
 

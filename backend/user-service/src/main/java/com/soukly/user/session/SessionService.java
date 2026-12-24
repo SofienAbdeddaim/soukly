@@ -16,6 +16,7 @@ import com.soukly.user.account.AccountStatus;
 import com.soukly.user.account.UserAccount;
 import com.soukly.user.account.UserAccountRepository;
 import com.soukly.user.jwt.AccessTokens;
+import com.soukly.user.owner.OwnerAccounts;
 import com.soukly.user.password.PasswordResets;
 import com.soukly.user.registration.EmailAddresses;
 import com.soukly.user.token.OpaqueTokens;
@@ -42,6 +43,7 @@ class SessionService {
     private final RefreshTokenRepository refreshTokens;
     private final LoginThrottle throttle;
     private final AccessTokens accessTokens;
+    private final OwnerAccounts owners;
     private final PasswordEncoder passwordEncoder;
     private final PasswordResets passwordResets;
     private final SessionProperties properties;
@@ -50,12 +52,13 @@ class SessionService {
     private final String dummyPasswordHash;
 
     SessionService(UserAccountRepository users, RefreshTokenRepository refreshTokens, LoginThrottle throttle,
-            AccessTokens accessTokens, PasswordEncoder passwordEncoder, PasswordResets passwordResets,
-            SessionProperties properties, Clock clock) {
+            AccessTokens accessTokens, OwnerAccounts owners, PasswordEncoder passwordEncoder,
+            PasswordResets passwordResets, SessionProperties properties, Clock clock) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.throttle = throttle;
         this.accessTokens = accessTokens;
+        this.owners = owners;
         this.passwordEncoder = passwordEncoder;
         this.passwordResets = passwordResets;
         this.properties = properties;
@@ -98,7 +101,7 @@ class SessionService {
         boolean firstLogin = user.recordLogin(now);
         String refreshToken = issueRefreshToken(user.id(), UUID.randomUUID(), userAgent, now);
         log.info("User {} signed in", user.id());
-        return new Session(accessTokens.issue(user.id()), user, refreshToken, firstLogin);
+        return open(user, refreshToken, firstLogin);
     }
 
     @Transactional(noRollbackFor = SessionException.class)
@@ -127,7 +130,7 @@ class SessionService {
 
         token.markUsed(now);
         String refreshToken = issueRefreshToken(user.id(), token.familyId(), userAgent, now);
-        return new Session(accessTokens.issue(user.id()), user, refreshToken, false);
+        return open(user, refreshToken, false);
     }
 
     /** Revokes the family of the token, if it is one of ours; the already issued access tokens expire by themselves. */
@@ -156,7 +159,13 @@ class SessionService {
         boolean firstLogin = user.recordLogin(now);
         String refreshToken = issueRefreshToken(user.id(), UUID.randomUUID(), userAgent, now);
         log.info("User {} signed in after a password reset, {} session token(s) revoked", user.id(), revoked);
-        return new Session(accessTokens.issue(user.id()), user, refreshToken, firstLogin);
+        return open(user, refreshToken, firstLogin);
+    }
+
+    /** A new access token for {@code user}, with the {@code OWNER} role for an owner of Soukly. */
+    private Session open(UserAccount user, String refreshToken, boolean firstLogin) {
+        boolean owner = owners.isOwner(user);
+        return new Session(accessTokens.issue(user.id(), owner), user, refreshToken, firstLogin, owner);
     }
 
     private String issueRefreshToken(UUID userId, UUID familyId, String userAgent, Instant now) {

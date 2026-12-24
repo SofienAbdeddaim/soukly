@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { authGuard, guestGuard } from './auth.guard';
+import { authGuard, guestGuard, ownerGuard } from './auth.guard';
 import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 import { sessionResponse } from './testing';
@@ -11,7 +11,7 @@ import { sessionResponse } from './testing';
 @Component({ template: '' })
 class Page {}
 
-describe('authGuard and guestGuard', () => {
+describe('authGuard, ownerGuard and guestGuard', () => {
   let router: Router;
   let http: HttpTestingController;
   let auth: AuthService;
@@ -23,6 +23,7 @@ describe('authGuard and guestGuard', () => {
           { path: ':lang', component: Page },
           { path: ':lang/publish/new', component: Page, canActivate: [authGuard] },
           { path: ':lang/account/login', component: Page, canActivate: [guestGuard] },
+          { path: ':lang/account/dashboard', component: Page, canActivate: [ownerGuard] },
         ]),
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
@@ -35,9 +36,9 @@ describe('authGuard and guestGuard', () => {
 
   afterEach(() => http.verify());
 
-  async function signIn() {
+  async function signIn(owner = false) {
     const login = auth.login('amira@example.tn', 'secret-password');
-    http.expectOne('/api/users/login').flush(sessionResponse('token-1'));
+    http.expectOne('/api/users/login').flush(sessionResponse('token-1', false, owner));
     await login;
   }
 
@@ -70,5 +71,22 @@ describe('authGuard and guestGuard', () => {
 
     await router.navigateByUrl('/ar/account/login?returnUrl=https%3A%2F%2Fevil.example');
     expect(router.url).toBe('/ar');
+  });
+
+  it('opens the owner dashboard to an owner only', async () => {
+    await router.navigateByUrl('/fr/account/dashboard');
+    expect(router.url).toBe('/fr/account/login?returnUrl=%2Ffr%2Faccount%2Fdashboard');
+
+    await signIn();
+    expect(auth.isOwner()).toBe(false);
+    await router.navigateByUrl('/ar/account/dashboard');
+    expect(router.url).toBe('/ar');
+  });
+
+  it('lets an owner in the owner dashboard', async () => {
+    await signIn(true);
+    expect(auth.isOwner()).toBe(true);
+    await router.navigateByUrl('/fr/account/dashboard');
+    expect(router.url).toBe('/fr/account/dashboard');
   });
 });

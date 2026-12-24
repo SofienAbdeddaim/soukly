@@ -170,6 +170,7 @@ public class ListingService {
         transitions.target(listing, ListingAction.RENEW, now);
         Listing renewed = listing.renewed(now, publication.ttl());
         repository.updateStatus(renewed);
+        repository.markRenewed(id, now);
         outbox.write(events.renewed(renewed, now));
         return views.view(renewed, List.of());
     }

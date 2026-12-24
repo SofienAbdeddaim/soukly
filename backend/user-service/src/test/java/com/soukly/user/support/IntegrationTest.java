@@ -74,6 +74,9 @@ public abstract class IntegrationTest {
         registry.add("spring.kafka.bootstrap-servers", TestRedpanda::bootstrapServers);
         registry.add("soukly.user.listing-events.retry-interval", () -> "100ms");
         registry.add("soukly.user.internal-api.token", () -> INTERNAL_TOKEN);
+        // Owner dashboard: written in another case, as OWNER_EMAILS may be
+        registry.add("soukly.user.owner.emails", () -> " Owner@Soukly.test ,other-owner@soukly.test");
+        registry.add("soukly.user.traffic.purge-cron", () -> "-");
         // Run by the tests only
         registry.add("soukly.user.outbox.relay-initial-delay", () -> "P1D");
         registry.add("soukly.user.outbox.purge-interval", () -> "P1D");
@@ -89,8 +92,11 @@ public abstract class IntegrationTest {
         SMTP.purge();
         clock.reset();
         push.reset();
-        jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events CASCADE");
+        jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events, traffic_devices, traffic_visits CASCADE");
     }
+
+    /** Email of an owner of Soukly in the tests, who sees the owner dashboard. */
+    protected static final String OWNER_EMAIL = "owner@soukly.test";
 
     /** Inserts an account directly, {@code ACTIVE} or {@code PENDING_VERIFICATION}, and returns its id. */
     protected UUID createAccount(String email, String password, String status) {

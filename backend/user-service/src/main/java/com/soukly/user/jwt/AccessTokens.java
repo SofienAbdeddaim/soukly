@@ -19,8 +19,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class AccessTokens {
 
-    /** Role of every signed-in account in V1. */
+    /** Role of every signed-in account. */
     public static final List<String> USER_ROLES = List.of("USER");
+
+    /** Roles of an owner of Soukly, who also sees the owner dashboard. */
+    public static final List<String> OWNER_ROLES = List.of("USER", "OWNER");
 
     private final JwtEncoder encoder;
     private final JwtProperties properties;
@@ -32,7 +35,8 @@ public class AccessTokens {
         this.clock = clock;
     }
 
-    public AccessToken issue(UUID userId) {
+    /** @param owner {@code true} for an owner of Soukly: the token then carries the {@code OWNER} role too */
+    public AccessToken issue(UUID userId, boolean owner) {
         Instant now = clock.instant();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
@@ -40,7 +44,7 @@ public class AccessTokens {
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.accessTokenTtl()))
                 .id(UUID.randomUUID().toString())
-                .claim("roles", USER_ROLES)
+                .claim("roles", owner ? OWNER_ROLES : USER_ROLES)
                 .build();
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).keyId(properties.keyId()).build();
         String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

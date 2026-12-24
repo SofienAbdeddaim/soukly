@@ -140,6 +140,14 @@ class ListingRepository {
                 .update();
     }
 
+    /** Records the renewal of a listing at {@code now}, for the owner dashboard. */
+    void markRenewed(UUID id, Instant now) {
+        jdbc.sql("UPDATE listings SET renewed_at = :now WHERE id = :id")
+                .param("id", id)
+                .param("now", Timestamp.from(now))
+                .update();
+    }
+
     /** Writes the status, its dates and the version of a listing locked by {@link #findForUpdate(UUID)}. */
     void updateStatus(Listing listing) {
         jdbc.sql("""

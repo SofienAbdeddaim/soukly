@@ -93,6 +93,8 @@ class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                        // The figures of the owner dashboard: the owners of Soukly only
+                        .requestMatchers(PathPatternRequestMatcher.pathPattern("/listings/admin/**")).hasRole("OWNER")
                         // Before GET /listings/*: the listings of the caller (ANN-05)
                         .requestMatchers(get("/listings/mine")).authenticated()
                         .requestMatchers(PUBLIC).permitAll()

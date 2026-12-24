@@ -666,5 +666,71 @@
       "confirm": "Report",
       "cancel": "Cancel"
     }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "updated": "Updated at {{time}} (Tunis time)",
+    "refresh": "Refresh",
+    "error": "The figures could not be loaded. Try again in a moment.",
+    "partial": "Some figures could not be loaded. The others are shown below.",
+    "none": "Nothing in this period.",
+    "period": {
+      "legend": "Period",
+      "today": "Today",
+      "7d": "7 days",
+      "30d": "30 days",
+      "all": "All time"
+    },
+    "tiles": {
+      "legend": "Key figures",
+      "online": "Online now",
+      "online-split": "Web: {{web}} · App: {{app}}",
+      "visitors": "Visitors",
+      "app": "App installs",
+      "app-new": "New in this period: {{count}}",
+      "posted": "New listings",
+      "live": "Live listings",
+      "expiring": "Expiring within 7 days: {{count}}",
+      "accounts": "New accounts",
+      "accounts-total": "Accounts in total: {{count}}"
+    },
+    "trend": {
+      "change": "{{change}}% vs the previous period",
+      "new": "None in the previous period",
+      "same": "Same as the previous period"
+    },
+    "chart": {
+      "title": "Visitors and listings posted per day",
+      "visitors": "Visitors",
+      "posted": "New listings"
+    },
+    "platforms": {
+      "title": "Where visitors are",
+      "mobile-web": "Website on a phone",
+      "app": "Soukly app",
+      "desktop-web": "Website on a computer"
+    },
+    "sources": {
+      "title": "Arrived from",
+      "direct": "Direct or bookmark",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "google": "Google",
+      "other": "Other sites"
+    },
+    "categories": "Listings posted by category",
+    "governorates": "Top governorates",
+    "activity": {
+      "title": "Activity",
+      "views": "Listing views",
+      "renewed": "Listings renewed",
+      "house": "New listings for Soukly's pages",
+      "conversations": "Chats started",
+      "messages": "Messages sent",
+      "facebook": "Facebook posts",
+      "instagram": "Instagram posts",
+      "failed": "Failed: {{count}}",
+      "reports": "Conversations reported in total: {{count}}"
+    }
   }
 }

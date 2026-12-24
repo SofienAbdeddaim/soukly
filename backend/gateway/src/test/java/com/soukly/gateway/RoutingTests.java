@@ -120,6 +120,30 @@ class RoutingTests extends GatewayIntegrationTest {
     }
 
     @Test
+    void visitPingsArePublicAndGoToUserService() {
+        client.post().uri("/api/traffic/pings").contentType(MediaType.APPLICATION_JSON).bodyValue("{}")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.service").isEqualTo("user-service");
+
+        assertThat(USER_SERVICE.received()).extracting(Received::uri).containsExactly("/traffic/pings");
+    }
+
+    @Test
+    void theFiguresOfTheOwnerDashboardNeedAToken() {
+        client.get().uri("/api/listings/admin/stats?period=7d").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/api/users/admin/stats").exchange().expectStatus().isUnauthorized();
+        assertThat(LISTING_SERVICE.received()).isEmpty();
+
+        client.get().uri("/api/listings/admin/stats?period=7d")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + validToken())
+                .exchange()
+                .expectStatus().isOk();
+        assertThat(LISTING_SERVICE.received()).extracting(Received::uri)
+                .containsExactly("/listings/admin/stats?period=7d");
+    }
+
+    @Test
     void referentialWritesRequireAToken() {
         client.post().uri("/api/categories").exchange().expectStatus().isUnauthorized();
         client.delete().uri("/api/locations/governorates/sfax").exchange().expectStatus().isUnauthorized();

@@ -44,6 +44,8 @@ class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
+                        // The figures of the owner dashboard: the owners of Soukly only
+                        .requestMatchers(PathPatternRequestMatcher.pathPattern("/conversations/admin/**")).hasRole("OWNER")
                         // The stream of GET /conversations/stream ends in an async dispatch of the request already
                         // authenticated; the bearer filter does not run again there
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()

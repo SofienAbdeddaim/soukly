@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideBell, LucideList, LucideLogOut, LucideShare2 } from '@lucide/angular';
+import {
+  LucideBell,
+  LucideChartColumn,
+  LucideList,
+  LucideLogOut,
+  LucideShare2,
+} from '@lucide/angular';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
@@ -23,6 +29,7 @@ import { SecuritySection } from './security-section';
     TranslocoPipe,
     LocalePathPipe,
     LucideBell,
+    LucideChartColumn,
     LucideList,
     LucideLogOut,
     LucideShare2,
@@ -40,7 +47,7 @@ import { SecuritySection } from './security-section';
 })
 export class ProfilePage implements OnInit {
   private readonly api = inject(ProfileApi);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
 

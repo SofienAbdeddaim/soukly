@@ -22,6 +22,22 @@ export const authGuard: CanActivateFn = async (_route, state) => {
 };
 
 /**
+ * The owner dashboard: a visitor goes to the login page like with `authGuard`, a member who is not
+ * an owner of Soukly to the home page. The API refuses the figures to them anyway.
+ */
+export const ownerGuard: CanActivateFn = async (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  const locale = inject(LocaleService);
+  await auth.whenRestored();
+  const lang = langOfUrl(router, state.url, locale);
+  if (!auth.isAuthenticated()) {
+    return loginUrlTree(router, lang, state.url);
+  }
+  return auth.isOwner() ? true : router.parseUrl(`/${lang}`);
+};
+
+/**
  * Login and registration pages: a signed-in member goes straight to the `returnUrl` of the page,
  * or to the home page.
  */
