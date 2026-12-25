@@ -18,10 +18,14 @@ import org.springframework.util.unit.DataSize;
  * @param workDirectory  where the copies of the photos wait for their drafts
  * @param filesTtl       copies older than this are deleted
  * @param workers        rows turned into drafts at the same time
+ * @param maxUploadSize  of one import request, spreadsheet and photos together: the only endpoint of the service
+ *                       that takes more than {@code spring.servlet.multipart.max-request-size}
+ * @param maxUploads     import requests read at the same time, every account together
  */
 @ConfigurationProperties("soukly.listing.imports")
 public record ImportProperties(@DefaultValue("300") int maxRows, @DefaultValue("10MB") DataSize maxSheetSize,
         @DefaultValue("15MB") DataSize maxPhotoSize, @DefaultValue("600MB") DataSize maxPhotosSize,
         @DefaultValue("6000") int maxZipEntries, Path workDirectory, @DefaultValue("24h") Duration filesTtl,
-        @DefaultValue("2") int workers) {
+        @DefaultValue("2") int workers, @DefaultValue("612MB") DataSize maxUploadSize,
+        @DefaultValue("2") int maxUploads) {
 }

@@ -1064,6 +1064,10 @@
       "row": {
         "failed": "cette ligne n'a pas pu être créée, réessayez",
         "duplicate": "ressemble à une de vos annonces (même titre, prix et catégorie)"
+      },
+      "import": {
+        "in-progress": "Un import est déjà en cours sur votre compte. Attendez qu'il soit vérifié, puis envoyez le suivant.",
+        "busy": "Trop d'imports sont envoyés en ce moment. Réessayez dans quelques minutes."
       }
     }
   }

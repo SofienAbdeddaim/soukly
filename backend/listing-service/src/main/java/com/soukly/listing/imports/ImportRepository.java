@@ -164,6 +164,12 @@ class ImportRepository {
                 .param("id", id).param("now", Timestamp.from(now)).update();
     }
 
+    /** Whether the owner has an import whose rows are still being read or turned into drafts. */
+    boolean processing(UUID ownerId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM listing_imports WHERE owner_id = :owner AND status = 'PROCESSING')")
+                .param("owner", ownerId).query(Boolean.class).single();
+    }
+
     /** Imports left PROCESSING by a stop of the service. */
     int failStale(Instant before, Instant now) {
         return jdbc.sql("""

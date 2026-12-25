@@ -12,13 +12,13 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${LISTING_SVC_DB_PASSWORD:}}
   flyway:
     locations: classpath:db/migration
-  # Uploads sent through the service itself (the listing photos go straight to the bucket): the logo of a pro
-  # (PRO-01, checked again against photos.max-size) and the spreadsheet and photos of an import (PRO-02, checked again
-  # against imports.*). Parts above 1 MB are written to disk, never held in memory.
+  # Uploads sent through the service itself (the listing photos go straight to the bucket), such as the logo of a pro
+  # (PRO-01). Only POST /listings/imports takes more (imports.max-upload-size), on its own servlet and once the caller
+  # is known to be a pro (ImportUploadConfig). Parts above 1 MB are written to disk, never held in memory.
   servlet:
     multipart:
-      max-file-size: 600MB
-      max-request-size: 600MB
+      max-file-size: 5MB
+      max-request-size: 6MB
       file-size-threshold: 1MB
   # Listing events (ANN-03): Redpanda through the Kafka API. The outbox relay produces them; the dead letters of the
   # user events consumer (AUTH-05) go through the same producer.
@@ -78,6 +78,10 @@ soukly:
       files-ttl: 24h
       # Rows turned into drafts at the same time (each converts its photos one by one)
       workers: 2
+      # One import request, spreadsheet and photos together, and such requests read at the same time (every account
+      # together; one at a time per account)
+      max-upload-size: 612MB
+      max-uploads: 2
     drafts:
       # Drafts per account (ANN-01)
       max-per-owner: 20
