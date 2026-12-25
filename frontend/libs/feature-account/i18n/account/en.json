@@ -897,5 +897,174 @@
       "link": "Invite link",
       "expires": "Valid until {{date}}. It will not be shown again."
     }
+  },
+  "imports": {
+    "title": "Import my stock",
+    "not-pro": "Imports are for pros who have opened their shop.",
+    "desktop-only": "Use a computer for imports. Here you can follow your imports and publish.",
+    "retry": "Try again",
+    "upload": {
+      "title": "1. File and photos",
+      "intro": "Fill in the template (one sheet per category family), then send it with your photos. Every row is checked before anything is created.",
+      "template-xlsx": "Download the template (.xlsx)",
+      "template-csv": ".csv template (vehicles)",
+      "file": "Your file",
+      "file-hint": ".xlsx or .csv (UTF-8), at most 300 lines",
+      "photos": "Your photos",
+      "photos-hint": "JPEG, PNG, WebP or HEIC, at most 15 MB each, or a .zip archive",
+      "photos-count": "Files chosen: {{count}}",
+      "send": "Check the file"
+    },
+    "history": {
+      "title": "My imports",
+      "empty": "No import yet.",
+      "counts": "Rows: {{rows}} · Drafts: {{drafts}} · Published: {{published}} · Updated: {{updated}} · Errors: {{errors}}"
+    },
+    "steps": {
+      "label": "Import steps",
+      "file": "1. File and photos",
+      "check": "2. Check",
+      "publish": "3. Publication"
+    },
+    "review": {
+      "title": "Import check",
+      "rows": "Rows: {{count}}",
+      "ready": "Ready: {{count}} · Updates: {{updated}}",
+      "problems": "Errors: {{errors}} · Possible duplicates: {{duplicates}}",
+      "processing": "Creating the drafts and photos… The page updates by itself.",
+      "failed": "The import stopped before the end. Send the file again: the references already created will be updated.",
+      "files-deleted": "The photos sent with this file were deleted. To fix a row that needs them, send the file again."
+    },
+    "table": {
+      "ref": "Ref.",
+      "title": "Title",
+      "price": "Price (TND)",
+      "governorate": "Governorate",
+      "photos": "Photos",
+      "status": "Status",
+      "detail": "Detail",
+      "actions": "Actions",
+      "fix": "Fix",
+      "skip": "Skip",
+      "restore": "Take back",
+      "save": "Check and save",
+      "cancel": "Cancel"
+    },
+    "status": {
+      "VALID": "In progress",
+      "ERROR": "Error",
+      "CREATED": "Ready",
+      "UPDATED": "Update",
+      "SKIPPED": "Skipped",
+      "PUBLISHED": "Published",
+      "DUPLICATE": "Duplicate?"
+    },
+    "publish": {
+      "title": "3. Publication",
+      "intro": "The drafts of this import are published together. The posts on the networks go out one by one, a few minutes apart.",
+      "network": {
+        "FACEBOOK": "Share on my Facebook Page ({{name}})",
+        "INSTAGRAM": "Share on Instagram ({{name}})"
+      },
+      "house": "Also share on Soukly's pages",
+      "done": "Listings published: {{count}}. Not published: {{failed}}.",
+      "button": "Publish the listings ({{count}})"
+    },
+    "errors": {
+      "template": "The template could not be downloaded. Try again.",
+      "send": "The file could not be sent. Check your connection, then try again.",
+      "load": "Your imports could not be loaded.",
+      "not-found": "This import does not exist.",
+      "row": "This row could not be changed. Try again.",
+      "publish": "The listings could not be published. Check your connected networks, then try again."
+    },
+    "codes": {
+      "unknown": "value refused ({{code}})",
+      "file": {
+        "required": "Choose your .xlsx or .csv file.",
+        "too-large": "This file is too large (10 MB at most).",
+        "unsupported-format": "Send an .xlsx or .csv file.",
+        "unreadable": "This file cannot be read. Save it again as .xlsx.",
+        "not-utf8": "This .csv file is not UTF-8. Save it as “CSV UTF-8”.",
+        "too-many-rows": "This file has more than 300 lines. Split it into several files.",
+        "no-rows": "No row found: keep the headers of the template (at least Reference and Title)."
+      },
+      "photos": {
+        "too-many-files": "The archive has too many files.",
+        "unreadable-zip": "The .zip archive cannot be read.",
+        "too-large": "The photos are too large in total (600 MB at most).",
+        "required": "add at least one photo",
+        "too-many": "{{value}} photos at most"
+      },
+      "photo": {
+        "too-large": "The photo {{value}} is over 15 MB.",
+        "not-found": "photo {{value}} not found among the files sent",
+        "unsupported-format": "{{value}} is not a JPEG, PNG, WebP or HEIC image",
+        "too-small": "{{value}} is too small",
+        "too-many-pixels": "{{value}} is too large",
+        "processing-failed": "{{value}} cannot be converted",
+        "not-uploaded": "{{value}} was not received"
+      },
+      "ref": {
+        "required": "required",
+        "too-long": "64 characters at most",
+        "duplicate": "{{value}} is on another row already"
+      },
+      "category": {
+        "required": "required",
+        "unknown": "{{value}} is not a category of this sheet"
+      },
+      "title": {
+        "required": "required",
+        "too-short": "too short (at least 5 characters)",
+        "too-long": "too long (80 characters at most)",
+        "invalid": "characters not allowed"
+      },
+      "description": {
+        "required": "required",
+        "too-short": "too short (at least 20 characters)",
+        "too-long": "too long (4,000 characters at most)",
+        "invalid": "characters not allowed"
+      },
+      "price": {
+        "whole-dinars": "price in whole dinars, no millimes ({{value}})",
+        "invalid": "{{value}} is not a price",
+        "required": "required for this category",
+        "out-of-range": "between 1 and 100,000,000 TND",
+        "not-allowed": "no price for this category"
+      },
+      "negotiable": {
+        "invalid": "yes or no"
+      },
+      "boolean": {
+        "invalid": "yes or no ({{value}})"
+      },
+      "governorate": {
+        "required": "required",
+        "unknown": "{{value}} is not a governorate"
+      },
+      "delegation": {
+        "unknown": "{{value}} is not a delegation of this governorate",
+        "not-in-governorate": "not in this governorate"
+      },
+      "attribute": {
+        "required": "required for this category",
+        "invalid-number": "{{value}} is not a number",
+        "unknown-choice": "{{value}} is not one of the choices",
+        "invalid-type": "wrong value",
+        "invalid-value": "wrong value",
+        "out-of-range": "out of range",
+        "too-long": "too long",
+        "too-short": "too short",
+        "unknown": "does not apply to this category"
+      },
+      "drafts": {
+        "limit-reached": "limit of {{value}} drafts reached: publish or delete some drafts"
+      },
+      "row": {
+        "failed": "this row could not be created, try again",
+        "duplicate": "looks like one of your listings (same title, price and category)"
+      }
+    }
   }
 }

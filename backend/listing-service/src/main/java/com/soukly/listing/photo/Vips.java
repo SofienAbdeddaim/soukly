@@ -51,6 +51,16 @@ class Vips {
     }
 
     /**
+     * Writes {@code target} as a high-quality JPEG with its longest side at most {@code maxSide}, rotated and without
+     * metadata: the original of an imported photo (PRO-02), which can be HEIC or larger than a browser upload. It then
+     * goes through the normal conversion.
+     */
+    void normalize(Path source, Path target, int maxSide, Instant deadline) throws VipsException {
+        run(deadline, thumbnail, source.toString(), "--size", maxSide + "x" + maxSide + ">",
+                "-o", target.toAbsolutePath() + "[Q=92,keep=none]");
+    }
+
+    /**
      * Writes {@code target} as a WebP square of {@code side} pixels, cropped around the centre, with the rotation and
      * the metadata removal of {@link #thumbnail}. A smaller image is enlarged (logos, PRO-01).
      */

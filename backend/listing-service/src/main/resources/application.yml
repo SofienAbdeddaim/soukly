@@ -13,11 +13,13 @@ spring:
   flyway:
     locations: classpath:db/migration
   # Uploads sent through the service itself (the listing photos go straight to the bucket): the logo of a pro
-  # (PRO-01), at most photos.max-size
+  # (PRO-01, checked again against photos.max-size) and the spreadsheet and photos of an import (PRO-02, checked again
+  # against imports.*). Parts above 1 MB are written to disk, never held in memory.
   servlet:
     multipart:
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 600MB
+      max-request-size: 600MB
+      file-size-threshold: 1MB
   # Listing events (ANN-03): Redpanda through the Kafka API. The outbox relay produces them; the dead letters of the
   # user events consumer (AUTH-05) go through the same producer.
   kafka:
@@ -61,6 +63,21 @@ soukly:
       jwk-set-uri: ${USER_SERVICE_JWKS_URI:http://localhost:8081/.well-known/jwks.json}
       issuer: ${JWT_ISSUER:soukly-user-service}
       clock-skew: 30s
+    # Bulk import of a pro's own stock (PRO-02)
+    imports:
+      # Lines of one spreadsheet, every sheet together
+      max-rows: 300
+      max-sheet-size: 10MB
+      # Each photo, as sent (HEIC and camera files included); it is reduced before the normal conversion
+      max-photo-size: 15MB
+      # Every photo of an import together, zip archives unpacked
+      max-photos-size: 600MB
+      max-zip-entries: 6000
+      # Copies of the photos, kept until the drafts are made and for the fixes of the rows
+      work-directory: ${java.io.tmpdir}/soukly-imports
+      files-ttl: 24h
+      # Rows turned into drafts at the same time (each converts its photos one by one)
+      workers: 2
     drafts:
       # Drafts per account (ANN-01)
       max-per-owner: 20

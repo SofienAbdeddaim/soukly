@@ -1,0 +1,239 @@
+<app-page-header
+  titleId="import-title"
+  [title]="'account.imports.review.title' | transloco"
+  back="/account/imports"
+  [backLabel]="'account.imports.title' | transloco"
+/>
+
+<section class="imports imports--wide" aria-labelledby="import-title" data-testid="import-page">
+  @switch (state()) { @case ('loading') {
+  <ui-skeleton blockSize="12rem" />
+  } @case ('not-found') {
+  <ui-alert type="error" data-testid="import-not-found">
+    {{ 'account.imports.errors.not-found' | transloco }}
+    <a [routerLink]="'/account/imports' | localePath">{{ 'account.imports.title' | transloco }}</a>
+  </ui-alert>
+  } @case ('error') {
+  <ui-alert type="error">
+    {{ 'account.imports.errors.load' | transloco }}
+    <button ui-button variant="ghost" type="button" (click)="load()">
+      {{ 'account.imports.retry' | transloco }}
+    </button>
+  </ui-alert>
+  } @default { @if (summary(); as current) {
+  <ol class="imports__steps" [attr.aria-label]="'account.imports.steps.label' | transloco">
+    <li class="imports__step imports__step--done">
+      {{ 'account.imports.steps.file' | transloco }} ✓
+    </li>
+    <li class="imports__step" [class.imports__step--done]="!processing()" aria-current="step">
+      {{ 'account.imports.steps.check' | transloco }}
+    </li>
+    <li class="imports__step" [class.imports__step--done]="current.publishedCount > 0">
+      {{ 'account.imports.steps.publish' | transloco }}
+    </li>
+  </ol>
+
+  <div class="imports__figures" data-testid="import-figures">
+    <div class="card imports__figure">
+      <b dir="auto">{{ current.fileName }}</b>
+      <span>{{ 'account.imports.review.rows' | transloco: { count: current.rowCount } }}</span>
+    </div>
+    <div class="card imports__figure imports__figure--ok">
+      {{ 'account.imports.review.ready' | transloco: { count: ready(), updated: current.updatedCount
+      } }}
+    </div>
+    <div class="card imports__figure imports__figure--ko">
+      {{ 'account.imports.review.problems' | transloco: { errors: current.errorCount, duplicates:
+      duplicates() } }}
+    </div>
+  </div>
+
+  @if (processing()) {
+  <ui-alert type="info" data-testid="import-processing">
+    {{ 'account.imports.review.processing' | transloco }}
+  </ui-alert>
+  } @if (current.status === 'FAILED') {
+  <ui-alert type="error" data-testid="import-failed"
+    >{{ 'account.imports.review.failed' | transloco }}</ui-alert
+  >
+  } @if (current.filesDeleted && current.errorCount > 0) {
+  <ui-alert type="info">{{ 'account.imports.review.files-deleted' | transloco }}</ui-alert>
+  } @if (actionError(); as key) {
+  <ui-alert type="error" data-testid="import-action-error">{{ key | transloco }}</ui-alert>
+  }
+
+  <div class="card imports__table-card">
+    <table class="imports__table" data-testid="import-rows">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'account.imports.table.ref' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.title' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.price' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.governorate' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.photos' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.status' | transloco }}</th>
+          <th scope="col">{{ 'account.imports.table.detail' | transloco }}</th>
+          <th scope="col">
+            <span class="ui-visually-hidden"
+              >{{ 'account.imports.table.actions' | transloco }}</span
+            >
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of rows(); track item.key) {
+        <tr
+          [attr.data-testid]="'import-row-' + item.key"
+          [class.imports__row--error]="item.row.status === 'ERROR'"
+        >
+          <td><bdi>{{ item.row.ref }}</bdi></td>
+          <td dir="auto">{{ item.title }}</td>
+          <td class="imports__number">{{ item.price }}</td>
+          <td>{{ item.governorate }}</td>
+          <td class="imports__number">{{ item.photos }}</td>
+          <td>
+            <ui-badge [tone]="item.tone"
+              >{{ 'account.imports.status.' + item.statusKey | transloco }}</ui-badge
+            >
+          </td>
+          <td class="imports__detail" [attr.data-testid]="'import-detail-' + item.key">
+            {{ item.message }}
+          </td>
+          <td class="imports__actions">
+            @if (item.row.status === 'ERROR' && !processing()) {
+            <button
+              ui-button
+              variant="secondary"
+              type="button"
+              (click)="edit(item.row)"
+              [attr.data-testid]="'import-fix-' + item.key"
+            >
+              {{ 'account.imports.table.fix' | transloco }}
+            </button>
+            <button
+              ui-button
+              variant="ghost"
+              type="button"
+              [loading]="busy() === item.key"
+              (click)="skip(item.row, true)"
+              [attr.data-testid]="'import-skip-' + item.key"
+            >
+              {{ 'account.imports.table.skip' | transloco }}
+            </button>
+            } @if (item.row.status === 'SKIPPED') {
+            <button
+              ui-button
+              variant="ghost"
+              type="button"
+              [loading]="busy() === item.key"
+              (click)="skip(item.row, false)"
+            >
+              {{ 'account.imports.table.restore' | transloco }}
+            </button>
+            }
+          </td>
+        </tr>
+        @if (editing()?.key === item.key) {
+        <tr class="imports__edit-row">
+          <td colspan="8">
+            <form
+              class="imports__edit"
+              (submit)="save(item.row, $event)"
+              [attr.data-testid]="'import-edit-' + item.key"
+            >
+              <div class="imports__edit-grid">
+                @for (column of item.columns; track column.code) {
+                <div class="imports__edit-field">
+                  <label [for]="'import-cell-' + column.code">{{ label(column) }}</label>
+                  @if (column.code === 'description') {
+                  <textarea
+                    [id]="'import-cell-' + column.code"
+                    rows="3"
+                    dir="auto"
+                    [value]="editing()?.cells?.[column.code] ?? ''"
+                    (input)="type(column.code, $event)"
+                  ></textarea>
+                  } @else {
+                  <input
+                    [id]="'import-cell-' + column.code"
+                    type="text"
+                    dir="auto"
+                    [value]="editing()?.cells?.[column.code] ?? ''"
+                    (input)="type(column.code, $event)"
+                    [attr.data-testid]="'import-cell-' + column.code"
+                  />
+                  }
+                </div>
+                }
+              </div>
+              <div class="imports__edit-actions">
+                <button
+                  ui-button
+                  type="submit"
+                  [loading]="busy() === item.key"
+                  data-testid="import-save"
+                >
+                  {{ 'account.imports.table.save' | transloco }}
+                </button>
+                <button ui-button variant="ghost" type="button" (click)="cancel()">
+                  {{ 'account.imports.table.cancel' | transloco }}
+                </button>
+              </div>
+            </form>
+          </td>
+        </tr>
+        } }
+      </tbody>
+    </table>
+  </div>
+
+  <section class="card imports__publish" aria-labelledby="import-publish-title">
+    <h2 id="import-publish-title" class="card__title">
+      {{ 'account.imports.publish.title' | transloco }}
+    </h2>
+    <p class="imports__muted">{{ 'account.imports.publish.intro' | transloco }}</p>
+    <div class="imports__share">
+      @for (option of shareOptions(); track option.network) {
+      <ui-checkbox>
+        <input
+          uiCheckboxControl
+          type="checkbox"
+          [checked]="shareTo().includes(option.network)"
+          (change)="toggleNetwork(option.network, $event)"
+          [attr.data-testid]="'import-share-' + option.network"
+        />
+        {{ 'account.imports.publish.network.' + option.network | transloco: { name: option.name } }}
+      </ui-checkbox>
+      }
+      <ui-checkbox>
+        <input
+          uiCheckboxControl
+          type="checkbox"
+          [checked]="houseShare()"
+          (change)="toggleHouse($event)"
+          data-testid="import-share-house"
+        />
+        {{ 'account.imports.publish.house' | transloco }}
+      </ui-checkbox>
+    </div>
+    @if (published(); as result) {
+    <ui-alert type="success" data-testid="import-published">
+      {{ 'account.imports.publish.done' | transloco: { count: result.published, failed:
+      result.failed } }}
+    </ui-alert>
+    }
+    <div>
+      <button
+        ui-button
+        type="button"
+        [disabled]="current.publishable === 0 || processing()"
+        [loading]="publishing()"
+        (click)="publish()"
+        data-testid="import-publish"
+      >
+        {{ 'account.imports.publish.button' | transloco: { count: current.publishable } }}
+      </button>
+    </div>
+  </section>
+  } } }
+</section>

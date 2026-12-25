@@ -897,5 +897,174 @@
       "link": "Lien d'invitation",
       "expires": "Valable jusqu'au {{date}}. Il ne sera plus affiché ensuite."
     }
+  },
+  "imports": {
+    "title": "Importer mon stock",
+    "not-pro": "L'import est réservé aux professionnels qui ont ouvert leur boutique.",
+    "desktop-only": "L'import se fait depuis un ordinateur. Ici, vous pouvez suivre vos imports et publier.",
+    "retry": "Réessayer",
+    "upload": {
+      "title": "1. Fichier et photos",
+      "intro": "Remplissez le modèle (une feuille par famille de catégories), puis envoyez-le avec vos photos. Chaque ligne est vérifiée avant de créer quoi que ce soit.",
+      "template-xlsx": "Télécharger le modèle (.xlsx)",
+      "template-csv": "Modèle .csv (véhicules)",
+      "file": "Votre fichier",
+      "file-hint": ".xlsx ou .csv (UTF-8), 300 lignes au plus",
+      "photos": "Vos photos",
+      "photos-hint": "JPEG, PNG, WebP ou HEIC, 15 Mo au plus chacune, ou une archive .zip",
+      "photos-count": "Fichiers choisis : {{count}}",
+      "send": "Vérifier le fichier"
+    },
+    "history": {
+      "title": "Mes imports",
+      "empty": "Aucun import pour le moment.",
+      "counts": "Lignes : {{rows}} · Brouillons : {{drafts}} · Publiées : {{published}} · Mises à jour : {{updated}} · Erreurs : {{errors}}"
+    },
+    "steps": {
+      "label": "Étapes de l'import",
+      "file": "1. Fichier et photos",
+      "check": "2. Vérification",
+      "publish": "3. Publication"
+    },
+    "review": {
+      "title": "Vérification de l'import",
+      "rows": "Lignes : {{count}}",
+      "ready": "Prêtes : {{count}} · Mises à jour : {{updated}}",
+      "problems": "Erreurs : {{errors}} · Doublons possibles : {{duplicates}}",
+      "processing": "Création des brouillons et des photos en cours… La page se met à jour toute seule.",
+      "failed": "L'import s'est arrêté avant la fin. Envoyez à nouveau le fichier : les références déjà créées seront mises à jour.",
+      "files-deleted": "Les photos envoyées avec ce fichier ont été supprimées. Pour corriger une ligne qui en a besoin, envoyez à nouveau le fichier."
+    },
+    "table": {
+      "ref": "Réf.",
+      "title": "Titre",
+      "price": "Prix (DT)",
+      "governorate": "Gouvernorat",
+      "photos": "Photos",
+      "status": "État",
+      "detail": "Détail",
+      "actions": "Actions",
+      "fix": "Corriger",
+      "skip": "Ignorer",
+      "restore": "Reprendre",
+      "save": "Vérifier et enregistrer",
+      "cancel": "Annuler"
+    },
+    "status": {
+      "VALID": "En cours",
+      "ERROR": "Erreur",
+      "CREATED": "Prête",
+      "UPDATED": "Mise à jour",
+      "SKIPPED": "Ignorée",
+      "PUBLISHED": "Publiée",
+      "DUPLICATE": "Doublon ?"
+    },
+    "publish": {
+      "title": "3. Publication",
+      "intro": "Les brouillons de cet import sont publiés ensemble. Les publications sur les réseaux partent une par une, à quelques minutes d'intervalle.",
+      "network": {
+        "FACEBOOK": "Partager sur ma Page Facebook ({{name}})",
+        "INSTAGRAM": "Partager sur Instagram ({{name}})"
+      },
+      "house": "Partager aussi sur les pages de Soukly",
+      "done": "Annonces publiées : {{count}}. Non publiées : {{failed}}.",
+      "button": "Publier les annonces ({{count}})"
+    },
+    "errors": {
+      "template": "Impossible de télécharger le modèle. Réessayez.",
+      "send": "Impossible d'envoyer le fichier. Vérifiez votre connexion puis réessayez.",
+      "load": "Impossible de charger vos imports.",
+      "not-found": "Cet import n'existe pas.",
+      "row": "Impossible de modifier cette ligne. Réessayez.",
+      "publish": "Impossible de publier. Vérifiez vos réseaux connectés puis réessayez."
+    },
+    "codes": {
+      "unknown": "valeur refusée ({{code}})",
+      "file": {
+        "required": "Choisissez votre fichier .xlsx ou .csv.",
+        "too-large": "Ce fichier est trop lourd (10 Mo au plus).",
+        "unsupported-format": "Envoyez un fichier .xlsx ou .csv.",
+        "unreadable": "Ce fichier ne peut pas être lu. Enregistrez-le à nouveau au format .xlsx.",
+        "not-utf8": "Ce fichier .csv n'est pas en UTF-8. Enregistrez-le en « CSV UTF-8 ».",
+        "too-many-rows": "Ce fichier a plus de 300 lignes. Partagez-le en plusieurs fichiers.",
+        "no-rows": "Aucune ligne trouvée : gardez les en-têtes du modèle (au moins Référence et Titre)."
+      },
+      "photos": {
+        "too-many-files": "L'archive contient trop de fichiers.",
+        "unreadable-zip": "L'archive .zip ne peut pas être lue.",
+        "too-large": "Les photos sont trop lourdes au total (600 Mo au plus).",
+        "required": "ajoutez au moins une photo",
+        "too-many": "{{value}} photos au plus"
+      },
+      "photo": {
+        "too-large": "La photo {{value}} dépasse 15 Mo.",
+        "not-found": "photo {{value}} introuvable parmi les fichiers envoyés",
+        "unsupported-format": "{{value}} n'est pas une image JPEG, PNG, WebP ou HEIC",
+        "too-small": "{{value}} est trop petite",
+        "too-many-pixels": "{{value}} est trop grande",
+        "processing-failed": "{{value}} ne peut pas être convertie",
+        "not-uploaded": "{{value}} n'a pas été reçue"
+      },
+      "ref": {
+        "required": "obligatoire",
+        "too-long": "64 caractères au plus",
+        "duplicate": "{{value}} est déjà sur une autre ligne"
+      },
+      "category": {
+        "required": "obligatoire",
+        "unknown": "{{value}} n'est pas une catégorie de cette feuille"
+      },
+      "title": {
+        "required": "obligatoire",
+        "too-short": "trop court (5 caractères au moins)",
+        "too-long": "trop long (80 caractères au plus)",
+        "invalid": "caractères non autorisés"
+      },
+      "description": {
+        "required": "obligatoire",
+        "too-short": "trop courte (20 caractères au moins)",
+        "too-long": "trop longue (4 000 caractères au plus)",
+        "invalid": "caractères non autorisés"
+      },
+      "price": {
+        "whole-dinars": "prix en dinars entiers, sans millimes ({{value}})",
+        "invalid": "{{value}} n'est pas un prix",
+        "required": "obligatoire pour cette catégorie",
+        "out-of-range": "entre 1 et 100 000 000 DT",
+        "not-allowed": "pas de prix pour cette catégorie"
+      },
+      "negotiable": {
+        "invalid": "oui ou non"
+      },
+      "boolean": {
+        "invalid": "oui ou non ({{value}})"
+      },
+      "governorate": {
+        "required": "obligatoire",
+        "unknown": "{{value}} n'est pas un gouvernorat"
+      },
+      "delegation": {
+        "unknown": "{{value}} n'est pas une délégation de ce gouvernorat",
+        "not-in-governorate": "pas dans ce gouvernorat"
+      },
+      "attribute": {
+        "required": "obligatoire pour cette catégorie",
+        "invalid-number": "{{value}} n'est pas un nombre",
+        "unknown-choice": "{{value}} n'est pas un choix possible",
+        "invalid-type": "valeur incorrecte",
+        "invalid-value": "valeur incorrecte",
+        "out-of-range": "hors des limites",
+        "too-long": "trop long",
+        "too-short": "trop court",
+        "unknown": "ne s'applique pas à cette catégorie"
+      },
+      "drafts": {
+        "limit-reached": "limite de {{value}} brouillons atteinte : publiez ou supprimez des brouillons"
+      },
+      "row": {
+        "failed": "cette ligne n'a pas pu être créée, réessayez",
+        "duplicate": "ressemble à une de vos annonces (même titre, prix et catégorie)"
+      }
+    }
   }
 }

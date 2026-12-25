@@ -42,7 +42,8 @@ RUN --mount=type=cache,target=/root/.m2,id=soukly-maven \
 # ---- Runtime: JRE only, non-root, layers ordered from the least to the most often changed ----
 FROM eclipse-temurin:21.0.12.1_1-jre-noble@sha256:000fd431958bc81a24abe1e8e5f0f0fd3ae365a594bd50aadb20696805f9408c
 
-# Space-separated apt packages needed at runtime (libvips-tools for listing-service and social-publisher).
+# Space-separated apt packages needed at runtime (libvips-tools for listing-service and social-publisher, and
+# libheif-plugin-libde265 for the HEIC photos of the imports of listing-service, PRO-02).
 ARG EXTRA_PACKAGES=""
 # Port the service listens on (8080 to 8084), documented by EXPOSE.
 ARG SERVICE_PORT=8080

@@ -31,21 +31,23 @@ import tools.jackson.databind.json.JsonMapper;
 @Configuration(proxyBeanMethods = false)
 @EnableScheduling
 @EnableConfigurationProperties({ FacebookPostingProperties.class, InstagramPostingProperties.class,
-        HouseProperties.class })
+        HouseProperties.class, PostPacingProperties.class })
 class PostChannelsConfig {
 
     static final String HOUSE = "house";
 
     @Bean
     @Primary
-    SocialPostRepository socialPostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock) {
-        return new SocialPostRepository(jdbc, json, clock, PostChannel.SELLER);
+    SocialPostRepository socialPostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock,
+            PostPacingProperties pacing) {
+        return new SocialPostRepository(jdbc, json, clock, PostChannel.SELLER, pacing.perSeller());
     }
 
     @Bean
     @Qualifier(HOUSE)
-    SocialPostRepository housePostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock) {
-        return new SocialPostRepository(jdbc, json, clock, PostChannel.HOUSE);
+    SocialPostRepository housePostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock,
+            PostPacingProperties pacing) {
+        return new SocialPostRepository(jdbc, json, clock, PostChannel.HOUSE, pacing.perSeller());
     }
 
     @Bean

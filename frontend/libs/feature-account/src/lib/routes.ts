@@ -18,6 +18,8 @@ import { ProfilePage } from './profile/profile-page';
 import { RegisterPage } from './register/register-page';
 import { ResetPasswordPage } from './reset-password/reset-password-page';
 import { VerifyEmailPage } from './verify-email/verify-email-page';
+import { ImportPage } from './imports/import-page';
+import { ImportsPage } from './imports/imports-page';
 import { ProJoinPage } from './pro/join-page';
 import { ProPage } from './pro/pro-page';
 import { ProsPage } from './pro/pros-page';
@@ -77,6 +79,9 @@ export const accountRoutes: Routes = [
       { path: 'pro', component: ProPage, canActivate: [authGuard] },
       { path: 'pro/join', component: ProJoinPage },
       { path: 'pros', component: ProsPage, canActivate: [ownerGuard] },
+      // Bulk import of a pro's stock (PRO-02): the upload and "My imports", then the review of one.
+      { path: 'imports', component: ImportsPage, canActivate: [authGuard] },
+      { path: 'imports/:id', component: ImportPage, canActivate: [authGuard] },
       // Owner dashboard: the figures of the site and of the app, for the owners of Soukly only.
       { path: 'dashboard', component: DashboardPage, canActivate: [ownerGuard] },
       // Former waiting pages of the welcome screen (AUTH-03).

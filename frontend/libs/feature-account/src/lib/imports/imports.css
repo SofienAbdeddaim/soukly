@@ -1,0 +1,264 @@
+/*
+ * Bulk import pages (PRO-02). Component styles only, tokens of libs/ui, logical properties only
+ * (RTL). The upload form shows on a computer only: a phone keeps the history and the publication.
+ */
+:host {
+  display: block;
+}
+
+.imports {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding-block: 14px 48px;
+  padding-inline: 16px;
+}
+
+.imports--wide {
+  max-inline-size: 80rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.card__title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.imports__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.imports__desktop-only {
+  display: none;
+}
+
+.imports__templates,
+.imports__share,
+.imports__edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.imports__files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.imports__drop {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+}
+
+.imports__drop-title {
+  font-weight: 600;
+}
+
+.imports__chosen {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.imports__history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imports__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.imports__item:first-child {
+  border-block-start: 0;
+}
+
+.imports__item-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.imports__item-title {
+  font-weight: 600;
+}
+
+.imports__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imports__step {
+  padding-block: 6px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background-color: var(--color-surface-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.imports__step--done {
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.imports__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.imports__figure {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px;
+  font-size: 0.875rem;
+}
+
+.imports__figure:first-child {
+  flex: 1;
+}
+
+.imports__figure--ok {
+  background-color: var(--color-success-surface);
+}
+
+.imports__figure--ko {
+  background-color: var(--color-danger-surface);
+}
+
+.imports__table-card {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.imports__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.imports__table th {
+  padding: 8px;
+  background-color: var(--color-bg);
+  text-align: start;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.imports__table td {
+  padding: 8px;
+  border-block-start: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.imports__number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.imports__detail {
+  color: var(--color-text-muted);
+  min-inline-size: 12rem;
+}
+
+.imports__row--error .imports__detail {
+  color: var(--color-danger);
+}
+
+.imports__actions {
+  white-space: nowrap;
+}
+
+.imports__actions > * + * {
+  margin-inline-start: 6px;
+}
+
+.imports__edit-row td {
+  background-color: var(--color-bg);
+}
+
+.imports__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.imports__edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 10px;
+}
+
+.imports__edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.imports__edit-field input,
+.imports__edit-field textarea {
+  padding-block: 8px;
+  padding-inline: 10px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+}
+
+@media (min-width: 768px) {
+  .imports__desktop-only {
+    display: flex;
+  }
+
+  .imports__phone-only {
+    display: none;
+  }
+
+  .imports__item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
