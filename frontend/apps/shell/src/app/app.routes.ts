@@ -26,11 +26,11 @@ export function createShellRoutes(): Routes {
 }
 
 /** First segments of the pages of mfe-catalog (CATA-02, CATA-03), after the language prefix. */
-export const CATALOG_SEGMENTS = ['search', 'c', 'listings'];
+export const CATALOG_SEGMENTS = ['search', 'c', 'listings', 'pro'];
 
 /**
  * Pages served by mfe-catalog: the home page (`/{lang}`), the results (`/{lang}/search`,
- * `/{lang}/c/{category}`) and the listing pages (`/{lang}/listings/{id}`). Nothing is consumed: the remote matches the whole path itself, and
+ * `/{lang}/c/{category}`) the listing pages (`/{lang}/listings/{id}`) and the shop pages of the pros (`/{lang}/pro/{slug}`). Nothing is consumed: the remote matches the whole path itself, and
  * another URL never downloads it.
  */
 export function catalogPaths(segments: UrlSegment[]): UrlMatchResult | null {

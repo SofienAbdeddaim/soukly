@@ -163,6 +163,26 @@
   font-weight: 600;
 }
 
+.detail__logo {
+  flex: 0 0 auto;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.detail__seller-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.detail__seller-name a {
+  color: inherit;
+}
+
 .detail__seller-name {
   margin: 0;
   font-weight: 500;

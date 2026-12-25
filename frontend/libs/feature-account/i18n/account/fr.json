@@ -46,6 +46,45 @@
     },
     "delete": {
       "understood": "Cochez la case pour confirmer la suppression."
+    },
+    "businessName": {
+      "required": "Indiquez le nom de l'entreprise.",
+      "length": "Le nom doit compter entre 2 et 60 caractères."
+    },
+    "businessType": {
+      "required": "Choisissez le type d'entreprise.",
+      "invalid": "Choisissez le type d'entreprise."
+    },
+    "governorateCode": {
+      "required": "Choisissez le gouvernorat.",
+      "invalid": "Choisissez le gouvernorat."
+    },
+    "delegationCode": {
+      "required": "Choisissez la délégation.",
+      "invalid": "Choisissez une délégation de ce gouvernorat."
+    },
+    "registrationNumber": {
+      "invalid": "Matricule invalide : 3 à 40 lettres, chiffres, espaces, points, barres ou tirets."
+    },
+    "openingHours": {
+      "length": "100 caractères au plus."
+    },
+    "description": {
+      "length": "500 caractères au plus."
+    },
+    "websiteUrl": {
+      "invalid": "Adresse web invalide, par exemple auto-sfax.tn."
+    },
+    "facebookUrl": {
+      "invalid": "Adresse d'une page facebook.com attendue."
+    },
+    "logoKey": {
+      "invalid": "Ajoutez à nouveau le logo."
+    },
+    "slug": {
+      "invalid": "Lettres latines minuscules, chiffres et tirets, 3 à 50 caractères.",
+      "taken": "Cette adresse est déjà prise.",
+      "too-soon": "L'adresse a changé il y a moins de 30 jours."
     }
   },
   "register": {
@@ -731,6 +770,132 @@
       "instagram": "Publications Instagram",
       "failed": "En échec : {{count}}",
       "reports": "Discussions signalées au total : {{count}}"
+    }
+  },
+  "pro": {
+    "title": "Je suis un professionnel",
+    "intro": "Concessionnaire, agence, boutique ou prestataire : créez votre boutique sur Soukly. Vos annonces y sont regroupées sous le nom de votre entreprise.",
+    "invited": "Soukly vous a invité : remplissez ce formulaire pour ouvrir votre boutique.",
+    "invite-invalid": "Ce lien d'invitation n'est plus valable. Enregistrez à nouveau pour créer votre boutique sans lui.",
+    "load-error": "Impossible de charger votre profil pro. Vérifiez votre connexion puis réessayez.",
+    "see-shop": "Voir ma boutique",
+    "created": "Votre boutique est ouverte.",
+    "saved": "Profil pro enregistré.",
+    "closed": "Vous êtes revenu à un compte particulier.",
+    "types": {
+      "CAR_DEALER": "Concessionnaire auto",
+      "REAL_ESTATE_AGENCY": "Agence immobilière",
+      "SHOP": "Boutique",
+      "SERVICE": "Prestataire de services",
+      "OTHER": "Autre professionnel"
+    },
+    "form": {
+      "title": "Mon entreprise",
+      "business-name": "Nom de l'entreprise",
+      "business-type": "Type",
+      "choose": "Choisir…",
+      "governorate": "Gouvernorat",
+      "delegation": "Délégation",
+      "registration-number": "Matricule fiscal ou RNE",
+      "registration-number-hint": "Privé : seul Soukly le voit, pour vérifier votre entreprise.",
+      "optional": "facultatif",
+      "opening-hours": "Horaires",
+      "opening-hours-hint": "Par exemple : Lun-sam 9 h-19 h",
+      "description": "Description",
+      "description-count": "{{count}} / 500 caractères",
+      "website": "Site web",
+      "facebook": "Page Facebook",
+      "logo-add": "Ajouter un logo",
+      "logo-change": "Changer le logo",
+      "logo-remove": "Retirer le logo",
+      "logo-uploading": "Envoi du logo…",
+      "logo-error": "Ce logo n'a pas pu être envoyé. Choisissez une image JPEG, PNG ou WebP carrée d'au moins 128 px et de 5 Mo au plus.",
+      "slug": "Adresse de la boutique",
+      "slug-hint": "Lettres latines minuscules, chiffres et tirets. Elle peut changer une fois par mois.",
+      "slug-locked": "Vous pourrez la changer à nouveau à partir du {{date}}.",
+      "save": "Enregistrer",
+      "create": "Ouvrir ma boutique"
+    },
+    "badge": {
+      "title": "Badge « Pro vérifié »",
+      "text": "Soukly vérifie votre matricule fiscal ou RNE, puis vous écrit. Le badge s'affiche ensuite sur vos annonces et votre boutique.",
+      "check-registration": "Matricule fiscal ou RNE renseigné",
+      "check-listing": "Au moins une annonce publiée",
+      "check-phone": "Numéro de téléphone vérifié",
+      "met": "(fait)",
+      "not-met": "(à faire)",
+      "request": "Demander le badge",
+      "requested": "Demande envoyée. Soukly vérifie votre entreprise et vous écrit par email.",
+      "verified-chip": "Pro vérifié",
+      "verified": "Votre entreprise est vérifiée.",
+      "refused": "Votre demande a été refusée.",
+      "errors": {
+        "badge-already-requested": "Votre demande est déjà en cours.",
+        "badge-already-verified": "Votre entreprise est déjà vérifiée.",
+        "registration-number-required": "Renseignez et enregistrez votre matricule fiscal ou RNE.",
+        "published-listing-required": "Publiez d'abord au moins une annonce.",
+        "phone-verification-required": "Vérifiez d'abord votre numéro de téléphone.",
+        "listings-unavailable": "Vos annonces n'ont pas pu être comptées. Réessayez dans un instant."
+      }
+    },
+    "close": {
+      "title": "Revenir à un compte particulier",
+      "text": "Votre boutique sera fermée et le badge retiré. Vos annonces restent en ligne sous votre nom.",
+      "button": "Revenir à un compte particulier",
+      "confirm": "Fermer ma boutique",
+      "cancel": "Annuler"
+    },
+    "join": {
+      "title": "Invitation Soukly",
+      "text": "Soukly vous invite à ouvrir votre boutique professionnelle. Créez votre compte ou connectez-vous, puis remplissez votre profil pro.",
+      "fill": "Remplir mon profil pro",
+      "register": "Créer mon compte",
+      "login": "J'ai déjà un compte",
+      "invalid": "Ce lien d'invitation est inconnu, déjà utilisé ou expiré.",
+      "without": "Ouvrir ma boutique sans invitation"
+    }
+  },
+  "pros": {
+    "title": "Pros",
+    "filter": "Filtrer les pros",
+    "filters": {
+      "REQUESTED": "Demandes",
+      "VERIFIED": "Vérifiés",
+      "REFUSED": "Refusés",
+      "ALL": "Tous"
+    },
+    "status": {
+      "NONE": "Sans demande",
+      "REQUESTED": "Demande en cours",
+      "VERIFIED": "Vérifié",
+      "REFUSED": "Refusé"
+    },
+    "empty": "Aucun pro dans cette liste.",
+    "load-error": "La liste n'a pas pu être chargée.",
+    "registration": "Matricule fiscal / RNE",
+    "contact": "Contact",
+    "requested": "Demande du",
+    "reason": "Motif",
+    "shop": "Voir la boutique",
+    "website": "Site web",
+    "facebook": "Page Facebook",
+    "approve": "Accorder le badge",
+    "refuse": "Refuser",
+    "withdraw": "Retirer le badge",
+    "reason-label": "Motif envoyé au pro par email",
+    "reason-required": "Indiquez un motif de 300 caractères au plus.",
+    "stale": "Cette demande a changé entre-temps. Rechargez la liste.",
+    "approved": "Badge accordé à {{name}}.",
+    "refused": "Demande de {{name}} refusée.",
+    "withdrawn": "Badge de {{name}} retiré.",
+    "invite-copied": "Lien copié.",
+    "invite": {
+      "title": "Inviter un professionnel",
+      "text": "Un lien à usage unique, valable 30 jours, pour aider une entreprise à ouvrir sa boutique. Il ne donne pas le badge.",
+      "create": "Créer un lien d'invitation",
+      "copy": "Copier",
+      "link": "Lien d'invitation",
+      "expires": "Valable jusqu'au {{date}}. Il ne sera plus affiché ensuite."
     }
   }
 }

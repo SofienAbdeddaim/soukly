@@ -65,7 +65,9 @@ class SearchApiTests extends IntegrationTest {
         Map<String, Object> card = JsonPath.read(body, "$.items[0]");
         assertThat(card).containsOnlyKeys("id", "title", "kind", "categoryCode", "priceMode", "price", "currency",
                 "negotiable", "governorateCode", "delegationCode", "coverThumbnailUrl", "photoCount", "summary",
-                "publishedAt");
+                "publishedAt", "pro");
+        // A private seller: no shop (PRO-01)
+        assertThat(card.get("pro")).isNull();
     }
 
     @Test

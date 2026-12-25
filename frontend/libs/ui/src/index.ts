@@ -8,6 +8,7 @@ export * from './lib/logo/logo-mark';
 export * from './lib/logo/logo-shapes';
 export * from './lib/listing-row/listing-row';
 export * from './lib/photo-tile/photo-tile';
+export * from './lib/pro-badge/pro-badge';
 export * from './lib/progress/progress';
 export * from './lib/skeleton/skeleton';
 export * from './lib/switch/switch';

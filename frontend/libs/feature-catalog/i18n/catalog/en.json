@@ -212,5 +212,51 @@
       "blocked": "You can no longer write to this seller.",
       "conversation-closed": "This conversation is closed."
     }
+  },
+  "pro": {
+    "verified": "Verified pro",
+    "types": {
+      "CAR_DEALER": "Car dealer",
+      "REAL_ESTATE_AGENCY": "Real estate agency",
+      "SHOP": "Shop",
+      "SERVICE": "Service provider",
+      "OTHER": "Professional"
+    },
+    "write": "Write",
+    "number": "Show the number",
+    "about": "About the shop",
+    "hours": "Opening hours",
+    "website": "Website",
+    "facebook": "Facebook Page",
+    "listings": "Listings of the shop",
+    "count": {
+      "zero": "No listings",
+      "one": "{{count}} listing",
+      "two": "{{count}} listings",
+      "few": "{{count}} listings",
+      "many": "{{count}} listings",
+      "other": "{{count}} listings"
+    },
+    "filters": {
+      "category": "Category",
+      "all": "All",
+      "price-min": "Min price (TND)",
+      "price-max": "Max price (TND)",
+      "apply": "Apply"
+    },
+    "empty": "This shop has no listing online for these criteria.",
+    "gone": {
+      "title": "This shop is closed",
+      "text": "The professional closed their shop on Soukly.",
+      "search": "See all listings"
+    },
+    "not-found": {
+      "title": "Shop not found",
+      "home": "Back to the home page"
+    },
+    "seo": {
+      "title": "{{name}} · Pro shop · Soukly",
+      "description": "The listings of {{name}} on Soukly, the classified ads site of Tunisia."
+    }
   }
 }

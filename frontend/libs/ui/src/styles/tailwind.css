@@ -35,6 +35,8 @@
   --color-success-surface: var(--color-success-surface);
   --color-warning-surface: var(--color-warning-surface);
   --color-pending-surface: var(--color-pending-surface);
+  --color-verified: var(--color-verified);
+  --color-verified-surface: var(--color-verified-surface);
   --color-transparent: transparent;
   --color-current: currentcolor;
 

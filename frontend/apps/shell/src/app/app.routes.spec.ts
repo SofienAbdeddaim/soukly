@@ -9,6 +9,7 @@ describe('catalogPaths', () => {
     expect(catalogPaths(segments('search'))).toEqual({ consumed: [] });
     expect(catalogPaths(segments('c', 'vehicles.cars'))).toEqual({ consumed: [] });
     expect(catalogPaths(segments('listings', 'abc'))).toEqual({ consumed: [] });
+    expect(catalogPaths(segments('pro', 'auto-sfax'))).toEqual({ consumed: [] });
   });
 
   it('leaves the other pages to their own routes', () => {

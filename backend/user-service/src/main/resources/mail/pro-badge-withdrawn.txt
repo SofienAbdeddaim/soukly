@@ -1,0 +1,12 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{pro-badge-withdrawn.intro})] [(${businessName})].
+
+[(#{pro-badge.reason})]
+[(${reason})]
+
+[(#{pro-badge-withdrawn.next})]
+
+[(#{pro-badge.button})]: [(${proUrl})]
+
+[(#{common.signature})]

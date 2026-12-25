@@ -6,6 +6,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,8 @@ import com.soukly.listing.listing.PriceMode;
 import com.soukly.listing.photo.ListingPhotos;
 import com.soukly.listing.referential.Attribute;
 import com.soukly.listing.referential.ReferentialService;
+import com.soukly.listing.seller.SellerPro;
+import com.soukly.listing.seller.SellerPros;
 
 /** Public search of the PUBLISHED listings (CATA-01). */
 @Service
@@ -30,15 +34,17 @@ public class SearchService {
     private final ReferentialService referentials;
     private final ListingPhotos photos;
     private final SearchProperties properties;
+    private final SellerPros pros;
     private final Clock clock;
 
     SearchService(SearchRepository repository, SearchCursorCodec cursors, ReferentialService referentials,
-            ListingPhotos photos, SearchProperties properties, Clock clock) {
+            ListingPhotos photos, SearchProperties properties, SellerPros pros, Clock clock) {
         this.repository = repository;
         this.cursors = cursors;
         this.referentials = referentials;
         this.photos = photos;
         this.properties = properties;
+        this.pros = pros;
         this.clock = clock;
     }
 
@@ -60,15 +66,17 @@ public class SearchService {
                     last.publishedAt(), last.id()));
         }
         Long total = criteria.cursor() == null ? repository.count(criteria, now) : null;
-        return new SearchPage(page.stream().map(this::card).toList(), nextCursor, total);
+        Map<UUID, SellerPro> shops = pros.of(page.stream().map(SearchRow::ownerId).collect(Collectors.toSet()));
+        return new SearchPage(page.stream().map(row -> card(row, shops.get(row.ownerId()))).toList(), nextCursor,
+                total);
     }
 
-    private SearchCard card(SearchRow row) {
+    private SearchCard card(SearchRow row, SellerPro shop) {
         return new SearchCard(row.id(), row.title(), ListingKind.of(row.categoryCode()), row.categoryCode(),
                 PriceMode.valueOf(row.priceMode()), row.priceTnd(), CURRENCY, row.negotiable(),
                 row.governorateCode(), row.delegationCode(),
                 row.coverId() == null ? null : photos.thumbnailUrl(row.id(), row.coverId()), row.photoCount(),
-                summary(row), row.publishedAt());
+                summary(row), row.publishedAt(), shop == null ? null : pros.badge(shop));
     }
 
     /** The first attributes of the listing in the display order of its subcategory. */

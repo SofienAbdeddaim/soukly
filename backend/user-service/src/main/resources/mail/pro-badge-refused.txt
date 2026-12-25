@@ -1,0 +1,12 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{pro-badge-refused.intro})] [(${businessName})].
+
+[(#{pro-badge.reason})]
+[(${reason})]
+
+[(#{pro-badge-refused.next})]
+
+[(#{pro-badge.button})]: [(${proUrl})]
+
+[(#{common.signature})]

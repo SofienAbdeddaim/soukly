@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input, output } from '@angular/core';
 import { LucideHeart, LucideImage } from '@lucide/angular';
+import { UiProBadge } from '../pro-badge/pro-badge';
 
 /**
  * Listing card of the catalogue. Every text arrives already formatted and translated
@@ -9,7 +10,7 @@ import { LucideHeart, LucideImage } from '@lucide/angular';
  */
 @Component({
   selector: 'ui-listing-card',
-  imports: [LucideHeart, LucideImage],
+  imports: [LucideHeart, LucideImage, UiProBadge],
   templateUrl: './listing-card.html',
   styleUrl: './listing-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,10 @@ export class UiListingCard {
   /** Listing type badge, for example "Sale" or "Service". */
   readonly typeLabel = input<string>();
   readonly href = input<string>();
+  /** Business name of a pro seller (PRO-01), shown after the place; null for a private seller. */
+  readonly sellerName = input<string | null>(null);
+  /** Text of the "Verified pro" badge, for example "Pro vérifié"; no badge without it. */
+  readonly verifiedLabel = input<string | null>(null);
   readonly imageUrl = input<string | null>();
   readonly favorite = input(false, { transform: booleanAttribute });
   /** Accessible name of the favourite button, for example "Add to favourites"; no button without it. */

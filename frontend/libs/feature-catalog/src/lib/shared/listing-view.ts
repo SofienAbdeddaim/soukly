@@ -36,11 +36,15 @@ export interface ListingView {
   photoCount: number;
   /** Key of the accessible count of photos, with `count`. */
   photoKey: string;
+  /** Business name of a pro seller (PRO-01), null for a private seller. */
+  sellerName: string | null;
+  /** The "Verified pro" badge shows. */
+  verified: boolean;
 }
 
 /**
  * Builds the views of the results from the cards of CATA-01 and the referentials of CAT-01. No
- * data of the seller: the card has none.
+ * data of a private seller: the card has none; the shop of a pro (PRO-01).
  */
 @Injectable({ providedIn: 'root' })
 export class ListingViews {
@@ -79,6 +83,8 @@ export class ListingViews {
       imageUrl: card.coverThumbnailUrl,
       photoCount: card.photoCount,
       photoKey: pluralKey('catalog.card.photos', card.photoCount, locale),
+      sellerName: card.pro?.businessName ?? null,
+      verified: card.pro?.verified ?? false,
     };
   }
 

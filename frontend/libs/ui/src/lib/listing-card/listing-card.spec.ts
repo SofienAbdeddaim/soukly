@@ -16,6 +16,8 @@ import { UiListingCard } from './listing-card';
       [imageUrl]="imageUrl()"
       [favorite]="favorite()"
       [favoriteLabel]="favoriteLabel()"
+      [sellerName]="sellerName()"
+      [verifiedLabel]="verifiedLabel()"
       (favoriteToggle)="toggled = $event"
     />
   `,
@@ -24,6 +26,8 @@ class Host {
   imageUrl = signal<string | null>(null);
   favorite = signal(false);
   favoriteLabel = signal<string | null>('Ajouter aux favoris');
+  sellerName = signal<string | null>(null);
+  verifiedLabel = signal<string | null>(null);
   toggled: boolean | undefined;
 }
 
@@ -92,5 +96,18 @@ describe('UiListingCard', () => {
     await fixture.whenStable();
 
     expect(element.querySelector('.card__favorite')).toBeNull();
+  });
+
+  it('shows the business name and the badge of a pro seller only', async () => {
+    const { fixture, host, element } = await setup();
+    expect(element.querySelector('.card__seller')).toBeNull();
+
+    host.sellerName.set('Auto Sfax');
+    host.verifiedLabel.set('Pro vérifié');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element.querySelector('bdi.card__seller-name')?.textContent?.trim()).toBe('Auto Sfax');
+    expect(element.querySelector('ui-pro-badge')?.textContent?.trim()).toBe('Pro vérifié');
   });
 });

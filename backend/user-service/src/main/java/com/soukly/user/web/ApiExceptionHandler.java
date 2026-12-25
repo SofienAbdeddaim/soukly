@@ -23,6 +23,7 @@ import com.soukly.common.error.ProblemDetails;
 import com.soukly.common.web.SouklyHeaders;
 import com.soukly.user.internal.UserNotFoundException;
 import com.soukly.user.password.InvalidResetTokenException;
+import com.soukly.user.pro.ProException;
 import com.soukly.user.profile.EmailTakenException;
 import com.soukly.user.profile.InvalidEmailChangeTokenException;
 import com.soukly.user.registration.InvalidRequestException;
@@ -144,6 +145,22 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(ProblemDetails.forStatus(HttpStatus.UNAUTHORIZED, "A valid bearer token is required.",
                         instance, requestId(request)));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> pro(ProException e, NativeWebRequest request) {
+        HttpStatus status = switch (e) {
+            case ProException.NotFound n -> HttpStatus.NOT_FOUND;
+            case ProException.Gone g -> HttpStatus.GONE;
+            case ProException.BadgeNotAllowed b -> HttpStatus.CONFLICT;
+            case ProException.DecisionNotAllowed d -> HttpStatus.CONFLICT;
+            case ProException.ListingsUnavailable u -> HttpStatus.SERVICE_UNAVAILABLE;
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type(e.code()), status, e.getMessage(),
+                e.getMessage() + ".", instance(request), requestId(request));
+        problem.setProperty("code", e.code());
+        return problem(problem);
     }
 
     @ExceptionHandler

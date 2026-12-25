@@ -12,6 +12,12 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${LISTING_SVC_DB_PASSWORD:}}
   flyway:
     locations: classpath:db/migration
+  # Uploads sent through the service itself (the listing photos go straight to the bucket): the logo of a pro
+  # (PRO-01), at most photos.max-size
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   # Listing events (ANN-03): Redpanda through the Kafka API. The outbox relay produces them; the dead letters of the
   # user events consumer (AUTH-05) go through the same producer.
   kafka:
@@ -58,6 +64,8 @@ soukly:
     drafts:
       # Drafts per account (ANN-01)
       max-per-owner: 20
+      # Drafts of a pro seller (PRO-01)
+      max-per-pro: 300
     # Publication, expiry and reminder (ANN-03)
     publication:
       ttl: ${LISTING_TTL:60d}

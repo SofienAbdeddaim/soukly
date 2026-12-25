@@ -1,0 +1,214 @@
+/*
+ * Pro form, badge card and owner pages (PRO-01). Component styles only, tokens of libs/ui,
+ * logical properties only (RTL).
+ */
+:host {
+  display: block;
+}
+
+.pro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding-block: 14px 48px;
+  padding-inline: 16px;
+}
+
+.pro__layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pro__side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pro__intro,
+.pro__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pro__shop-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-block-size: 44px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.pro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pro__logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pro__logo-image {
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.pro__logo-image--empty {
+  display: block;
+  background-color: var(--color-surface-muted);
+  border: 1px dashed var(--color-border-strong);
+}
+
+.pro__logo-button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border: 1.5px solid var(--color-text);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pro__logo-button:focus-within {
+  box-shadow: var(--focus-ring);
+}
+
+.pro__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+.pro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Shared with the owner "Pros" page. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+.card__title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.card__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.row__action {
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.badge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--color-verified-surface);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-verified-surface);
+}
+
+.badge-card__title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.badge-card__text,
+.badge-card__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.badge-card__checks {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.badge-card__checks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.badge-card__check--met {
+  color: var(--color-verified);
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .pro {
+    padding-inline: 24px;
+  }
+
+  .pro__layout {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .pro__main {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .pro__side {
+    flex: none;
+    inline-size: 340px;
+  }
+
+  .pro__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

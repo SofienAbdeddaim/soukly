@@ -2,11 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
+  LucideBadgeCheck,
   LucideBell,
   LucideChartColumn,
   LucideList,
   LucideLogOut,
   LucideShare2,
+  LucideStore,
 } from '@lucide/angular';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
@@ -28,11 +30,13 @@ import { SecuritySection } from './security-section';
     RouterLink,
     TranslocoPipe,
     LocalePathPipe,
+    LucideBadgeCheck,
     LucideBell,
     LucideChartColumn,
     LucideList,
     LucideLogOut,
     LucideShare2,
+    LucideStore,
     UiAlert,
     UiButton,
     UiSkeleton,

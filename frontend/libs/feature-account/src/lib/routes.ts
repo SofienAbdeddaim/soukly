@@ -18,6 +18,9 @@ import { ProfilePage } from './profile/profile-page';
 import { RegisterPage } from './register/register-page';
 import { ResetPasswordPage } from './reset-password/reset-password-page';
 import { VerifyEmailPage } from './verify-email/verify-email-page';
+import { ProJoinPage } from './pro/join-page';
+import { ProPage } from './pro/pro-page';
+import { ProsPage } from './pro/pros-page';
 import { PageChoicePage } from './social/page-choice-page';
 import { SocialPage } from './social/social-page';
 import { WelcomePage } from './welcome/welcome-page';
@@ -69,6 +72,11 @@ export const accountRoutes: Routes = [
           { path: ':id', children: [] },
         ],
       },
+      // Pro profile and "Verified pro" badge (PRO-01); the invite link is public, the "Pros" page
+      // is the owners' (the "Pros" tab of the future admin area, ADM-01).
+      { path: 'pro', component: ProPage, canActivate: [authGuard] },
+      { path: 'pro/join', component: ProJoinPage },
+      { path: 'pros', component: ProsPage, canActivate: [ownerGuard] },
       // Owner dashboard: the figures of the site and of the app, for the owners of Soukly only.
       { path: 'dashboard', component: DashboardPage, canActivate: [ownerGuard] },
       // Former waiting pages of the welcome screen (AUTH-03).

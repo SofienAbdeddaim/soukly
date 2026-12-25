@@ -1,0 +1,250 @@
+:host {
+  display: block;
+}
+
+.shop {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding-block: 16px 32px;
+  padding-inline: 16px;
+}
+
+.shop__header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.shop__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.shop__logo {
+  flex-shrink: 0;
+  inline-size: 72px;
+  block-size: 72px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+
+.shop__logo--initials {
+  display: grid;
+  place-items: center;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+
+.shop__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.shop__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.shop__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  opacity: 0.9;
+  font-size: 0.875rem;
+}
+
+.shop__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shop__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop__contact a {
+  flex: 1 1 160px;
+}
+
+.shop__about {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shop__description {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.shop__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.shop__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop__facts a {
+  color: var(--color-primary);
+}
+
+.shop__listings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shop__listings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shop__listings-title {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.shop__count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.shop__filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+
+.shop__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.shop__filter select,
+.shop__filter input {
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.shop__filters button {
+  grid-column: 1 / -1;
+}
+
+.shop__empty {
+  margin: 0;
+  padding-block: 24px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.shop__more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop__more-error {
+  color: var(--color-danger);
+}
+
+.shop__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-block: 48px;
+  padding-inline: 16px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.shop__state-title {
+  color: var(--color-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .shop {
+    padding-inline: 24px;
+  }
+
+  .shop__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px;
+  }
+
+  .shop__logo {
+    inline-size: 96px;
+    block-size: 96px;
+  }
+
+  .shop__name {
+    font-size: 2rem;
+  }
+
+  .shop__contact {
+    flex-direction: column;
+    flex: none;
+    min-inline-size: 220px;
+  }
+
+  .shop__contact a {
+    flex: none;
+  }
+
+  .shop__filters {
+    grid-template-columns: 2fr 2fr 1fr 1fr auto;
+  }
+
+  .shop__filters button {
+    grid-column: auto;
+  }
+}

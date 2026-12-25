@@ -17,7 +17,8 @@ import org.springframework.security.web.server.util.matcher.ServerWebExchangeMat
  * new address ({@code email/confirm}, opened from an email, maybe on another device), while every
  * {@code /api/users/me/**} path needs a token. A view of a listing page ({@code POST /api/listings/{id}/views}) is
  * counted for anyone, and so is a visit ping of the owner dashboard ({@code POST /api/traffic/pings}); its figures
- * ({@code GET /api/listings/admin/**} included) need a token. The JWKS of user-service is never routed: the gateway reads it
+ * ({@code GET /api/listings/admin/**} included) need a token. PRO-01 added the shop pages of the pros
+ * ({@code GET /api/users/pros/{slug}}) and the check of an invite link ({@code GET /api/users/pro-invites/{code}}). The JWKS of user-service is never routed: the gateway reads it
  * internally.
  */
 public final class PublicPaths {
@@ -44,6 +45,8 @@ public final class PublicPaths {
                     "/api/traffic/pings"),
             ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET,
                     "/api/listings/**",
+                    "/api/users/pros/*",
+                    "/api/users/pro-invites/*",
                     "/api/categories/**",
                     "/api/locations/**",
                     "/api/actuator/info",

@@ -46,6 +46,45 @@
     },
     "delete": {
       "understood": "Tick the box to confirm the deletion."
+    },
+    "businessName": {
+      "required": "Enter the name of the business.",
+      "length": "The name must have 2 to 60 characters."
+    },
+    "businessType": {
+      "required": "Choose the type of business.",
+      "invalid": "Choose the type of business."
+    },
+    "governorateCode": {
+      "required": "Choose the governorate.",
+      "invalid": "Choose the governorate."
+    },
+    "delegationCode": {
+      "required": "Choose the delegation.",
+      "invalid": "Choose a delegation of this governorate."
+    },
+    "registrationNumber": {
+      "invalid": "Invalid number: 3 to 40 letters, digits, spaces, dots, slashes or hyphens."
+    },
+    "openingHours": {
+      "length": "100 characters at most."
+    },
+    "description": {
+      "length": "500 characters at most."
+    },
+    "websiteUrl": {
+      "invalid": "Invalid web address, for example auto-sfax.tn."
+    },
+    "facebookUrl": {
+      "invalid": "The address of a facebook.com page is expected."
+    },
+    "logoKey": {
+      "invalid": "Add the logo again."
+    },
+    "slug": {
+      "invalid": "Lower-case Latin letters, digits and hyphens, 3 to 50 characters.",
+      "taken": "This address is already taken.",
+      "too-soon": "The address changed less than 30 days ago."
     }
   },
   "register": {
@@ -731,6 +770,132 @@
       "instagram": "Instagram posts",
       "failed": "Failed: {{count}}",
       "reports": "Conversations reported in total: {{count}}"
+    }
+  },
+  "pro": {
+    "title": "I am a professional",
+    "intro": "Car dealer, agency, shop or service provider: open your shop on Soukly. Your listings are grouped there under the name of your business.",
+    "invited": "Soukly invited you: fill in this form to open your shop.",
+    "invite-invalid": "This invite link is no longer valid. Save again to open your shop without it.",
+    "load-error": "Your pro profile could not be loaded. Check your connection, then try again.",
+    "see-shop": "See my shop",
+    "created": "Your shop is open.",
+    "saved": "Pro profile saved.",
+    "closed": "You are back to a private account.",
+    "types": {
+      "CAR_DEALER": "Car dealer",
+      "REAL_ESTATE_AGENCY": "Real estate agency",
+      "SHOP": "Shop",
+      "SERVICE": "Service provider",
+      "OTHER": "Other professional"
+    },
+    "form": {
+      "title": "My business",
+      "business-name": "Business name",
+      "business-type": "Type",
+      "choose": "Choose…",
+      "governorate": "Governorate",
+      "delegation": "Delegation",
+      "registration-number": "Tax ID or RNE number",
+      "registration-number-hint": "Private: only Soukly sees it, to check your business.",
+      "optional": "optional",
+      "opening-hours": "Opening hours",
+      "opening-hours-hint": "For example: Mon-Sat 9 am-7 pm",
+      "description": "Description",
+      "description-count": "{{count}} / 500 characters",
+      "website": "Website",
+      "facebook": "Facebook Page",
+      "logo-add": "Add a logo",
+      "logo-change": "Change the logo",
+      "logo-remove": "Remove the logo",
+      "logo-uploading": "Sending the logo…",
+      "logo-error": "This logo could not be sent. Choose a square JPEG, PNG or WebP image of at least 128 px and 5 MB at most.",
+      "slug": "Address of the shop",
+      "slug-hint": "Lower-case Latin letters, digits and hyphens. It can change once a month.",
+      "slug-locked": "You can change it again from {{date}}.",
+      "save": "Save",
+      "create": "Open my shop"
+    },
+    "badge": {
+      "title": "\"Verified pro\" badge",
+      "text": "Soukly checks your tax ID or RNE number, then writes to you. The badge then shows on your listings and your shop.",
+      "check-registration": "Tax ID or RNE number filled in",
+      "check-listing": "At least one published listing",
+      "check-phone": "Phone number verified",
+      "met": "(done)",
+      "not-met": "(to do)",
+      "request": "Request the badge",
+      "requested": "Request sent. Soukly checks your business and writes to you by email.",
+      "verified-chip": "Verified pro",
+      "verified": "Your business is verified.",
+      "refused": "Your request was refused.",
+      "errors": {
+        "badge-already-requested": "Your request is already being handled.",
+        "badge-already-verified": "Your business is already verified.",
+        "registration-number-required": "Fill in and save your tax ID or RNE number.",
+        "published-listing-required": "Publish at least one listing first.",
+        "phone-verification-required": "Verify your phone number first.",
+        "listings-unavailable": "Your listings could not be counted. Try again in a moment."
+      }
+    },
+    "close": {
+      "title": "Go back to a private account",
+      "text": "Your shop will be closed and the badge removed. Your listings stay online under your name.",
+      "button": "Go back to a private account",
+      "confirm": "Close my shop",
+      "cancel": "Cancel"
+    },
+    "join": {
+      "title": "Soukly invite",
+      "text": "Soukly invites you to open your pro shop. Create your account or log in, then fill in your pro profile.",
+      "fill": "Fill in my pro profile",
+      "register": "Create my account",
+      "login": "I already have an account",
+      "invalid": "This invite link is unknown, already used or expired.",
+      "without": "Open my shop without an invite"
+    }
+  },
+  "pros": {
+    "title": "Pros",
+    "filter": "Filter the pros",
+    "filters": {
+      "REQUESTED": "Requests",
+      "VERIFIED": "Verified",
+      "REFUSED": "Refused",
+      "ALL": "All"
+    },
+    "status": {
+      "NONE": "No request",
+      "REQUESTED": "Request pending",
+      "VERIFIED": "Verified",
+      "REFUSED": "Refused"
+    },
+    "empty": "No pro in this list.",
+    "load-error": "The list could not be loaded.",
+    "registration": "Tax ID / RNE",
+    "contact": "Contact",
+    "requested": "Requested on",
+    "reason": "Reason",
+    "shop": "See the shop",
+    "website": "Website",
+    "facebook": "Facebook Page",
+    "approve": "Grant the badge",
+    "refuse": "Refuse",
+    "withdraw": "Withdraw the badge",
+    "reason-label": "Reason sent to the pro by email",
+    "reason-required": "Write a reason of 300 characters at most.",
+    "stale": "This request changed in the meantime. Reload the list.",
+    "approved": "Badge granted to {{name}}.",
+    "refused": "Request of {{name}} refused.",
+    "withdrawn": "Badge of {{name}} withdrawn.",
+    "invite-copied": "Link copied.",
+    "invite": {
+      "title": "Invite a professional",
+      "text": "A single-use link, valid for 30 days, to help a business open its shop. It gives no badge.",
+      "create": "Create an invite link",
+      "copy": "Copy",
+      "link": "Invite link",
+      "expires": "Valid until {{date}}. It will not be shown again."
     }
   }
 }

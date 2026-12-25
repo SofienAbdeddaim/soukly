@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout.html :: email(#{pro-badge-refused.subject}, ~{:: #content})}">
+<body>
+<div id="content">
+  <p style="margin:0 0 16px;" th:text="#{common.greeting(${displayName})}">Hello Amira,</p>
+  <p style="margin:0 0 16px;">
+    <span th:text="#{pro-badge-refused.intro}">About the badge of</span>
+    <bdi style="font-weight:bold;" th:text="${businessName}">Auto Sfax</bdi>.
+  </p>
+  <p style="margin:0 0 4px;color:#6a5f7e;font-size:14px;" th:text="#{pro-badge.reason}">Reason:</p>
+  <p style="margin:0 0 16px;padding:12px 16px;background:#f4eee2;border-radius:8px;white-space:pre-line;" th:text="${reason}">Registration number not found</p>
+  <p style="margin:0 0 24px;" th:text="#{pro-badge-refused.next}">Fix it and ask again.</p>
+  <p style="margin:0 0 24px;">
+    <a th:href="${proUrl}" href="#"
+       style="display:inline-block;padding:12px 24px;background:#2a2140;color:#fff8ec;text-decoration:none;border-radius:8px;font-weight:bold;"
+       th:text="#{pro-badge.button}">Open my pro profile</a>
+  </p>
+</div>
+</body>
+</html>

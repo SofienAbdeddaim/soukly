@@ -1,0 +1,178 @@
+@switch (state()) { @case ('loading') {
+<div class="shop" aria-busy="true" data-testid="shop-loading">
+  <ui-skeleton variant="block" blockSize="160px" />
+</div>
+} @case ('gone') {
+<div class="shop__state" role="status" data-testid="shop-gone">
+  <p class="shop__state-title">{{ 'catalog.pro.gone.title' | transloco }}</p>
+  <p>{{ 'catalog.pro.gone.text' | transloco }}</p>
+  <a ui-button variant="secondary" [routerLink]="'/search' | localePath">
+    {{ 'catalog.pro.gone.search' | transloco }}
+  </a>
+</div>
+} @case ('not-found') {
+<div class="shop__state" role="status" data-testid="shop-not-found">
+  <p class="shop__state-title">{{ 'catalog.pro.not-found.title' | transloco }}</p>
+  <a ui-button variant="secondary" [routerLink]="'/' | localePath">
+    {{ 'catalog.pro.not-found.home' | transloco }}
+  </a>
+</div>
+} @case ('error') {
+<div class="shop__state" role="alert" data-testid="shop-error">
+  <p class="shop__state-title">{{ 'catalog.errors.network' | transloco }}</p>
+</div>
+} @case ('ready') { @if (view(); as shop) {
+<div class="shop">
+  <header class="shop__header" data-testid="shop-header">
+    <div class="shop__identity">
+      @if (shop.logoUrl) {
+      <img class="shop__logo" [src]="shop.logoUrl" alt="" width="96" height="96" />
+      } @else {
+      <span class="shop__logo shop__logo--initials" aria-hidden="true">{{ shop.initials }}</span>
+      }
+      <div class="shop__titles">
+        <h1 class="shop__name" data-testid="shop-name">
+          <bdi>{{ shop.businessName }}</bdi>
+        </h1>
+        @if (shop.verified) {
+        <ui-pro-badge data-testid="shop-verified"
+          >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
+        >
+        }
+        <p class="shop__meta">
+          <span>{{ shop.typeKey | transloco }}</span>
+          @if (shop.place) {
+          <span class="shop__place">
+            <svg lucideMapPin [size]="16" aria-hidden="true"></svg>{{ shop.place }}
+          </span>
+          }
+          <span>{{ 'catalog.detail.member-since' | transloco: { since: shop.memberSince } }}</span>
+        </p>
+      </div>
+    </div>
+
+    @if (newest()) {
+    <div class="shop__contact" data-testid="shop-contact">
+      <a ui-button [href]="writeLink()" data-testid="shop-write">
+        <svg lucideMessageCircle [size]="18" aria-hidden="true"></svg>
+        {{ 'catalog.pro.write' | transloco }}
+      </a>
+      <a ui-button variant="secondary" [href]="numberLink()" data-testid="shop-number">
+        <svg lucidePhone [size]="18" aria-hidden="true"></svg>
+        {{ 'catalog.pro.number' | transloco }}
+      </a>
+    </div>
+    }
+  </header>
+
+  @if (shop.description || shop.openingHours || shop.websiteUrl || shop.facebookUrl) {
+  <section class="shop__about" [attr.aria-label]="'catalog.pro.about' | transloco">
+    @if (shop.description) {
+    <p class="shop__description" dir="auto" data-testid="shop-description">
+      {{ shop.description }}
+    </p>
+    }
+    <ul class="shop__facts">
+      @if (shop.openingHours) {
+      <li>
+        <svg lucideClock [size]="16" aria-hidden="true"></svg>
+        <span class="ui-visually-hidden">{{ 'catalog.pro.hours' | transloco }}</span>
+        <span dir="auto">{{ shop.openingHours }}</span>
+      </li>
+      } @if (shop.websiteUrl) {
+      <li>
+        <svg lucideGlobe [size]="16" aria-hidden="true"></svg>
+        <a [href]="shop.websiteUrl" target="_blank" rel="noopener noreferrer nofollow"
+          >{{ 'catalog.pro.website' | transloco }}</a
+        >
+      </li>
+      } @if (shop.facebookUrl) {
+      <li>
+        <svg lucideGlobe [size]="16" aria-hidden="true"></svg>
+        <a [href]="shop.facebookUrl" target="_blank" rel="noopener noreferrer nofollow"
+          >{{ 'catalog.pro.facebook' | transloco }}</a
+        >
+      </li>
+      }
+    </ul>
+  </section>
+  }
+
+  <section class="shop__listings" aria-labelledby="shop-listings-title">
+    <div class="shop__listings-head">
+      <h2 id="shop-listings-title" class="shop__listings-title">
+        {{ 'catalog.pro.listings' | transloco }}
+      </h2>
+      @if (countLabel(); as count) {
+      <p class="shop__count" data-testid="shop-count">
+        {{ count.key | transloco: { count: count.count } }}
+      </p>
+      }
+    </div>
+
+    <form class="shop__filters" (submit)="applyFilters($event)" data-testid="shop-filters">
+      <label class="shop__filter">
+        <span>{{ 'catalog.pro.filters.category' | transloco }}</span>
+        <select name="category" [value]="category()">
+          <option value="">{{ 'catalog.pro.filters.all' | transloco }}</option>
+          @for (family of families(); track family.code) {
+          <option [value]="family.code" [selected]="family.code === category()">
+            {{ family.label }}
+          </option>
+          }
+        </select>
+      </label>
+      <label class="shop__filter">
+        <span>{{ 'catalog.sort.label' | transloco }}</span>
+        <select name="sort">
+          @for (option of sorts; track option) {
+          <option [value]="option" [selected]="option === sort()">
+            {{ 'catalog.sort.' + option | transloco }}
+          </option>
+          }
+        </select>
+      </label>
+      <label class="shop__filter shop__filter--price">
+        <span>{{ 'catalog.pro.filters.price-min' | transloco }}</span>
+        <input name="priceMin" inputmode="numeric" pattern="[0-9]*" [value]="priceMin()" />
+      </label>
+      <label class="shop__filter shop__filter--price">
+        <span>{{ 'catalog.pro.filters.price-max' | transloco }}</span>
+        <input name="priceMax" inputmode="numeric" pattern="[0-9]*" [value]="priceMax()" />
+      </label>
+      <button ui-button variant="secondary" type="submit" data-testid="shop-apply">
+        {{ 'catalog.pro.filters.apply' | transloco }}
+      </button>
+    </form>
+
+    @if (listingsError() && !items().length) {
+    <ui-alert type="error">{{ 'catalog.errors.network' | transloco }}</ui-alert>
+    } @else if (!listingsLoading() && !items().length) {
+    <p class="shop__empty" data-testid="shop-empty">{{ 'catalog.pro.empty' | transloco }}</p>
+    } @else {
+    <app-listing-list
+      [items]="items()"
+      [grid]="desktop()"
+      [loading]="listingsLoading()"
+      [label]="'catalog.pro.listings' | transloco"
+    />
+    } @if (nextCursor()) {
+    <div class="shop__more">
+      @if (listingsError()) {
+      <p class="shop__more-error" role="alert">{{ 'catalog.errors.more' | transloco }}</p>
+      }
+      <button
+        ui-button
+        variant="secondary"
+        type="button"
+        data-testid="shop-more"
+        [loading]="listingsLoading()"
+        (click)="more()"
+      >
+        {{ 'catalog.results.more' | transloco }}
+      </button>
+    </div>
+    }
+  </section>
+</div>
+} } }

@@ -52,6 +52,9 @@ class SecurityConfig {
             post("/users/email/confirm"),
             // Anonymous visit pings of the owner dashboard
             post("/traffic/pings"),
+            // Shop pages and invite links of the pros (PRO-01)
+            PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/users/pros/{slug}"),
+            PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/users/pro-invites/{code}"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/.well-known/jwks.json"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/actuator/health"),
             PathPatternRequestMatcher.pathPattern("/error"));
@@ -96,7 +99,7 @@ class SecurityConfig {
                 .requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
-                        // The figures of the owner dashboard: the owners of Soukly only
+                        // The owner dashboard and the "Pros" tab (PRO-01): the owners of Soukly only
                         .requestMatchers(PathPatternRequestMatcher.pathPattern("/users/admin/**")).hasRole("OWNER")
                         .requestMatchers(PUBLIC).permitAll()
                         .anyRequest().authenticated())

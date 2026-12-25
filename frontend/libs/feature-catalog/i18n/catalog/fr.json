@@ -212,5 +212,51 @@
       "blocked": "Vous ne pouvez plus écrire à ce vendeur.",
       "conversation-closed": "Cette conversation est fermée."
     }
+  },
+  "pro": {
+    "verified": "Pro vérifié",
+    "types": {
+      "CAR_DEALER": "Concessionnaire auto",
+      "REAL_ESTATE_AGENCY": "Agence immobilière",
+      "SHOP": "Boutique",
+      "SERVICE": "Prestataire de services",
+      "OTHER": "Professionnel"
+    },
+    "write": "Écrire",
+    "number": "Afficher le numéro",
+    "about": "À propos de la boutique",
+    "hours": "Horaires",
+    "website": "Site web",
+    "facebook": "Page Facebook",
+    "listings": "Annonces de la boutique",
+    "count": {
+      "zero": "Aucune annonce",
+      "one": "{{count}} annonce",
+      "two": "{{count}} annonces",
+      "few": "{{count}} annonces",
+      "many": "{{count}} annonces",
+      "other": "{{count}} annonces"
+    },
+    "filters": {
+      "category": "Catégorie",
+      "all": "Toutes",
+      "price-min": "Prix min (DT)",
+      "price-max": "Prix max (DT)",
+      "apply": "Appliquer"
+    },
+    "empty": "Cette boutique n'a pas d'annonce en ligne pour ces critères.",
+    "gone": {
+      "title": "Cette boutique est fermée",
+      "text": "Le professionnel a fermé sa boutique sur Soukly.",
+      "search": "Voir toutes les annonces"
+    },
+    "not-found": {
+      "title": "Boutique introuvable",
+      "home": "Retour à l'accueil"
+    },
+    "seo": {
+      "title": "{{name}} · Boutique pro · Soukly",
+      "description": "Les annonces de {{name}} sur Soukly, le site d'annonces de Tunisie."
+    }
   }
 }
