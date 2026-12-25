@@ -16,7 +16,7 @@ services:
     depends_on:
       mailpit:
         condition: service_healthy
-    mem_limit: 512m
+    mem_limit: 640m
 
   listing-service:
     depends_on:

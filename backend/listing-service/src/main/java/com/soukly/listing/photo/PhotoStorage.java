@@ -48,11 +48,17 @@ class PhotoStorage {
         this.bucket = properties.bucket();
     }
 
-    /** A presigned {@code PUT}: the browser must send the same {@code Content-Type}, which the signature covers. */
-    PresignedUpload presignUpload(String key, String contentType, Duration ttl) {
+    /**
+     * A presigned {@code PUT}: the browser must send the same {@code Content-Type} and exactly {@code sizeBytes}
+     * bytes, since the signature covers both headers. Without the length, the URL would accept a file of any size (up
+     * to the storage's own limit of several GB) until it expires, and the bucket would keep it until the hourly
+     * cleanup. The browser sets {@code Content-Length} itself from the file, so it is not one of the headers to send.
+     */
+    PresignedUpload presignUpload(String key, String contentType, long sizeBytes, Duration ttl) {
         PresignedPutObjectRequest presigned = presigner.presignPutObject(request -> request
                 .signatureDuration(ttl)
-                .putObjectRequest(put -> put.bucket(bucket).key(key).contentType(contentType)));
+                .putObjectRequest(put -> put.bucket(bucket).key(key).contentType(contentType)
+                        .contentLength(sizeBytes)));
         return new PresignedUpload(URI.create(presigned.url().toString()), presigned.httpRequest().method().name(),
                 Map.of("Content-Type", contentType), presigned.expiration());
     }
