@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService, safeReturnUrl } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { UiButton } from '@soukly/ui';
+import { proInvites } from '../pro/pro-account-api';
 
 interface Network {
   id: 'facebook' | 'instagram';
@@ -32,8 +33,11 @@ export class WelcomePage {
     { id: 'instagram', initials: 'IG' },
   ];
 
-  /** Where "Later" and "Continue" lead. */
+  /**
+   * Where "Later" and "Continue" lead: the pro form after an invite link of the owners (PRO-01),
+   * otherwise the page the member came from, or the home page.
+   */
   protected readonly next =
     safeReturnUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl')) ??
-    `/${this.locale.lang()}`;
+    (proInvites.read() ? `/${this.locale.lang()}/account/pro` : `/${this.locale.lang()}`);
 }

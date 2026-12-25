@@ -63,7 +63,7 @@ class SearchRepository {
         // The photos are only read for the rows of the page.
         String sql = """
                 WITH page AS (
-                    SELECT l.id, l.title, l.category_code, l.price_mode, l.price_tnd, l.negotiable,
+                    SELECT l.id, l.owner_id, l.title, l.category_code, l.price_mode, l.price_tnd, l.negotiable,
                            l.governorate_code, l.delegation_code, l.attributes, l.published_at,
                            %s AS rank_key
                     FROM listings l
@@ -96,6 +96,11 @@ class SearchRepository {
             // Also used by the relevance score
             where.append(" AND ").append(TEXT_MATCH);
             params.put("query", criteria.query());
+        }
+        if (criteria.sellerId() != null) {
+            // Shop page of a pro (PRO-01), on the index of the listings of an owner
+            where.append(" AND l.owner_id = :sellerId");
+            params.put("sellerId", criteria.sellerId());
         }
         if (criteria.categoryCodes() != null) {
             where.append(" AND l.category_code IN (:categories)");
@@ -161,7 +166,7 @@ class SearchRepository {
     private SearchRow row(ResultSet rs, int row) throws SQLException {
         long price = rs.getLong("price_tnd");
         Long priceTnd = rs.wasNull() ? null : price;
-        return new SearchRow(rs.getObject("id", UUID.class), rs.getString("title"), rs.getString("category_code"),
+        return new SearchRow(rs.getObject("id", UUID.class), rs.getObject("owner_id", UUID.class), rs.getString("title"), rs.getString("category_code"),
                 rs.getString("price_mode"), priceTnd, rs.getBoolean("negotiable"), rs.getString("governorate_code"),
                 rs.getString("delegation_code"), json.readValue(rs.getString("attributes"), ATTRIBUTES),
                 rs.getTimestamp("published_at").toInstant(), rs.getObject("rank_key"),

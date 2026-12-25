@@ -132,12 +132,37 @@ export interface Listing {
 /** Networks a draft can be shared to (SOC-03). */
 export type ShareNetwork = 'FACEBOOK' | 'INSTAGRAM';
 
+/** Kind of business of a pro seller (PRO-01). */
+export type BusinessType = 'CAR_DEALER' | 'REAL_ESTATE_AGENCY' | 'SHOP' | 'SERVICE' | 'OTHER';
+
+export const BUSINESS_TYPES: readonly BusinessType[] = [
+  'CAR_DEALER',
+  'REAL_ESTATE_AGENCY',
+  'SHOP',
+  'SERVICE',
+  'OTHER',
+];
+
+/** Shop of a pro seller as the cards and the listing pages show it (PRO-01). */
+export interface ProBadge {
+  /** Address of the shop page, `/{lang}/pro/{slug}`. */
+  slug: string;
+  businessName: string;
+  businessType: BusinessType;
+  /** The "Verified pro" badge shows. */
+  verified: boolean;
+  /** 512 px WebP logo, null without logo. */
+  logoUrl: string | null;
+}
+
 /** The seller as a listing page shows them (CATA-03): never their phone number or email. */
 export interface ListingSeller {
   id: string;
   displayName: string;
   /** Month of the registration, `2026-03`. */
   memberSince: string;
+  /** Shop of a pro seller (PRO-01); null or missing for a private seller. */
+  pro?: ProBadge | null;
 }
 
 /**

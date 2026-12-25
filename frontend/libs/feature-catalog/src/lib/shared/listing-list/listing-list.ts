@@ -8,7 +8,8 @@ import { SpaLinks } from '../spa-links';
 /**
  * Listings of the catalogue as a semantic list (`ul` of `li` holding an `article`): horizontal rows
  * below 768 px, a grid of cards above (CATA-02). While `loading` with nothing to show yet, skeleton
- * cards take their place. No data of the seller is shown: the cards of the search have none.
+ * cards take their place. No data of a private seller is shown; a pro seller shows their business
+ * name and, once verified, the "Verified pro" badge (PRO-01).
  */
 @Component({
   selector: 'app-listing-list',
@@ -53,6 +54,8 @@ import { SpaLinks } from '../spa-links';
                 [dateTime]="view.dateTime"
                 [href]="view.href"
                 [imageUrl]="view.imageUrl"
+                [sellerName]="view.sellerName"
+                [verifiedLabel]="view.verified ? ('catalog.pro.verified' | transloco) : null"
               />
             } @else {
               <ui-listing-row
@@ -66,6 +69,8 @@ import { SpaLinks } from '../spa-links';
                 [imageUrl]="view.imageUrl"
                 [photoCount]="view.photoCount"
                 [photoCountLabel]="view.photoKey | transloco: { count: view.photoCount }"
+                [sellerName]="view.sellerName"
+                [verifiedLabel]="view.verified ? ('catalog.pro.verified' | transloco) : null"
               />
             }
           </li>

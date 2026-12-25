@@ -85,7 +85,7 @@ class ListingDetailApiTests extends IntegrationTest {
         assertThat(names(listing)).containsExactlyInAnyOrder("id", "status", "kind", "categoryCode", "title",
                 "description", "priceMode", "price", "currency", "negotiable", "governorateCode", "delegationCode",
                 "attributes", "photos", "publishedAt", "seller", "shortRef", "viewCount");
-        assertThat(names(listing.get("seller"))).containsExactlyInAnyOrder("id", "displayName", "memberSince");
+        assertThat(names(listing.get("seller"))).containsExactlyInAnyOrder("id", "displayName", "memberSince", "pro");
         // Attributes in the display order of the subcategory (CAT-01)
         assertThat(names(listing.get("attributes"))).containsExactly("brand", "model", "year", "mileage-km", "fuel",
                 "gearbox");

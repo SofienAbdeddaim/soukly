@@ -10,7 +10,7 @@ import java.util.UUID;
  * @param rankKey  value of the rank key of the ranking (for the cursor), null for {@code recent}
  * @param coverId  READY photo at position 0, null without photo
  */
-record SearchRow(UUID id, String title, String categoryCode, String priceMode, Long priceTnd, boolean negotiable,
+record SearchRow(UUID id, UUID ownerId, String title, String categoryCode, String priceMode, Long priceTnd, boolean negotiable,
         String governorateCode, String delegationCode, Map<String, Object> attributes, Instant publishedAt,
         Object rankKey, UUID coverId, int photoCount) {
 }

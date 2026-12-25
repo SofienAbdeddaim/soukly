@@ -1,0 +1,164 @@
+<form
+  class="card"
+  novalidate
+  aria-labelledby="pro-form-title"
+  (submit)="onSubmit($event)"
+  data-testid="pro-form"
+>
+  <h2 id="pro-form-title" class="card__title">{{ 'account.pro.form.title' | transloco }}</h2>
+
+  @if (generalError(); as key) {
+  <ui-alert type="error" data-testid="pro-form-error">{{ key | transloco }}</ui-alert>
+  }
+
+  <fieldset class="card__fields" [disabled]="submitting()">
+    <div class="pro__grid">
+      <ui-field
+        [label]="'account.pro.form.business-name' | transloco"
+        [error]="errorKey(form.businessName) | transloco"
+        controlId="pro-business-name"
+        required
+      >
+        <input uiControl type="text" autocomplete="organization" [formField]="form.businessName" />
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.business-type' | transloco"
+        [error]="errorKey(form.businessType) | transloco"
+        controlId="pro-business-type"
+        required
+      >
+        <select uiControl [formField]="form.businessType">
+          <option value="">{{ 'account.pro.form.choose' | transloco }}</option>
+          @for (type of types; track type) {
+          <option [value]="type">{{ 'account.pro.types.' + type | transloco }}</option>
+          }
+        </select>
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.governorate' | transloco"
+        [error]="errorKey(form.governorateCode) | transloco"
+        controlId="pro-governorate"
+        required
+      >
+        <select uiControl [formField]="form.governorateCode">
+          <option value="">{{ 'account.pro.form.choose' | transloco }}</option>
+          @for (item of governorateOptions(); track item.code) {
+          <option [value]="item.code">{{ item.label }}</option>
+          }
+        </select>
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.delegation' | transloco"
+        [error]="errorKey(form.delegationCode) | transloco"
+        controlId="pro-delegation"
+        required
+      >
+        <select uiControl [formField]="form.delegationCode">
+          <option value="">{{ 'account.pro.form.choose' | transloco }}</option>
+          @for (item of delegationOptions(); track item.code) {
+          <option [value]="item.code">{{ item.label }}</option>
+          }
+        </select>
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.registration-number' | transloco"
+        [hint]="'account.pro.form.registration-number-hint' | transloco"
+        [error]="errorKey(form.registrationNumber) | transloco"
+        [optionalLabel]="'account.pro.form.optional' | transloco"
+        controlId="pro-registration-number"
+        ltr
+      >
+        <input uiControl type="text" autocomplete="off" [formField]="form.registrationNumber" />
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.opening-hours' | transloco"
+        [hint]="'account.pro.form.opening-hours-hint' | transloco"
+        [error]="errorKey(form.openingHours) | transloco"
+        [optionalLabel]="'account.pro.form.optional' | transloco"
+        controlId="pro-opening-hours"
+      >
+        <input uiControl type="text" [formField]="form.openingHours" />
+      </ui-field>
+    </div>
+
+    <ui-field
+      [label]="'account.pro.form.description' | transloco"
+      [hint]="'account.pro.form.description-count' | transloco: { count: descriptionLength() }"
+      [error]="errorKey(form.description) | transloco"
+      [optionalLabel]="'account.pro.form.optional' | transloco"
+      controlId="pro-description"
+    >
+      <textarea uiControl rows="3" [formField]="form.description"></textarea>
+    </ui-field>
+
+    <div class="pro__grid">
+      <ui-field
+        [label]="'account.pro.form.website' | transloco"
+        [error]="errorKey(form.websiteUrl) | transloco"
+        [optionalLabel]="'account.pro.form.optional' | transloco"
+        controlId="pro-website"
+        ltr
+      >
+        <input uiControl type="url" inputmode="url" [formField]="form.websiteUrl" />
+      </ui-field>
+
+      <ui-field
+        [label]="'account.pro.form.facebook' | transloco"
+        [error]="errorKey(form.facebookUrl) | transloco"
+        [optionalLabel]="'account.pro.form.optional' | transloco"
+        controlId="pro-facebook"
+        ltr
+      >
+        <input uiControl type="url" inputmode="url" [formField]="form.facebookUrl" />
+      </ui-field>
+    </div>
+
+    <div class="pro__logo">
+      @if (logo().url; as url) {
+      <img class="pro__logo-image" [src]="url" alt="" width="64" height="64" />
+      } @else {
+      <span class="pro__logo-image pro__logo-image--empty" aria-hidden="true"></span>
+      }
+      <label class="pro__logo-button" data-testid="pro-logo">
+        <input
+          class="ui-visually-hidden"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          [disabled]="logoUploading()"
+          (change)="onLogo($event)"
+        />
+        {{ (logoUploading() ? 'account.pro.form.logo-uploading' : logo().url ?
+        'account.pro.form.logo-change' : 'account.pro.form.logo-add') | transloco }}
+      </label>
+      @if (logo().url) {
+      <button type="button" class="row__action" (click)="removeLogo()">
+        {{ 'account.pro.form.logo-remove' | transloco }}
+      </button>
+      }
+    </div>
+    @if (logoError()) {
+    <p class="pro__error" role="alert" data-testid="pro-logo-error">
+      {{ 'account.pro.form.logo-error' | transloco }}
+    </p>
+    } @if (pro()) {
+    <ui-field
+      [label]="'account.pro.form.slug' | transloco"
+      [hint]="(slugLocked() ? 'account.pro.form.slug-locked' : 'account.pro.form.slug-hint') | transloco: { date: slugAllowedFrom() }"
+      [error]="errorKey(form.slug) | transloco"
+      controlId="pro-slug"
+      ltr
+    >
+      <input uiControl type="text" autocomplete="off" [formField]="form.slug" />
+    </ui-field>
+    }
+
+    <button ui-button type="submit" size="lg" [loading]="submitting()" data-testid="pro-save">
+      {{ (pro() ? 'account.pro.form.save' : 'account.pro.form.create') | transloco }}
+    </button>
+  </fieldset>
+</form>

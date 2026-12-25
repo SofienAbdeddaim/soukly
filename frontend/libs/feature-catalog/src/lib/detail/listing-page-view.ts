@@ -29,6 +29,8 @@ export interface SellerView {
   initial: string;
   /** "mars 2026", in the language of the page. */
   memberSince: string;
+  /** Shop of a pro seller (PRO-01): the card shows its name, logo and badge, and links to it. */
+  pro: { slug: string; businessName: string; verified: boolean; logoUrl: string | null } | null;
 }
 
 /** A listing page ready for its template, every text formatted in the language of the page. */
@@ -175,10 +177,19 @@ export function sellerView(seller: ListingSeller, locale: string): SellerView {
           timeZone: 'UTC',
         }).format(new Date(Date.UTC(year, month - 1, 1)))
       : seller.memberSince;
+  const name = seller.pro?.businessName ?? seller.displayName;
   return {
-    displayName: seller.displayName,
-    initial: Array.from(seller.displayName.trim())[0]?.toLocaleUpperCase(locale) ?? '',
+    displayName: name,
+    initial: Array.from(name.trim())[0]?.toLocaleUpperCase(locale) ?? '',
     memberSince: since,
+    pro: seller.pro
+      ? {
+          slug: seller.pro.slug,
+          businessName: seller.pro.businessName,
+          verified: seller.pro.verified,
+          logoUrl: seller.pro.logoUrl,
+        }
+      : null,
   };
 }
 

@@ -27,6 +27,11 @@ class PhotoUrls {
         return url(PhotoKeys.thumbnail(listingId, photoId));
     }
 
+    /** Public URL of an object key of the public prefix. */
+    URI of(String key) {
+        return url(key);
+    }
+
     private URI url(String key) {
         return URI.create(base + "/" + key);
     }

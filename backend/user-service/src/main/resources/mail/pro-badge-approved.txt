@@ -1,0 +1,11 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{pro-badge-approved.intro})] [(${businessName})].
+
+[(#{pro-badge-approved.where})]
+
+[(#{pro-badge-approved.button})]: [(${shopUrl})]
+
+[(#{pro-badge-approved.thanks})]
+
+[(#{common.signature})]

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -17,6 +18,7 @@ import com.soukly.listing.referential.Delegation;
 import com.soukly.listing.referential.EnumValue;
 import com.soukly.listing.referential.ReferentialService;
 import com.soukly.listing.referential.Subcategory;
+import com.soukly.listing.seller.SellerPros;
 
 /**
  * Reads the query parameters of {@code GET /listings} into {@link SearchCriteria}, against the referentials of
@@ -34,14 +36,19 @@ class SearchCriteriaParser {
     private final Map<String, ListingRankingStrategy> rankings;
     private final SearchCursorCodec cursors;
     private final SearchProperties properties;
+    private final SellerPros pros;
+
+    /** Seller of no listing: the search of an unknown shop finds nothing. */
+    static final UUID NO_SELLER = new UUID(0, 0);
 
     SearchCriteriaParser(ReferentialService referentials, List<ListingRankingStrategy> rankings,
-            SearchCursorCodec cursors, SearchProperties properties) {
+            SearchCursorCodec cursors, SearchProperties properties, SellerPros pros) {
         this.referentials = referentials;
         this.rankings = rankings.stream()
                 .collect(Collectors.toUnmodifiableMap(ListingRankingStrategy::name, Function.identity()));
         this.cursors = cursors;
         this.properties = properties;
+        this.pros = pros;
     }
 
     /**
@@ -64,7 +71,22 @@ class SearchCriteriaParser {
         int limit = limit(params.getFirst("limit"));
         String cursor = blankToNull(params.getFirst("cursor"));
         return new SearchCriteria(query, categoryCodes, governorate, delegation, priceMin, priceMax, attributes,
-                ranking, limit, cursor == null ? null : cursors.decode(cursor, ranking));
+                ranking, limit, cursor == null ? null : cursors.decode(cursor, ranking),
+                seller(blankToNull(params.getFirst("seller"))));
+    }
+
+    /**
+     * The seller of an open shop ({@code seller=auto-sfax}, PRO-01). An unknown or closed shop matches no listing
+     * rather than every listing: its page shows an empty list.
+     */
+    private UUID seller(String slug) {
+        if (slug == null) {
+            return null;
+        }
+        if (slug.length() > 60) {
+            throw new InvalidSearchException(InvalidSearchException.INVALID_VALUE);
+        }
+        return pros.sellerOf(slug).orElse(NO_SELLER);
     }
 
     /** A subcategory alone, or every active subcategory of a family. */

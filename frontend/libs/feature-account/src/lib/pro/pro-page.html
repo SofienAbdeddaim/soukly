@@ -1,0 +1,86 @@
+<app-page-header
+  titleId="pro-title"
+  [title]="'account.pro.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.title' | transloco"
+/>
+
+<section
+  class="pro"
+  aria-labelledby="pro-title"
+  [attr.aria-busy]="state() === 'loading' ? 'true' : null"
+  data-testid="pro-page"
+>
+  @switch (state()) { @case ('loading') {
+  <ui-skeleton variant="card" blockSize="480px" />
+  } @case ('error') {
+  <ui-alert type="error" data-testid="pro-load-error">
+    {{ 'account.pro.load-error' | transloco }}
+  </ui-alert>
+  <button ui-button variant="secondary" type="button" (click)="load()">
+    {{ 'account.listings.retry' | transloco }}
+  </button>
+  } @case ('ready') { @if (pro(); as current) {
+  <a
+    class="pro__shop-link"
+    [routerLink]="'/pro/' + current.slug | localePath"
+    data-testid="pro-shop-link"
+  >
+    <svg lucideStore [size]="18" aria-hidden="true"></svg>
+    {{ 'account.pro.see-shop' | transloco }}
+  </a>
+  } @else {
+  <p class="pro__intro">{{ 'account.pro.intro' | transloco }}</p>
+  @if (invited()) {
+  <ui-alert type="success" data-testid="pro-invited"
+    >{{ 'account.pro.invited' | transloco }}</ui-alert
+  >
+  } }
+
+  <div class="pro__layout">
+    <app-pro-form class="pro__main" [pro]="pro()" (saved)="onSaved($event)" />
+
+    @if (pro(); as current) {
+    <aside class="pro__side">
+      <app-badge-card [pro]="current" (changed)="pro.set($event)" />
+
+      <section class="card" aria-labelledby="pro-close-title">
+        <h2 id="pro-close-title" class="card__title">
+          {{ 'account.pro.close.title' | transloco }}
+        </h2>
+        <p class="pro__muted">{{ 'account.pro.close.text' | transloco }}</p>
+        @if (closeError()) {
+        <ui-alert type="error">{{ 'account.errors.unexpected' | transloco }}</ui-alert>
+        } @if (confirmClose()) {
+        <div class="pro__actions">
+          <button
+            ui-button
+            variant="danger"
+            type="button"
+            [loading]="closing()"
+            (click)="close()"
+            data-testid="pro-close-confirm"
+          >
+            {{ 'account.pro.close.confirm' | transloco }}
+          </button>
+          <button ui-button variant="ghost" type="button" (click)="confirmClose.set(false)">
+            {{ 'account.pro.close.cancel' | transloco }}
+          </button>
+        </div>
+        } @else {
+        <button
+          ui-button
+          variant="secondary"
+          type="button"
+          (click)="confirmClose.set(true)"
+          data-testid="pro-close"
+        >
+          {{ 'account.pro.close.button' | transloco }}
+        </button>
+        }
+      </section>
+    </aside>
+    }
+  </div>
+  } }
+</section>

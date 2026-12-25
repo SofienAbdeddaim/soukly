@@ -159,12 +159,27 @@
     <h2 id="listing-seller" class="ui-visually-hidden">
       {{ 'catalog.detail.seller' | transloco }}
     </h2>
+    @if (seller.pro?.logoUrl; as logo) {
+    <img class="detail__logo" [src]="logo" alt="" width="48" height="48" />
+    } @else {
     <span class="detail__initial" aria-hidden="true">{{ seller.initial }}</span>
-    <div>
-      <p class="detail__seller-name">{{ seller.displayName }}</p>
+    }
+    <div class="detail__seller-text">
+      <p class="detail__seller-name">
+        @if (seller.pro; as pro) {
+        <a [routerLink]="'/pro/' + pro.slug | localePath" data-testid="seller-shop"
+          ><bdi>{{ pro.businessName }}</bdi></a
+        >
+        } @else { {{ seller.displayName }} }
+      </p>
       <p class="detail__seller-since">
         {{ 'catalog.detail.member-since' | transloco: { since: seller.memberSince } }}
       </p>
+      @if (seller.pro?.verified) {
+      <ui-pro-badge data-testid="seller-verified"
+        >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
+      >
+      }
     </div>
   </section>
   }

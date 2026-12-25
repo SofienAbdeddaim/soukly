@@ -17,6 +17,7 @@ import com.soukly.listing.outbox.Outbox;
 import com.soukly.listing.photo.ListingPhotos;
 import com.soukly.listing.seller.SellerDirectory;
 import com.soukly.listing.seller.SellerProfile;
+import com.soukly.listing.seller.SellerPros;
 import com.soukly.listing.seller.SellerUnavailableException;
 
 import tools.jackson.databind.JsonNode;
@@ -43,13 +44,14 @@ public class ListingService {
     private final DraftProperties properties;
     private final PublicationProperties publication;
     private final SellerDirectory sellers;
+    private final SellerPros pros;
     private final ListingTransitions transitions;
     private final ListingPhotos photos;
     private final Clock clock;
 
     ListingService(ListingRepository repository, DraftEditor editor, ListingViews views, ListingEventFactory events,
             Outbox outbox, DraftProperties properties, PublicationProperties publication, SellerDirectory sellers,
-            ListingTransitions transitions, ListingPhotos photos, Clock clock) {
+            SellerPros pros, ListingTransitions transitions, ListingPhotos photos, Clock clock) {
         this.repository = repository;
         this.editor = editor;
         this.views = views;
@@ -58,6 +60,7 @@ public class ListingService {
         this.properties = properties;
         this.publication = publication;
         this.sellers = sellers;
+        this.pros = pros;
         this.transitions = transitions;
         this.photos = photos;
         this.clock = clock;
@@ -71,8 +74,10 @@ public class ListingService {
     public ListingView create(UUID ownerId, JsonNode body) {
         DraftEditor.Edit edit = editor.create(body);
         repository.lockOwner(ownerId);
-        if (repository.countByOwnerAndStatus(ownerId, ListingStatus.DRAFT) >= properties.maxPerOwner()) {
-            throw new DraftLimitReachedException(properties.maxPerOwner());
+        // Pros keep more drafts (PRO-01), for the bulk import of their stock (PRO-02)
+        int limit = pros.isPro(ownerId) ? properties.maxPerPro() : properties.maxPerOwner();
+        if (repository.countByOwnerAndStatus(ownerId, ListingStatus.DRAFT) >= limit) {
+            throw new DraftLimitReachedException(limit);
         }
         Instant now = now();
         Listing listing;
@@ -263,11 +268,13 @@ public class ListingService {
         if (viewerId != null && listing.isOwnedBy(viewerId)) {
             SellerProfile seller = listing.status() == ListingStatus.DRAFT ? null
                     : sellers.profile(listing.ownerId()).orElse(null);
-            return new ListingReading(view, true, seller, repository.viewCount(id));
+            return new ListingReading(view, true, seller, repository.viewCount(id),
+                    seller == null ? null : pros.badge(listing.ownerId()).orElse(null));
         }
         requireOnline(listing);
         SellerProfile seller = sellers.profile(listing.ownerId()).orElseThrow(() -> new ListingGoneException(listing));
-        return new ListingReading(view, false, seller, repository.viewCount(id));
+        return new ListingReading(view, false, seller, repository.viewCount(id),
+                pros.badge(listing.ownerId()).orElse(null));
     }
 
     /**

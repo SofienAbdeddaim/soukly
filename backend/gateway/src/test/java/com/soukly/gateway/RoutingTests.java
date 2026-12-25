@@ -130,6 +130,18 @@ class RoutingTests extends GatewayIntegrationTest {
     }
 
     @Test
+    void shopPagesAndInviteChecksArePublicButTheProFormIsNot() {
+        client.get().uri("/api/users/pros/auto-sfax").exchange().expectStatus().isOk()
+                .expectBody().jsonPath("$.service").isEqualTo("user-service");
+        client.get().uri("/api/users/pro-invites/abc").exchange().expectStatus().isOk();
+        client.get().uri("/api/users/me/pro").exchange().expectStatus().isUnauthorized();
+        client.get().uri("/api/users/admin/pros").exchange().expectStatus().isUnauthorized();
+
+        assertThat(USER_SERVICE.received()).extracting(Received::uri).containsExactly("/users/pros/auto-sfax",
+                "/users/pro-invites/abc");
+    }
+
+    @Test
     void theFiguresOfTheOwnerDashboardNeedAToken() {
         client.get().uri("/api/listings/admin/stats?period=7d").exchange().expectStatus().isUnauthorized();
         client.get().uri("/api/users/admin/stats").exchange().expectStatus().isUnauthorized();

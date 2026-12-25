@@ -48,7 +48,15 @@
       <svg lucideBell [size]="18" aria-hidden="true"></svg>
       {{ 'account.notifications.title' | transloco }}
     </a>
+    <a class="profile__link" [routerLink]="'/account/pro' | localePath" data-testid="profile-pro">
+      <svg lucideStore [size]="18" aria-hidden="true"></svg>
+      {{ 'account.pro.title' | transloco }}
+    </a>
     @if (auth.isOwner()) {
+    <a class="profile__link" [routerLink]="'/account/pros' | localePath" data-testid="profile-pros">
+      <svg lucideBadgeCheck [size]="18" aria-hidden="true"></svg>
+      {{ 'account.pros.title' | transloco }}
+    </a>
     <a
       class="profile__link"
       [routerLink]="'/account/dashboard' | localePath"

@@ -30,7 +30,7 @@ public record PublicListingResponse(UUID id, ListingStatus status, ListingKind k
                 content.title(), content.description(), content.priceMode(), content.price(), ListingResponse.CURRENCY,
                 content.negotiable(), content.governorateCode(), content.delegationCode(), content.attributes(),
                 reading.view().photos().stream().map(ListingResponse.Photo::of).toList(), listing.publishedAt(),
-                ListingResponse.Seller.of(listing.ownerId(), reading.seller()), listing.shortRef(),
+                ListingResponse.Seller.of(listing.ownerId(), reading.seller(), reading.pro()), listing.shortRef(),
                 reading.viewCount());
     }
 }

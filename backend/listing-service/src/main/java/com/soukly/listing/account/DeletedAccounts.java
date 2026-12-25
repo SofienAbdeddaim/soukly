@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.soukly.listing.listing.ListingDeletion;
+import com.soukly.listing.seller.SellerPros;
 
 /**
  * Deletes the listings of a deleted account (AUTH-05) with the rules of ANN-05. The event is recorded in
@@ -22,11 +23,13 @@ class DeletedAccounts {
 
     private final ProcessedEvents processed;
     private final ListingDeletion deletion;
+    private final SellerPros pros;
     private final Clock clock;
 
-    DeletedAccounts(ProcessedEvents processed, ListingDeletion deletion, Clock clock) {
+    DeletedAccounts(ProcessedEvents processed, ListingDeletion deletion, SellerPros pros, Clock clock) {
         this.processed = processed;
         this.deletion = deletion;
+        this.pros = pros;
         this.clock = clock;
     }
 
@@ -37,6 +40,7 @@ class DeletedAccounts {
             return;
         }
         int deleted = deletion.deleteAllOf(userId);
+        pros.delete(userId);
         log.info("Account {} deleted: {} listing(s) deleted", userId, deleted);
     }
 }

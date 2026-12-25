@@ -67,15 +67,43 @@ and `UserEventEnvelope` (module `common`).
 | -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user.deleted` | the member deleted their account (`DELETE /users/me`) | `listing-service`: deletes every listing of the account with the rules of ANN-05 (drafts erased, other listings `DELETED` with `listing.deleted`); `social-publisher` (SOC-01): deletes the social network connections of the account and revokes the Facebook permissions at best effort; `messaging-service` (CHAT-05): closes the conversations of the account, erased 30 days later |
 
+| `user.pro-updated` | the pro profile of the account changed (PRO-01): created, edited, badge approved or withdrawn, shop closed | `listing-service`: keeps the public face of the shop (`seller_pros`) for the cards, the listing pages, the shop filter of the search and the 300 drafts of a pro |
+
 ### `user.deleted`
 
 `data` is an empty object: `{}`. The account can no longer sign in and its address is free at once; the account is
 erased for good 30 days later (`ACCOUNT_PURGE_AFTER`), its listings by the purge of `listing-service`
 (`LISTING_PURGE_AFTER`). Its events already sent are not changed.
 
+### `user.pro-updated`
+
+```json
+{
+  "active": true,
+  "slug": "auto-sfax",
+  "businessName": "Auto Sfax",
+  "businessType": "CAR_DEALER",
+  "verified": true,
+  "logoKey": "listings/pro-logos/c3a1b2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d/5b0c9f1e-2a3d-4e5f-8a9b-0c1d2e3f4a5b.webp"
+}
+```
+
+| Member         | Type           | Meaning                                                                                              |
+| -------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| `active`       | boolean        | `false` once the pro went back to a private account: the listings show the display name again        |
+| `slug`         | string         | address of the shop page, `/{lang}/pro/{slug}`                                                        |
+| `businessName` | string         | 2 to 60 characters                                                                                    |
+| `businessType` | string         | `CAR_DEALER`, `REAL_ESTATE_AGENCY`, `SHOP`, `SERVICE` or `OTHER`                                      |
+| `verified`     | boolean        | the "Verified pro" badge shows                                                                        |
+| `logoKey`      | string or null | object key of the 512 px WebP logo in the photo bucket (public prefix `listings/`), `null` without logo |
+
+Each event carries the whole state: a consumer keeps the one with the latest `occurredAt` and ignores an older one
+delivered late. The registration number of the business (RNE or tax id) never leaves `user-service`.
+
 ## Personal data
 
-No user event carries personal data: no name, email address or phone number, only the account id.
+No user event carries personal data: no email address or phone number, only the account id. `user.pro-updated`
+carries the public face of a business, exactly as its public shop page shows it.
 
 ## Evolution rules
 
@@ -89,3 +117,4 @@ new `schemaVersion` of that type. Every change is documented here, in the same p
 | ------- | ---------------------------------------------------------------- |
 | AUTH-05 | topics, envelope and the type `user.deleted` (`schemaVersion` 1) |
 | CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `user.deleted` |
+| PRO-01  | the type `user.pro-updated` (`schemaVersion` 1), consumed by `listing-service` |

@@ -7,6 +7,7 @@ export * from './lib/models';
 export * from './lib/photo-source';
 export * from './lib/photos-api';
 export * from './lib/price-unit';
+export * from './lib/pro-api';
 export * from './lib/referentials-api';
 export * from './lib/search-api';
 export * from './lib/visitor-id';

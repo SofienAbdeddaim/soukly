@@ -1,0 +1,196 @@
+<app-page-header
+  titleId="pros-title"
+  [title]="'account.pros.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.title' | transloco"
+/>
+
+<section class="pro" aria-labelledby="pros-title" data-testid="pros-page">
+  <section class="card" aria-labelledby="pros-invite-title">
+    <h2 id="pros-invite-title" class="card__title">
+      {{ 'account.pros.invite.title' | transloco }}
+    </h2>
+    <p class="pro__muted">{{ 'account.pros.invite.text' | transloco }}</p>
+    @if (invite(); as current) {
+    <div class="pros__invite" data-testid="pros-invite-link">
+      <input
+        class="pros__invite-url"
+        type="text"
+        readonly
+        dir="ltr"
+        [value]="current.url"
+        [attr.aria-label]="'account.pros.invite.link' | transloco"
+      />
+      <button ui-button variant="secondary" type="button" (click)="copyInvite(current.url)">
+        {{ 'account.pros.invite.copy' | transloco }}
+      </button>
+    </div>
+    <p class="pro__muted">
+      {{ 'account.pros.invite.expires' | transloco: { date: current.expiresAt } }}
+    </p>
+    }
+    <div>
+      <button
+        ui-button
+        type="button"
+        [loading]="inviting()"
+        (click)="createInvite()"
+        data-testid="pros-invite"
+      >
+        {{ 'account.pros.invite.create' | transloco }}
+      </button>
+    </div>
+  </section>
+
+  <div class="pros__filters" role="group" [attr.aria-label]="'account.pros.filter' | transloco">
+    @for (item of filters; track item) {
+    <button
+      type="button"
+      class="pros__filter"
+      [attr.aria-pressed]="filter() === item"
+      (click)="select(item)"
+      [attr.data-testid]="'pros-filter-' + item"
+    >
+      {{ 'account.pros.filters.' + item | transloco }}
+    </button>
+    }
+  </div>
+
+  @if (actionError(); as key) {
+  <ui-alert type="error" data-testid="pros-error">{{ key | transloco }}</ui-alert>
+  } @switch (state()) { @case ('loading') {
+  <ui-skeleton variant="card" blockSize="200px" />
+  } @case ('error') {
+  <ui-alert type="error">{{ 'account.pros.load-error' | transloco }}</ui-alert>
+  <button ui-button variant="secondary" type="button" (click)="load()">
+    {{ 'account.listings.retry' | transloco }}
+  </button>
+  } @case ('ready') { @if (!items().length) {
+  <p class="pro__muted" data-testid="pros-empty">{{ 'account.pros.empty' | transloco }}</p>
+  } @else {
+  <ul class="pros__list" data-testid="pros-list">
+    @for (pro of items(); track pro.userId) {
+    <li class="card" [attr.data-pro-id]="pro.userId">
+      <div class="pros__head">
+        @if (pro.logoUrl) {
+        <img class="pro__logo-image" [src]="pro.logoUrl" alt="" width="48" height="48" />
+        }
+        <div class="pros__identity">
+          <h3 class="card__title"><bdi>{{ pro.businessName }}</bdi></h3>
+          <p class="pro__muted">
+            {{ 'account.pro.types.' + pro.businessType | transloco }} · {{ pro.governorate }}
+          </p>
+        </div>
+        @if (pro.badgeStatus === 'VERIFIED') {
+        <ui-pro-badge>{{ 'account.pro.badge.verified-chip' | transloco }}</ui-pro-badge>
+        } @else {
+        <span class="pros__status">{{ 'account.pros.status.' + pro.badgeStatus | transloco }}</span>
+        }
+      </div>
+
+      <dl class="pros__facts">
+        <div>
+          <dt>{{ 'account.pros.registration' | transloco }}</dt>
+          <dd dir="ltr">{{ pro.registrationNumber ?? '—' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'account.pros.contact' | transloco }}</dt>
+          <dd>
+            <bdi>{{ pro.displayName }}</bdi>
+            @if (pro.phone) { · <a dir="ltr" [href]="'tel:' + pro.phone">{{ pro.phone }}</a> } @if
+            (pro.email) { · <a dir="ltr" [href]="'mailto:' + pro.email">{{ pro.email }}</a> }
+          </dd>
+        </div>
+        @if (pro.requested) {
+        <div>
+          <dt>{{ 'account.pros.requested' | transloco }}</dt>
+          <dd>{{ pro.requested }}</dd>
+        </div>
+        } @if (pro.refuseReason) {
+        <div>
+          <dt>{{ 'account.pros.reason' | transloco }}</dt>
+          <dd>{{ pro.refuseReason }}</dd>
+        </div>
+        }
+      </dl>
+
+      <p class="pros__links">
+        <a [routerLink]="'/pro/' + pro.slug | localePath">{{ 'account.pros.shop' | transloco }}</a>
+        @if (pro.websiteUrl) {
+        <a [href]="pro.websiteUrl" target="_blank" rel="noopener noreferrer"
+          >{{ 'account.pros.website' | transloco }}</a
+        >
+        } @if (pro.facebookUrl) {
+        <a [href]="pro.facebookUrl" target="_blank" rel="noopener noreferrer"
+          >{{ 'account.pros.facebook' | transloco }}</a
+        >
+        }
+      </p>
+
+      @if (reasoning()?.userId === pro.userId) {
+      <form class="card__fields" (submit)="sendReason($event)" data-testid="pros-reason-form">
+        <label class="pros__reason">
+          <span>{{ 'account.pros.reason-label' | transloco }}</span>
+          <textarea
+            rows="3"
+            maxlength="300"
+            [value]="reasoning()?.reason ?? ''"
+            (input)="typeReason($event)"
+            data-testid="pros-reason"
+          ></textarea>
+        </label>
+        <div class="pro__actions">
+          <button
+            ui-button
+            variant="danger"
+            type="submit"
+            [loading]="busy() === pro.userId"
+            data-testid="pros-reason-send"
+          >
+            {{ (reasoning()?.kind === 'refuse' ? 'account.pros.refuse' : 'account.pros.withdraw') |
+            transloco }}
+          </button>
+          <button ui-button variant="ghost" type="button" (click)="reasoning.set(null)">
+            {{ 'account.pro.close.cancel' | transloco }}
+          </button>
+        </div>
+      </form>
+      } @else { @if (pro.badgeStatus === 'REQUESTED') {
+      <div class="pro__actions">
+        <button
+          ui-button
+          type="button"
+          [loading]="busy() === pro.userId"
+          (click)="approve(pro)"
+          data-testid="pros-approve"
+        >
+          {{ 'account.pros.approve' | transloco }}
+        </button>
+        <button
+          ui-button
+          variant="secondary"
+          type="button"
+          (click)="startReason(pro, 'refuse')"
+          data-testid="pros-refuse"
+        >
+          {{ 'account.pros.refuse' | transloco }}
+        </button>
+      </div>
+      } @else if (pro.badgeStatus === 'VERIFIED') {
+      <div class="pro__actions">
+        <button
+          ui-button
+          variant="secondary"
+          type="button"
+          (click)="startReason(pro, 'withdraw')"
+          data-testid="pros-withdraw"
+        >
+          {{ 'account.pros.withdraw' | transloco }}
+        </button>
+      </div>
+      } }
+    </li>
+    }
+  </ul>
+  } } }
+</section>

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.soukly.listing.photo.PhotoView;
+import com.soukly.listing.seller.ProBadge;
 import com.soukly.listing.seller.SellerProfile;
 
 /**
@@ -41,7 +42,7 @@ public record ListingResponse(UUID id, ListingStatus status, long version, Listi
     }
 
     static ListingResponse of(ListingReading reading) {
-        return of(reading.view(), Seller.of(reading.view().listing().ownerId(), reading.seller()),
+        return of(reading.view(), Seller.of(reading.view().listing().ownerId(), reading.seller(), reading.pro()),
                 reading.viewCount());
     }
 
@@ -61,11 +62,12 @@ public record ListingResponse(UUID id, ListingStatus status, long version, Listi
      * The seller as the listing page shows them (CATA-03).
      *
      * @param memberSince month of the registration, {@code 2026-03}
+     * @param pro         shop of a pro seller (PRO-01), null for a private seller
      */
-    public record Seller(UUID id, String displayName, String memberSince) {
+    public record Seller(UUID id, String displayName, String memberSince, ProBadge pro) {
 
-        static Seller of(UUID id, SellerProfile profile) {
-            return profile == null ? null : new Seller(id, profile.displayName(), profile.memberSince());
+        static Seller of(UUID id, SellerProfile profile, ProBadge pro) {
+            return profile == null ? null : new Seller(id, profile.displayName(), profile.memberSince(), pro);
         }
     }
 

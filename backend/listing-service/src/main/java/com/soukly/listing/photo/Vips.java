@@ -50,6 +50,15 @@ class Vips {
                 "-o", target.toAbsolutePath() + "[Q=" + quality + ",keep=none]");
     }
 
+    /**
+     * Writes {@code target} as a WebP square of {@code side} pixels, cropped around the centre, with the rotation and
+     * the metadata removal of {@link #thumbnail}. A smaller image is enlarged (logos, PRO-01).
+     */
+    void square(Path source, Path target, int side, Instant deadline) throws VipsException {
+        run(deadline, thumbnail, source.toString(), "--size", side + "x" + side, "--smartcrop", "centre",
+                "-o", target.toAbsolutePath() + "[Q=" + quality + ",keep=none]");
+    }
+
     private int field(Path image, String name, Instant deadline) throws VipsException {
         String value = run(deadline, header, "-f", name, image.toString()).trim();
         try {

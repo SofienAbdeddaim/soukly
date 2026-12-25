@@ -85,4 +85,33 @@ public sealed interface AccountMail {
             return "AccountDeleted[userId=" + userId + "]";
         }
     }
+    /** The owners approved the "Verified pro" badge (PRO-01); {@code slug} gives the link of the shop page. */
+    record ProBadgeApproved(UUID userId, String to, String displayName, Language language, String businessName,
+            String slug) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProBadgeApproved[userId=" + userId + "]";
+        }
+    }
+
+    /** The owners refused the badge, with {@code reason}; the pro may ask again once it is fixed. */
+    record ProBadgeRefused(UUID userId, String to, String displayName, Language language, String businessName,
+            String reason) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProBadgeRefused[userId=" + userId + "]";
+        }
+    }
+
+    /** The owners withdrew a badge they had approved, with {@code reason}. */
+    record ProBadgeWithdrawn(UUID userId, String to, String displayName, Language language, String businessName,
+            String reason) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProBadgeWithdrawn[userId=" + userId + "]";
+        }
+    }
 }

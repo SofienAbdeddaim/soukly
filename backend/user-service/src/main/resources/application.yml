@@ -80,6 +80,17 @@ soukly:
     # Owner dashboard: sign-in addresses of the owners of Soukly (comma-separated); empty: nobody sees it
     owner:
       emails: ${OWNER_EMAILS:}
+    # Pro profiles (PRO-01): logos are read from the photo bucket (same public URL as the listing photos); the address
+    # of a shop page changes at most once per slug-change-interval; invite links of the owners last invite-ttl. The
+    # badge needs a verified phone number only once VER-01 exists (pro/PhoneVerification.java): off until then.
+    pro:
+      logo-base-url: ${PHOTO_PUBLIC_BASE_URL:http://soukly-listings.web.localhost:3902}
+      slug-change-interval: 30d
+      invite-ttl: 30d
+      require-verified-phone: false
+    # Internal endpoints of listing-service (PRO-01: published listings of a pro), with the shared X-Internal-Token
+    listing-service:
+      base-url: ${LISTING_SERVICE_URL:http://localhost:8082}
     # Anonymous visit counting of the owner dashboard: a visitor seen in the last online-window is online now; visits
     # and visitors older than retention are erased by the purge, stated in the privacy policy (LEG-01)
     traffic:

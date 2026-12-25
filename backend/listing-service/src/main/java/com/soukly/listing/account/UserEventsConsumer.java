@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.soukly.common.event.UserEventEnvelope;
 import com.soukly.common.event.UserEvents;
+import com.soukly.common.event.UserProUpdatedData;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
@@ -16,7 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Reads {@code soukly.user-events} in the group {@code listing-service} and handles {@code user.deleted}: the listings
- * of the account are deleted (AUTH-05). Every other type is ignored. A failure is retried, then the message goes to
+ * of the account are deleted (AUTH-05), and {@code user.pro-updated}: the business name and badge of a pro seller
+ * shown on the cards and listing pages (PRO-01). Every other type is ignored. A failure is retried, then the message goes to
  * {@code soukly.user-events.dlq} ({@code UserEventsConfig}).
  */
 @Component
@@ -28,22 +30,36 @@ class UserEventsConsumer {
     };
 
     private final DeletedAccounts deletedAccounts;
+    private final ProUpdates proUpdates;
     private final JsonMapper json;
 
-    UserEventsConsumer(DeletedAccounts deletedAccounts, JsonMapper json) {
+    UserEventsConsumer(DeletedAccounts deletedAccounts, ProUpdates proUpdates, JsonMapper json) {
         this.deletedAccounts = deletedAccounts;
+        this.proUpdates = proUpdates;
         this.json = json;
     }
 
     @KafkaListener(topics = UserEvents.TOPIC)
     void onEvent(ConsumerRecord<String, String> record) {
         UserEventEnvelope<JsonNode> event = parse(record);
-        if (!UserEvents.DELETED.equals(event.type())) {
+        if (!UserEvents.DELETED.equals(event.type()) && !UserEvents.PRO_UPDATED.equals(event.type())) {
             return;
         }
         if (event.schemaVersion() != UserEvents.SCHEMA_VERSION) {
             throw new InvalidEventException("Unsupported schemaVersion " + event.schemaVersion() + " of event "
                     + event.eventId());
+        }
+        if (UserEvents.PRO_UPDATED.equals(event.type())) {
+            UserProUpdatedData data;
+            try {
+                data = event.data() == null ? null : json.treeToValue(event.data(), UserProUpdatedData.class);
+            } catch (JacksonException e) {
+                throw new InvalidEventException("Malformed data of event " + event.eventId() + ": "
+                        + e.getClass().getSimpleName());
+            }
+            proUpdates.apply(new UserEventEnvelope<>(event.eventId(), event.type(), event.schemaVersion(),
+                    event.occurredAt(), event.userId(), data));
+            return;
         }
         deletedAccounts.deleteListings(event.eventId(), event.userId());
     }

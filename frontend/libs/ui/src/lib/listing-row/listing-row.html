@@ -31,5 +31,14 @@
       <span aria-hidden="true"> · </span>
       <time [attr.datetime]="dateTime() ?? null">{{ dateLabel() }}</time>
     </p>
+    @if (sellerName() || verifiedLabel()) {
+    <p class="row__seller">
+      @if (sellerName()) {
+      <bdi class="row__seller-name">{{ sellerName() }}</bdi>
+      } @if (verifiedLabel()) {
+      <ui-pro-badge>{{ verifiedLabel() }}</ui-pro-badge>
+      }
+    </p>
+    }
   </div>
 </article>

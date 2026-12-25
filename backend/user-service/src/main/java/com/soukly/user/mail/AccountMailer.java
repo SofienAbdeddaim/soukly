@@ -59,6 +59,9 @@ class AccountMailer {
             case AccountMail.EmailChangeConfirmation c -> "email-change";
             case AccountMail.EmailChangeRequested r -> "email-change-requested";
             case AccountMail.AccountDeleted d -> "account-deleted";
+            case AccountMail.ProBadgeApproved a -> "pro-badge-approved";
+            case AccountMail.ProBadgeRefused r -> "pro-badge-refused";
+            case AccountMail.ProBadgeWithdrawn w -> "pro-badge-withdrawn";
         };
         try {
             Context context = context(mail);
@@ -119,6 +122,20 @@ class AccountMailer {
             }
             case AccountMail.AccountDeleted d ->
                 context.setVariable("purgeDays", String.valueOf(properties.accountPurgeAfter().toDays()));
+            case AccountMail.ProBadgeApproved a -> {
+                context.setVariable("businessName", a.businessName());
+                context.setVariable("shopUrl", properties.frontUrl("/" + lang + "/pro/" + a.slug()));
+            }
+            case AccountMail.ProBadgeRefused r -> {
+                context.setVariable("businessName", r.businessName());
+                context.setVariable("reason", r.reason());
+                context.setVariable("proUrl", properties.frontUrl("/" + lang + "/account/pro"));
+            }
+            case AccountMail.ProBadgeWithdrawn w -> {
+                context.setVariable("businessName", w.businessName());
+                context.setVariable("reason", w.reason());
+                context.setVariable("proUrl", properties.frontUrl("/" + lang + "/account/pro"));
+            }
         }
         return context;
     }

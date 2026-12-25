@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { LucideCamera, LucideImage } from '@lucide/angular';
+import { UiProBadge } from '../pro-badge/pro-badge';
 
 /**
  * Horizontal listing card of the mobile result lists (CATA-02): 4:3 photo at the start with its
@@ -9,7 +10,7 @@ import { LucideCamera, LucideImage } from '@lucide/angular';
  */
 @Component({
   selector: 'ui-listing-row',
-  imports: [LucideCamera, LucideImage],
+  imports: [LucideCamera, LucideImage, UiProBadge],
   templateUrl: './listing-row.html',
   styleUrl: './listing-row.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +28,10 @@ export class UiListingRow {
   /** Machine date for the `time` element (ISO 8601). */
   readonly dateTime = input<string>();
   readonly href = input<string>();
+  /** Business name of a pro seller (PRO-01), shown after the place; null for a private seller. */
+  readonly sellerName = input<string | null>(null);
+  /** Text of the "Verified pro" badge, for example "Pro vérifié"; no badge without it. */
+  readonly verifiedLabel = input<string | null>(null);
   readonly imageUrl = input<string | null>();
   readonly photoCount = input<number | null>(null);
   /** Accessible text of the photo count, for example "4 photos". */

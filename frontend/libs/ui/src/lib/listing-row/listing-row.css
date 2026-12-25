@@ -121,3 +121,22 @@
 .row__meta {
   margin-block-start: auto;
 }
+
+/* Pro seller (PRO-01): business name and "Verified pro" badge under the place */
+.row__seller {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.row__seller-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 100%;
+}
