@@ -38,7 +38,9 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
-    mem_limit: 128m
+    # Shared by dev and prod: one open connection costs memory, and a load test of 2026-12 reached about 240 MB
+    # with 1,500 clients at once. At 128m the edge would be killed under a traffic peak, taking both sites down.
+    mem_limit: 512m
 
 networks:
   # Outbound access for the ACME challenges and certificate downloads.

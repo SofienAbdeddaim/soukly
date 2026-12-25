@@ -172,6 +172,11 @@ services:
       # Pro profiles (PRO-01): published listings of a pro before a badge request, and public URL of their logos
       LISTING_SERVICE_URL: http://listing-service:8082
       PHOTO_PUBLIC_BASE_URL: ${PHOTO_PUBLIC_BASE_URL:?PHOTO_PUBLIC_BASE_URL is not set}
+      # Memory (load test of 2026-12): each password hash holds 16 MiB, and with the image's 75 % heap the JVM went
+      # past the container limit and was killed at about 20 logins per second. Half of the limit for the heap leaves
+      # room for the threads and native memory; fewer malloc arenas keep the native part small.
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+      MALLOC_ARENA_MAX: "2"
     volumes:
       # Keys generated on the VM by infra/vm/gen-jwt-keys.sh <env>.
       - ${JWT_SECRETS_DIR:?JWT_SECRETS_DIR is not set}:/run/secrets/jwt:ro
@@ -181,7 +186,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 60s
-    mem_limit: 640m
+    mem_limit: 768m
 
   listing-service:
     <<: *java-service

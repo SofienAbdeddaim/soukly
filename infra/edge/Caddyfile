@@ -11,6 +11,12 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
+		# No other site may show Soukly in a frame (clickjacking); X-Frame-Options for older browsers.
+		# base-uri and object-src close two XSS escalations; script sources are not restricted here.
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		X-Frame-Options DENY
+		# Browser features the site never uses. Sharing and the clipboard (listing pages) stay allowed.
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		-Server
 	}
 	log {

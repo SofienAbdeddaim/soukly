@@ -23,6 +23,7 @@ import com.soukly.common.error.ProblemDetails;
 import com.soukly.common.web.SouklyHeaders;
 import com.soukly.user.internal.UserNotFoundException;
 import com.soukly.user.password.InvalidResetTokenException;
+import com.soukly.user.password.PasswordHashingBusyException;
 import com.soukly.user.pro.ProException;
 import com.soukly.user.profile.EmailTakenException;
 import com.soukly.user.profile.InvalidEmailChangeTokenException;
@@ -122,6 +123,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     ProblemDetails.type("session-revoked"), HttpStatus.UNAUTHORIZED, "Session revoked",
                     "The session was closed. Please sign in again.", instance, requestId));
         };
+    }
+
+    /** Too many passwords checked at the same time: the client may try again in a moment. */
+    @ExceptionHandler
+    ResponseEntity<Object> passwordHashingBusy(PasswordHashingBusyException e, NativeWebRequest request) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "2")
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(ProblemDetails.forStatus(HttpStatus.SERVICE_UNAVAILABLE,
+                        "The service is busy. Please try again in a moment.", instance(request), requestId(request)));
     }
 
     @ExceptionHandler

@@ -203,16 +203,24 @@ class PhotoApiTests extends IntegrationTest {
     }
 
     @Test
-    void aFileLargerThanDeclaredAndThanTheMaximumIsRejected() throws Exception {
+    void theUploadUrlOnlyAcceptsTheDeclaredSize() throws Exception {
         String ticket = ticket("image/jpeg", 2 * MB);
         String photoId = JsonPath.read(ticket, "$.photoId");
-        assertThat(upload(ticket, TestImages.bytes(8 * MB))).isEqualTo(200);
+        // The length is part of the signature, so the browser never sends it as a header of the ticket
+        assertThat(URI.create(JsonPath.read(ticket, "$.uploadUrl")).getQuery()).contains("content-length");
+        assertThat(JsonPath.<Map<String, String>>read(ticket, "$.headers")).doesNotContainKey("Content-Length");
+
+        // Larger than declared and than the maximum: the bucket refuses it, nothing is stored
+        assertThat(refusedUpload(ticket, TestImages.bytes(8 * MB))).isTrue();
+        assertThat(exists(incoming(photoId))).isFalse();
+        // Smaller than declared: refused too
+        assertThat(refusedUpload(ticket, TestImages.bytes(MB))).isTrue();
+        assertThat(exists(incoming(photoId))).isFalse();
 
         complete(owner, photoId)
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("photo.too-large"));
+                .andExpect(jsonPath("$.code").value("photo.not-uploaded"));
         assertThat(photoStatus(photoId)).isEqualTo("REJECTED");
-        assertThat(exists(incoming(photoId))).isFalse();
     }
 
     @Test
@@ -407,6 +415,18 @@ class PhotoApiTests extends IntegrationTest {
                 .PUT(HttpRequest.BodyPublishers.ofByteArray(file));
         headers.forEach(request::header);
         return HTTP.send(request.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
+    }
+
+    /**
+     * Whether the bucket refuses the upload: {@code 403}, or the connection closed before the whole body was sent
+     * (the storage may answer as soon as it reads the headers).
+     */
+    private static boolean refusedUpload(String ticket, byte[] file) throws InterruptedException {
+        try {
+            return upload(ticket, file) == 403;
+        } catch (IOException e) {
+            return true;
+        }
     }
 
     /** Requests a JPEG upload and uploads {@code file}; returns the ticket. */

@@ -97,7 +97,7 @@ public class PhotoService {
         UUID photoId = UUID.randomUUID();
         repository.insertPending(photoId, listingId, sizeBytes, now());
         PhotoStorage.PresignedUpload upload = storage.presignUpload(PhotoKeys.incoming(listingId, photoId),
-                contentType, properties.uploadUrlTtl());
+                contentType, sizeBytes, properties.uploadUrlTtl());
         return new UploadTicket(photoId, upload.url(), upload.method(), upload.headers(), upload.expiresAt());
     }
 

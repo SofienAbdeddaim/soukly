@@ -1,5 +1,10 @@
 server:
   port: ${USER_SERVICE_PORT:8081}
+  # Every request thread costs a stack and native memory in a small container; password hashes are bounded anyway
+  # (soukly.user.password-hashing), so more threads would only queue (load test of 2026-12).
+  tomcat:
+    threads:
+      max: 50
 
 spring:
   application:
@@ -71,6 +76,12 @@ soukly:
     # Forgotten password (AUTH-04): validity of a reset link and links an account may receive per hour
     password-reset-token-ttl: ${PASSWORD_RESET_TOKEN_TTL:1h}
     password-resets-per-hour: ${PASSWORD_RESETS_PER_HOUR:3}
+    # Argon2 hashes (login, registration, password changes) running at the same time: each holds 16 MiB and a CPU.
+    # Beyond it a hash waits up to max-wait, then the request is answered 503 (load test of 2026-12: without a bound,
+    # about 20 logins per second were enough to get the 640 MB container killed).
+    password-hashing:
+      max-concurrent: ${PASSWORD_HASHING_MAX_CONCURRENT:4}
+      max-wait: 5s
     # Profile (AUTH-05): validity of the link that confirms a new address, and changes an account may ask per hour
     email-change-token-ttl: 24h
     email-changes-per-hour: 3
