@@ -22,6 +22,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import com.soukly.common.error.ProblemDetails;
 import com.soukly.common.web.SouklyHeaders;
 import com.soukly.listing.contact.ContactLimitReachedException;
+import com.soukly.listing.imports.ImportNotFoundException;
+import com.soukly.listing.imports.ImportRefusedException;
+import com.soukly.listing.imports.NotAProException;
+import com.soukly.listing.imports.RowLockedException;
 import com.soukly.listing.listing.AlreadyPublishedException;
 import com.soukly.listing.listing.CategoryLockedException;
 import com.soukly.listing.listing.ShareLockedException;
@@ -203,6 +207,37 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 instance(request), requestId(request));
         problem.setProperty(CODE, e.rejection().code());
         return problem(problem);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> notAPro(NotAProException e, NativeWebRequest request) {
+        return problem(ProblemDetails.create(ProblemDetails.type("not-a-pro"), HttpStatus.FORBIDDEN, "Not a pro",
+                "Imports are for pro sellers with an open shop.", instance(request), requestId(request)));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> importNotFound(ImportNotFoundException e, NativeWebRequest request) {
+        return problem(ProblemDetails.create(ProblemDetails.type("import-not-found"), HttpStatus.NOT_FOUND,
+                "Import not found", "You have no import or row with this id.", instance(request),
+                requestId(request)));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> importRefused(ImportRefusedException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("import-refused"), HttpStatus.BAD_REQUEST,
+                "Import refused", "The file or the photos cannot be imported.", instance(request),
+                requestId(request));
+        problem.setProperty(CODE, e.code());
+        if (e.value() != null) {
+            problem.setProperty("value", e.value());
+        }
+        return problem(problem);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> rowLocked(RowLockedException e, NativeWebRequest request) {
+        return problem(ProblemDetails.create(ProblemDetails.type("import-row-locked"), HttpStatus.CONFLICT,
+                "Row locked", "This row cannot change now.", instance(request), requestId(request)));
     }
 
     @ExceptionHandler

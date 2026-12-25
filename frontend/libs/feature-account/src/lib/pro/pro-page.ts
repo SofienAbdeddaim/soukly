@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideStore } from '@lucide/angular';
+import { LucideFileSpreadsheet, LucideStore } from '@lucide/angular';
 import { LocalePathPipe } from '@soukly/i18n';
 import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { AccountToasts } from '../shared/account-toasts';
@@ -23,6 +23,7 @@ import { ProForm } from './pro-form';
     TranslocoPipe,
     LocalePathPipe,
     LucideStore,
+    LucideFileSpreadsheet,
     UiAlert,
     UiButton,
     UiSkeleton,

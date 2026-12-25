@@ -1,0 +1,127 @@
+<app-page-header
+  titleId="imports-title"
+  [title]="'account.imports.title' | transloco"
+  back="/account/pro"
+  [backLabel]="'account.pro.title' | transloco"
+/>
+
+<section class="imports" aria-labelledby="imports-title" data-testid="imports-page">
+  @if (state() === 'not-pro') {
+  <ui-alert type="info" data-testid="imports-not-pro">
+    {{ 'account.imports.not-pro' | transloco }}
+    <a [routerLink]="'/account/pro' | localePath">{{ 'account.pro.title' | transloco }}</a>
+  </ui-alert>
+  } @else {
+  <ui-alert type="info" class="imports__phone-only" data-testid="imports-desktop-only">
+    {{ 'account.imports.desktop-only' | transloco }}
+  </ui-alert>
+
+  <form class="card imports__desktop-only" (submit)="send($event)" data-testid="imports-upload">
+    <h2 class="card__title">{{ 'account.imports.upload.title' | transloco }}</h2>
+    <p class="imports__muted">{{ 'account.imports.upload.intro' | transloco }}</p>
+    <div class="imports__templates">
+      <button
+        ui-button
+        variant="secondary"
+        type="button"
+        (click)="download('xlsx')"
+        data-testid="imports-template-xlsx"
+      >
+        <svg lucideDownload [size]="18" aria-hidden="true"></svg>
+        {{ 'account.imports.upload.template-xlsx' | transloco }}
+      </button>
+      <button
+        ui-button
+        variant="ghost"
+        type="button"
+        (click)="download('csv')"
+        data-testid="imports-template-csv"
+      >
+        {{ 'account.imports.upload.template-csv' | transloco }}
+      </button>
+    </div>
+    <div class="imports__files">
+      <label class="imports__drop">
+        <span class="imports__drop-title">{{ 'account.imports.upload.file' | transloco }}</span>
+        <span class="imports__muted">{{ 'account.imports.upload.file-hint' | transloco }}</span>
+        <input
+          type="file"
+          accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
+          (change)="chooseFile($event)"
+          data-testid="imports-file"
+        />
+        @if (file(); as chosen) {
+        <span class="imports__chosen" dir="auto">{{ chosen.name }}</span>
+        }
+      </label>
+      <label class="imports__drop">
+        <span class="imports__drop-title">{{ 'account.imports.upload.photos' | transloco }}</span>
+        <span class="imports__muted">{{ 'account.imports.upload.photos-hint' | transloco }}</span>
+        <input
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/heic,.heic,.heif,.zip,application/zip"
+          (change)="choosePhotos($event)"
+          data-testid="imports-photos"
+        />
+        @if (photos().length) {
+        <span class="imports__chosen">
+          {{ 'account.imports.upload.photos-count' | transloco: { count: photos().length } }}
+        </span>
+        }
+      </label>
+    </div>
+    @if (error(); as current) {
+    <ui-alert type="error" data-testid="imports-error">
+      {{ current.key | transloco: { value: current.value } }}
+    </ui-alert>
+    }
+    <div>
+      <button ui-button type="submit" [loading]="sending()" data-testid="imports-send">
+        <svg lucideUpload [size]="18" aria-hidden="true"></svg>
+        {{ 'account.imports.upload.send' | transloco }}
+      </button>
+    </div>
+  </form>
+
+  <section class="card" aria-labelledby="imports-history-title">
+    <h2 id="imports-history-title" class="card__title">
+      {{ 'account.imports.history.title' | transloco }}
+    </h2>
+    @switch (state()) { @case ('loading') {
+    <ui-skeleton blockSize="4rem" />
+    } @case ('error') {
+    <ui-alert type="error">
+      {{ 'account.imports.errors.load' | transloco }}
+      <button ui-button variant="ghost" type="button" (click)="load()">
+        {{ 'account.imports.retry' | transloco }}
+      </button>
+    </ui-alert>
+    } @default { @if (items().length === 0) {
+    <p class="imports__muted" data-testid="imports-empty">
+      {{ 'account.imports.history.empty' | transloco }}
+    </p>
+    } @else {
+    <ul class="imports__history" data-testid="imports-history">
+      @for (item of items(); track item.id) {
+      <li class="imports__item">
+        <a class="imports__item-link" [routerLink]="'/account/imports/' + item.id | localePath">
+          <span class="imports__item-title">{{ item.date }} · <bdi>{{ item.fileName }}</bdi></span>
+          <span class="imports__muted">
+            {{ 'account.imports.history.counts' | transloco: { rows: item.rowCount, drafts:
+            item.publishable, published: item.publishedCount, errors: item.errorCount, updated:
+            item.updatedCount } }}
+          </span>
+        </a>
+        @if (item.publishable > 0) {
+        <a ui-button [routerLink]="'/account/imports/' + item.id | localePath">
+          {{ 'account.imports.publish.button' | transloco: { count: item.publishable } }}
+        </a>
+        }
+      </li>
+      }
+    </ul>
+    } } }
+  </section>
+  }
+</section>

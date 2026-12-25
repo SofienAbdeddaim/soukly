@@ -138,6 +138,11 @@ soukly:
       max-age: 48h
     # Publication of the listings on the Facebook Pages (SOC-04)
     posts:
+      # Posts of one seller spread on each network (PRO-02): a pro publishing a whole import does not post it at once.
+      # Instagram also allows 50 posts per account per 24 hours through the API (content_publishing_limit), read by
+      # the Instagram publisher; Meta documents no post count for Pages, only call budgets
+      pacing:
+        per-seller: 2m
       # What the seller can do on "My listings" (SOC-06): "Try again" per post, and the age of the posts blocked by a
       # connection problem that are offered again after a reconnection
       follow-up:

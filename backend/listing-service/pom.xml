@@ -59,6 +59,17 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Bulk import of a pro's stock (PRO-02): XLSX read as a stream, CSV read strictly, template written -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>${commons-csv.version}</version>
+        </dependency>
         <!-- Listing events (ANN-03): producer of the outbox relay, version managed by the Spring Boot BOM -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

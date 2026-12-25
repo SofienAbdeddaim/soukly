@@ -67,6 +67,9 @@ public abstract class IntegrationTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         registry.add("soukly.social.jwt.jwk-set-uri", TestJwks::uri);
+        // The spacing of a seller's posts (PRO-02) has its own test, PostPacingTests: the other tests publish
+        // several listings of one seller in a row
+        registry.add("soukly.social.posts.pacing.per-seller", () -> "0s");
         registry.add("spring.kafka.bootstrap-servers", TestRedpanda::bootstrapServers);
         registry.add("soukly.social.token-encryption.key", () -> ENCRYPTION_KEY);
         registry.add("soukly.social.facebook.app-id", () -> TestGraph.APP_ID);

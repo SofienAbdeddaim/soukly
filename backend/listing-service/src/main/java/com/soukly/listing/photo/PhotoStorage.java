@@ -95,6 +95,11 @@ class PhotoStorage {
                 RequestBody.fromFile(file));
     }
 
+    /** An original written by the service itself (imported photos, PRO-02), where the browser would upload it. */
+    void uploadOriginal(String key, Path file, String contentType) {
+        s3.putObject(put -> put.bucket(bucket).key(key).contentType(contentType), RequestBody.fromFile(file));
+    }
+
     /** Deleting a key that does not exist is not an error. */
     void delete(Collection<String> keys) {
         List<ObjectIdentifier> ids = keys.stream().map(key -> ObjectIdentifier.builder().key(key).build()).toList();
