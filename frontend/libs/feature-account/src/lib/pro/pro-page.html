@@ -29,6 +29,14 @@
     <svg lucideStore [size]="18" aria-hidden="true"></svg>
     {{ 'account.pro.see-shop' | transloco }}
   </a>
+  <a
+    class="pro__shop-link"
+    [routerLink]="'/account/imports' | localePath"
+    data-testid="pro-imports-link"
+  >
+    <svg lucideFileSpreadsheet [size]="18" aria-hidden="true"></svg>
+    {{ 'account.imports.title' | transloco }}
+  </a>
   } @else {
   <p class="pro__intro">{{ 'account.pro.intro' | transloco }}</p>
   @if (invited()) {

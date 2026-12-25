@@ -73,7 +73,7 @@ jobs:
           images='[
             {"image":"gateway","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=gateway\nSERVICE_PORT=8080"},
             {"image":"user-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=user-service\nSERVICE_PORT=8081"},
-            {"image":"listing-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=listing-service\nSERVICE_PORT=8082\nEXTRA_PACKAGES=libvips-tools"},
+            {"image":"listing-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=listing-service\nSERVICE_PORT=8082\nEXTRA_PACKAGES=libvips-tools libheif-plugin-libde265"},
             {"image":"social-publisher","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=social-publisher\nSERVICE_PORT=8083\nEXTRA_PACKAGES=libvips-tools"},
             {"image":"messaging-service","context":"backend","file":"backend/Dockerfile","build_args":"SERVICE=messaging-service\nSERVICE_PORT=8084"},
             {"image":"frontend","context":"frontend","file":"frontend/Dockerfile","build_args":""}

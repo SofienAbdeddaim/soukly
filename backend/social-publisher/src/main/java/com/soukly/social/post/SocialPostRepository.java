@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -31,13 +32,20 @@ class SocialPostRepository {
     private final Clock clock;
     private final PostChannel channel;
     private final String table;
+    private final Duration perSeller;
 
     SocialPostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock, PostChannel channel) {
+        this(jdbc, json, clock, channel, Duration.ZERO);
+    }
+
+    /** @param perSeller at least this delay between two posts of the same seller on a network (PRO-02) */
+    SocialPostRepository(JdbcTemplate jdbc, JsonMapper json, Clock clock, PostChannel channel, Duration perSeller) {
         this.jdbc = jdbc;
         this.json = json;
         this.clock = clock;
         this.channel = channel;
         this.table = channel.table();
+        this.perSeller = perSeller;
     }
 
     PostChannel channel() {
@@ -45,20 +53,42 @@ class SocialPostRepository {
     }
 
     /**
-     * Records the post of a listing on a network, {@code PENDING} and due now, or {@code SKIPPED} with its reason.
+     * Records the post of a listing on a network, {@code PENDING}, or {@code SKIPPED} with its reason. A pending post
+     * is due now, or {@code perSeller} after the latest post of the same seller on this network that is pending or
+     * was published within that delay (PRO-02: the listings of an import published together go out one by one).
      *
      * @return {@code false} when the listing has a row for this network already: nothing changes
      */
     boolean create(UUID listingId, UUID userId, Network network, PostContent content, PostStatus status,
             String reason, String requestId) {
         Timestamp now = Timestamp.from(clock.instant());
+        Timestamp due = status == PostStatus.PENDING ? dueAt(userId, network, now) : null;
         return jdbc.update("""
                 INSERT INTO %s (id, listing_id, user_id, network, status, content, last_error_code,
                     next_attempt_at, request_id, created_at, updated_at)
                 VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?, ?)
                 ON CONFLICT (listing_id, network) DO NOTHING
                 """.formatted(table), UUID.randomUUID(), listingId, userId, network.name(), status.name(),
-                json.writeValueAsString(content), reason, status == PostStatus.PENDING ? now : null, requestId, now, now) == 1;
+                json.writeValueAsString(content), reason, due, requestId, now, now) == 1;
+    }
+
+    private Timestamp dueAt(UUID userId, Network network, Timestamp now) {
+        if (perSeller.isZero() || perSeller.isNegative()) {
+            return now;
+        }
+        // The seller's posts on this network are counted one after the other: two consumers of the same seller
+        // wait for each other until the end of the transaction
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtext(?))", userId + "/" + network + "/" + table);
+        Timestamp latest = jdbc.queryForObject("""
+                SELECT max(COALESCE(next_attempt_at, published_at)) FROM %s
+                WHERE user_id = ? AND network = ? AND (status = 'PENDING' OR published_at > ?)
+                """.formatted(table), Timestamp.class, userId, network.name(),
+                Timestamp.from(now.toInstant().minus(perSeller)));
+        if (latest == null) {
+            return now;
+        }
+        Instant next = latest.toInstant().plus(perSeller);
+        return next.isAfter(now.toInstant()) ? Timestamp.from(next) : now;
     }
 
     /**

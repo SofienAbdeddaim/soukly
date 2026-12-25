@@ -39,7 +39,7 @@ class ListingViews {
     }
 
     /** Required fields still empty, in the order of the form. */
-    private static List<String> missingFields(ListingContent content, List<Attribute> definitions,
+    static List<String> missingFields(ListingContent content, List<Attribute> definitions,
             boolean noPhoto) {
         List<String> missing = new ArrayList<>();
         if (definitions == null) {
