@@ -15,12 +15,16 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -204,9 +208,25 @@ class ImportApiTests extends IntegrationTest {
         String done = ready(JsonPath.read(upload(xlsx(List.of(line("P-1", "Table de nuit", "120", evil))),
                 zip("photos.zip", List.of(new Entry("../../../../" + evil, jpeg(800, 600))))), "$.summary.id"));
         assertThat(JsonPath.<Integer>read(done, "$.summary.createdCount")).isEqualTo(1);
-        try (var files = Files.walk(properties.workDirectory().getParent(), 4)) {
-            assertThat(files.map(Path::getFileName).map(Path::toString)).doesNotContain(evil);
-        }
+        assertThat(namesUnder(properties.workDirectory().getParent(), 4)).doesNotContain(evil);
+    }
+
+    /** File names up to {@code depth} levels below {@code root}, skipping what this user may not read (CI runners). */
+    private static List<String> namesUnder(Path root, int depth) throws IOException {
+        List<String> names = new ArrayList<>();
+        Files.walkFileTree(root, Set.of(), depth, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                names.add(file.getFileName().toString());
+                return FileVisitResult.CONTINUE;
+            }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path file, IOException failure) {
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        return names;
     }
 
     @Test
