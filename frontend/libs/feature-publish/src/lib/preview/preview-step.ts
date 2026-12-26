@@ -13,7 +13,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideArrowLeft, LucideSend } from '@lucide/angular';
+import { LucideArrowLeft, LucideSend, UiAlert, UiButton } from '@soukly/ui';
 import { problemCode } from '@soukly/auth';
 import { formatPrice, LocalePathPipe, LocaleService } from '@soukly/i18n';
 import {
@@ -27,7 +27,6 @@ import {
   ListingsApi,
   ReferentialsApi,
 } from '@soukly/listing-data';
-import { UiAlert, UiButton } from '@soukly/ui';
 import { DraftStore } from '../draft/draft-store';
 import { SaveStatus } from '../layout/save-status/save-status';
 import { StepLayout } from '../layout/step-layout/step-layout';

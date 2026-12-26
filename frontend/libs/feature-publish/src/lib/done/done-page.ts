@@ -8,9 +8,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCircleCheck } from '@lucide/angular';
+import { LucideCircleCheck, UiButton } from '@soukly/ui';
 import { LocalePathPipe } from '@soukly/i18n';
-import { UiButton } from '@soukly/ui';
 import { PushInvite } from './push-invite';
 
 /**

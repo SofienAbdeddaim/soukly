@@ -31,18 +31,29 @@ function toDate(value: DateInput): Date {
   return value instanceof Date ? value : new Date(value);
 }
 
+/**
+ * French groups thousands with a narrow no-break space (U+202F), which Rubik and Lalezar draw so
+ * thin that "1 000 DT" reads "1000 DT" on a phone: a plain no-break space (U+00A0) instead, still
+ * never broken across lines.
+ */
+function visibleSpaces(text: string): string {
+  return text.replace(/\u202f/gu, '\u00a0');
+}
+
 /** Price in whole dinars (TND, no millimes), never shown with decimals. */
 export function formatPrice(dinars: number, locale: string): string {
-  return cached(
-    `price|${locale}`,
-    () =>
-      new Intl.NumberFormat(withLatinDigits(locale), {
-        style: 'currency',
-        currency: 'TND',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }),
-  ).format(dinars);
+  return visibleSpaces(
+    cached(
+      `price|${locale}`,
+      () =>
+        new Intl.NumberFormat(withLatinDigits(locale), {
+          style: 'currency',
+          currency: 'TND',
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 0,
+        }),
+    ).format(dinars),
+  );
 }
 
 /** Symbol of the dinar in the language, for a price field: "DT", "د.ت.", "TND". */
@@ -62,10 +73,12 @@ export function currencySymbol(locale: string): string {
 
 /** Whole number with the thousands separators of the language: "32 000", "32.000", "32,000". */
 export function formatNumber(value: number, locale: string): string {
-  return cached(
-    `number|${locale}`,
-    () => new Intl.NumberFormat(withLatinDigits(locale), { maximumFractionDigits: 0 }),
-  ).format(value);
+  return visibleSpaces(
+    cached(
+      `number|${locale}`,
+      () => new Intl.NumberFormat(withLatinDigits(locale), { maximumFractionDigits: 0 }),
+    ).format(value),
+  );
 }
 
 /** Date with `dateStyle: 'medium'`: "12 oct. 2026", "12/10/2026", "Oct 12, 2026". */

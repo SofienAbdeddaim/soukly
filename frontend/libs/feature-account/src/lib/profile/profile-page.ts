@@ -9,10 +9,12 @@ import {
   LucideLogOut,
   LucideShare2,
   LucideStore,
-} from '@lucide/angular';
+  UiAlert,
+  UiButton,
+  UiSkeleton,
+} from '@soukly/ui';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
 import { Profile, ProfileApi } from './profile-api';
 import { ProfileIdentity } from './profile-identity';

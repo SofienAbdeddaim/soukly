@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideX } from '@lucide/angular';
+import { LucideX } from '@soukly/ui';
 import { formatNumber, formatPrice, LocaleService } from '@soukly/i18n';
 import { AttributeDefinition, formatInteger, labelOf, withoutUnit } from '@soukly/listing-data';
 import { ActiveFilter } from '../../search/search-criteria';

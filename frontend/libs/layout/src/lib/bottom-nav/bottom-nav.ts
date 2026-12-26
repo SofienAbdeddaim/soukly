@@ -1,13 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import {
-  LucideHouse,
-  LucideMessageCircle,
-  LucidePlus,
-  LucideSearch,
-  LucideUser,
-} from '@lucide/angular';
+import { LucideHouse, LucideMessageCircle, LucidePlus, LucideSearch, LucideUser } from '@soukly/ui';
 import { LocalePathPipe } from '@soukly/i18n';
 import { UnreadConversations } from '@soukly/messaging-data';
 import { UnreadBadge } from '../messages-link/unread-badge';

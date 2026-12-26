@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import {
+  LucideEye,
+  LucideEyeOff,
   UiCheckbox,
   UiCheckboxControl,
   UiField,

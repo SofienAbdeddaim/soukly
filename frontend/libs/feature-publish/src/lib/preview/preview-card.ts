@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideImage, LucideMapPin, LucidePencil } from '@lucide/angular';
+import { LucideImage, LucideMapPin, LucidePencil, UiBadge } from '@soukly/ui';
 import { Listing } from '@soukly/listing-data';
-import { UiBadge } from '@soukly/ui';
 
 /** A specific field of the listing, ready to show. */
 export interface AttributeLine {

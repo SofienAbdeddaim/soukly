@@ -10,7 +10,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideChevronDown, LucideGlobe } from '@lucide/angular';
+import { LucideChevronDown, LucideGlobe } from '@soukly/ui';
 import {
   Lang,
   LANG_NAMES,

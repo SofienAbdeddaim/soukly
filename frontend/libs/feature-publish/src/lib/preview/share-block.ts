@@ -11,11 +11,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideShare2 } from '@lucide/angular';
+import { LucideShare2, UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { LocalePathPipe, LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { Listing, ShareNetwork } from '@soukly/listing-data';
 import { Caption, SocialApi, SocialConnection } from '@soukly/social-data';
-import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { DraftStore } from '../draft/draft-store';
 
 const NETWORK_ORDER: ShareNetwork[] = ['FACEBOOK', 'INSTAGRAM'];

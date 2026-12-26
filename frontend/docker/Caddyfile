@@ -12,6 +12,13 @@
 #   /.well-known/assetlinks.json, /.well-known/apple-app-site-association
 #                             association files of the mobile app (MOB-05), written at startup by
 #                             write-well-known.sh (/srv/runtime/.well-known); 404 when not configured
+#   /<lang>/listings/<id>, /r/<ref>
+#                             the shell's index.html with the title, description and link preview
+#                             tags of the listing (share/meta.html), for Facebook, WhatsApp and the
+#                             search engines, which never run the application
+#   /robots.txt               written at startup by entrypoint.sh (/srv/runtime/share)
+#   /sitemap.xml              home, legal and listing pages (share/sitemap.xml)
+#   /__share/listings...      read only by the two templates above: public GET calls of the API
 {
 	admin off
 	auto_https off
@@ -77,6 +84,63 @@
 		file_server
 	}
 
+	# Link previews and search engines. The templates read the public API through /__share/, proxied
+	# to the gateway on the stack's internal network (API_UPSTREAM). The template delimiters are
+	# [[ ]] so that nothing in index.html is ever read as a template.
+	@listing_page path_regexp ^/(fr|ar|en)/listings/[0-9a-fA-F-]{36}$|^/r/[A-Za-z0-9]{4,16}$
+	handle @listing_page {
+		root * /srv/runtime/share
+		rewrite * /listing.html
+		templates {
+			between [[ ]]
+		}
+		file_server
+	}
+
+	handle /sitemap.xml {
+		root * /srv/runtime/share
+		header Content-Type "application/xml; charset=utf-8"
+		templates {
+			mime application/xml
+			between [[ ]]
+		}
+		file_server
+	}
+
+	handle /robots.txt {
+		root * /srv/runtime/share
+		file_server
+	}
+
+	# Only these three reads of the public API (a listing, a short reference, the search), only GET,
+	# only from a template (Caddy marks its own sub-requests with Caddy-Templates-Include). Whatever
+	# goes wrong (404 of a listing gone, gateway down or slow), the answer is an empty 200: the page
+	# keeps its plain title.
+	@share_api {
+		method GET
+		header Caddy-Templates-Include *
+		path_regexp share_api ^/__share/(listings|listings/[0-9a-fA-F-]{36}|listings/by-ref/[A-Za-z0-9]{4,16})$
+	}
+	handle @share_api {
+		rewrite * /api/{re.share_api.1}?{query}
+		reverse_proxy {$API_UPSTREAM:gateway:8080} {
+			header_up -Cookie
+			header_up -Authorization
+			header_up Accept "application/json"
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 3s
+			}
+			@failed status 3xx 4xx 5xx
+			handle_response @failed {
+				respond 200
+			}
+		}
+	}
+	handle /__share/* {
+		error 404
+	}
+
 	@remotes path /remotes /remotes/*
 	handle @remotes {
 		root * /srv
@@ -95,9 +159,19 @@
 		file_server
 	}
 
-	# Errors are never cached, even for a path that looks hashed.
+	# Errors are never cached, even for a path that looks hashed. A read of the API by a template
+	# that failed (gateway down, too slow) answers empty instead, so the page is still served.
 	handle_errors {
 		header Cache-Control "no-store"
-		respond "{err.status_code} {err.status_text}"
+		@share_api_failed {
+			header Caddy-Templates-Include *
+			expression {http.request.orig_uri.path}.startsWith('/__share/listings')
+		}
+		handle @share_api_failed {
+			respond 200
+		}
+		handle {
+			respond "{err.status_code} {err.status_text}"
+		}
 	}
 }

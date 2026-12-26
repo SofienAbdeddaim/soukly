@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideMail } from '@lucide/angular';
+import { LucideMail } from '@soukly/ui';
 import { LocalePathPipe } from '@soukly/i18n';
 import { navigationEmail } from '../shared/navigation-email';
 import { ResendEmail } from '../shared/resend-email';

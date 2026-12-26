@@ -10,11 +10,13 @@ import {
   LucidePencil,
   LucideShare2,
   LucideTrash,
-} from '@lucide/angular';
+  UiBadge,
+  UiButton,
+  UiSkeleton,
+} from '@soukly/ui';
 import { formatNumber, LocalDatePipe, LocaleService, PricePipe } from '@soukly/i18n';
 import { OwnListingCard } from '@soukly/listing-data';
 import { PostStatusView, SocialNetwork } from '@soukly/social-data';
-import { UiBadge, UiButton, UiSkeleton } from '@soukly/ui';
 import { pluralKey } from '../shared/plural';
 import { badgeOf, primaryActionOf } from './own-listing-state';
 import { SocialPostBadges } from './social-post-badges';

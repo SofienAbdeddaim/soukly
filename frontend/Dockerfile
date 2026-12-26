@@ -50,6 +50,8 @@ COPY --from=build /out/shell /srv/shell
 COPY --from=build /out/remotes /srv/remotes
 # Legal pages (LEG-01), with the contact address placeholder: entrypoint.sh copies them to /srv/runtime
 COPY --from=build /out/legal /srv/legal
+# Templates of the link previews and of the sitemap; entrypoint.sh copies them to /srv/runtime/share
+COPY docker/share /srv/share
 COPY docker/Caddyfile /etc/caddy/Caddyfile
 RUN caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 COPY --chmod=0755 docker/entrypoint.sh docker/write-well-known.sh /usr/local/bin/

@@ -78,6 +78,15 @@ describe('InstallBanner', () => {
     expect(account.element.querySelector('[data-testid="install-banner"]')).toBeNull();
   });
 
+  it('never covers the contact bar of a listing page, but shows on the results', async () => {
+    const listing = await setup('/ar/listings/7c0e0d6e-1f43-4c2b-9a51-2f6c1b8a9d10', 'ios');
+    expect(listing.element.querySelector('[data-testid="install-banner"]')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const results = await setup('/fr/search?q=velo', 'ios');
+    expect(results.element.querySelector('[data-testid="install-banner"]')).not.toBeNull();
+  });
+
   it('shows nothing when there is nothing to offer', async () => {
     const { element } = await setup('/fr', null);
 

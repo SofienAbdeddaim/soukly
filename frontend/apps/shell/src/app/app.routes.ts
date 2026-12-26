@@ -1,5 +1,5 @@
 import { Routes, UrlMatchResult, UrlSegment } from '@angular/router';
-import { withLangPrefix } from '@soukly/i18n';
+import { withLangPrefix, translatedTitle } from '@soukly/i18n';
 import { NotFound, entryRoutes } from '@soukly/layout';
 import { loadRemoteRoutes } from './federation/load-remote-routes';
 
@@ -20,7 +20,7 @@ export function createShellRoutes(): Routes {
       { matcher: catalogPaths, loadChildren: loadRemoteRoutes('mfe-catalog') },
       { path: 'account', loadChildren: loadRemoteRoutes('mfe-account') },
       { path: 'publish', loadChildren: loadRemoteRoutes('mfe-publish') },
-      { path: '**', component: NotFound },
+      { path: '**', component: NotFound, title: translatedTitle('errors.not-found.title') },
     ]),
   ];
 }

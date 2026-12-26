@@ -1,14 +1,13 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideShieldCheck, LucideX } from '@lucide/angular';
+import { LucideShieldCheck, LucideX, UiAlert, UiButton } from '@soukly/ui';
 import {
   ConversationsApi,
   MESSAGE_MAX_LENGTH,
   SendError,
   sendErrorOf,
 } from '@soukly/messaging-data';
-import { UiAlert, UiButton } from '@soukly/ui';
 
 /** The quick questions of the sheet, in their order (keys under `catalog.write.quick`). */
 export const QUICK_QUESTIONS = ['available', 'negotiable', 'meet'] as const;

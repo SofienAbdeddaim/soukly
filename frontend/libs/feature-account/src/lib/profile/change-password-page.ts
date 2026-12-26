@@ -10,9 +10,16 @@ import {
 import { FormField, form, required, submit, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
+import {
+  LucideEye,
+  LucideEyeOff,
+  UiAlert,
+  UiButton,
+  UiField,
+  UiFieldControl,
+  UiFieldSuffix,
+} from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiField, UiFieldControl, UiFieldSuffix } from '@soukly/ui';
 import { AccountToasts } from '../shared/account-toasts';
 import { apiFieldErrors, generalErrorKey } from '../shared/api-errors';
 import { PageHeader } from '../shared/page-header';

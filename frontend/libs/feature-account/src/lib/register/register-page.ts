@@ -18,10 +18,9 @@ import {
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
-import { problemCode, problemFieldErrors } from '@soukly/auth';
-import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import {
+  LucideEye,
+  LucideEyeOff,
   UiAlert,
   UiButton,
   UiCheckbox,
@@ -31,6 +30,8 @@ import {
   UiFieldPrefix,
   UiFieldSuffix,
 } from '@soukly/ui';
+import { problemCode, problemFieldErrors } from '@soukly/auth';
+import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { AccountApi } from '../shared/account-api';
 import { RegistrationDrafts } from '../shared/registration-draft';
 import {

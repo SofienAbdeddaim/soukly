@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideBell, LucideCalendar } from '@lucide/angular';
+import { LucideBell, LucideCalendar } from '@soukly/ui';
 
 /** How long the listing stays online and when its owner is reminded, before publishing. */
 @Component({

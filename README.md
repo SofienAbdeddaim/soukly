@@ -96,6 +96,17 @@ review, then the prod host):
 
 After each production deployment, these 3 addresses must answer `200`.
 
+### Link previews and search engines
+
+Facebook, WhatsApp, Messenger and most search engines read the HTML without running the application. The Caddy of
+the front-end image therefore serves `/{lang}/listings/{id}` and `/r/{ref}` with the title, description, canonical
+address and `og:*` tags of the listing (cover photo included), from the template `frontend/docker/share/meta.html`.
+It also serves `/sitemap.xml` (home, legal and listing pages in the 3 languages, `frontend/docker/share/sitemap.xml`)
+and a `/robots.txt` written at startup that points to it. The templates read the public API through the gateway on
+the stack's internal network (`API_UPSTREAM` of the front-end container, default `gateway:8080`); when it fails, the
+page is served with its plain title and the application starts as usual. Check a preview after a deployment with the
+[Meta sharing debugger](https://developers.facebook.com/tools/debug/) on a listing address.
+
 ### Running the shell with its remotes
 
 Native Federation loads the remotes at runtime. Start the four dev servers, each in its own terminal, then open http://localhost:4200 (redirected to `/fr`, `/ar` or `/en`, see [Languages](frontend/libs/i18n/README.md)):

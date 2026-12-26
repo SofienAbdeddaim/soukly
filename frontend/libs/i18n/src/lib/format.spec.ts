@@ -23,6 +23,11 @@ describe('formats', () => {
       expect(plain(formatPrice(1250, 'en-TN'))).toBe('TND 1,250');
     });
 
+    it('separates the French thousands with a space that every font draws', () => {
+      expect(formatPrice(1000, 'fr-TN')).toBe('1\u00a0000\u00a0DT');
+      expect(formatNumber(32000, 'fr-TN')).toBe('32\u00a0000');
+    });
+
     it('never shows millimes', () => {
       expect(plain(formatPrice(180, 'fr-TN'))).toBe('180 DT');
       expect(plain(formatPrice(0, 'en-TN'))).toBe('TND 0');

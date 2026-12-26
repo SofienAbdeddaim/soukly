@@ -26,7 +26,10 @@ import {
   LucideFlag,
   LucideSendHorizontal,
   LucideShieldCheck,
-} from '@lucide/angular';
+  UiAlert,
+  UiButton,
+  UiSkeleton,
+} from '@soukly/ui';
 import { formatPrice, formatTime, LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -40,7 +43,6 @@ import {
   sendErrorOf,
   UnreadConversations,
 } from '@soukly/messaging-data';
-import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { AccountToasts } from '../shared/account-toasts';
 import { InboxStore } from './inbox-store';
 import { byDay } from './message-dates';

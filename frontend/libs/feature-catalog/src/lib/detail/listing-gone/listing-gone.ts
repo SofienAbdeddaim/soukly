@@ -9,10 +9,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCalendarX2 } from '@lucide/angular';
+import { LucideCalendarX2, UiButton } from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
 import { SearchApi, SearchCard } from '@soukly/listing-data';
-import { UiButton } from '@soukly/ui';
 import { firstValueFrom } from 'rxjs';
 import {
   criteriaCommands,

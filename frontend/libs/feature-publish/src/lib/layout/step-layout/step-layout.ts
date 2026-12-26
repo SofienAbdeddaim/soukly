@@ -11,9 +11,8 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideArrowLeft } from '@lucide/angular';
+import { LucideArrowLeft, UiAlert, UiButton, UiProgress } from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiProgress } from '@soukly/ui';
 import { DraftStore } from '../../draft/draft-store';
 import { SaveStatus } from '../save-status/save-status';
 import {

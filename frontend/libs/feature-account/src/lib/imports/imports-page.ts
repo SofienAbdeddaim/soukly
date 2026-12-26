@@ -10,9 +10,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideDownload, LucideUpload } from '@lucide/angular';
+import { LucideDownload, LucideUpload, UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
 import { ImportApi, ImportSummary } from './import-api';
 import { refusal, saveBlob } from './import-errors';

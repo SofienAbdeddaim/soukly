@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCheck, LucideCloudOff } from '@lucide/angular';
+import { LucideCheck, LucideCloudOff } from '@soukly/ui';
 import { DraftStore } from '../../draft/draft-store';
 
 /**

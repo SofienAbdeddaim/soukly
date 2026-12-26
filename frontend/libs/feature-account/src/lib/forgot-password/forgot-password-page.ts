@@ -11,9 +11,8 @@ import {
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideKeyRound } from '@lucide/angular';
+import { LucideKeyRound, UiAlert, UiButton, UiField, UiFieldControl } from '@soukly/ui';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiField, UiFieldControl } from '@soukly/ui';
 import { AccountApi } from '../shared/account-api';
 import { navigationEmail } from '../shared/navigation-email';
 import { codeError, errorKey, isEmailFormat } from '../shared/validation';

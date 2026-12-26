@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { LucideArrowRight, LucideCamera } from '@lucide/angular';
-import { UiButton } from '@soukly/ui';
+import { LucideArrowRight, LucideCamera, UiButton } from '@soukly/ui';
 import { ShowcaseLocale } from '../../core/showcase-locale';
 import { ShowcaseSection } from '../../layout/showcase-section/showcase-section';
 

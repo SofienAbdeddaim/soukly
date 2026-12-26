@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideImage } from '@lucide/angular';
+import { LucideImage } from '@soukly/ui';
 import { ListingPhoto } from '@soukly/listing-data';
 
 /**
