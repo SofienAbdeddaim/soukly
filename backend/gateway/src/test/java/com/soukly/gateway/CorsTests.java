@@ -41,6 +41,23 @@ class CorsTests extends GatewayIntegrationTest {
                         headers -> assertThat(headers).containsIgnoringCase("X-Soukly-Client"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "https://localhost", "capacitor://localhost" })
+    void preflightOfAListingUpdateFromTheMobileAppAllowsIfMatch(String origin) {
+        client.options().uri("/api/listings/00000000-0000-0000-0000-000000000001")
+                .header(HttpHeaders.ORIGIN, origin)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "PATCH")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS,
+                        "Authorization, Content-Type, Accept-Language, If-Match, X-Soukly-Client")
+                .exchange()
+                .expectStatus().isOk()
+                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin)
+                .expectHeader().value(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS,
+                        methods -> assertThat(methods).contains("PATCH"))
+                .expectHeader().value(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS,
+                        headers -> assertThat(headers).containsIgnoringCase("If-Match"));
+    }
+
     @Test
     void preflightFromAnotherOriginGetsNoAllowOrigin() {
         client.options().uri("/api/listings")
@@ -51,12 +68,13 @@ class CorsTests extends GatewayIntegrationTest {
     }
 
     @Test
-    void simpleRequestExposesTheRequestId() {
+    void simpleRequestExposesTheRequestIdAndRetryAfter() {
         client.get().uri("/api/listings")
                 .header(HttpHeaders.ORIGIN, "http://localhost:4200")
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:4200")
-                .expectHeader().valueEquals(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS, "X-Request-Id");
+                .expectHeader().value(HttpHeaders.ACCESS_CONTROL_EXPOSE_HEADERS,
+                        headers -> assertThat(headers).contains("X-Request-Id").contains("Retry-After"));
     }
 }
