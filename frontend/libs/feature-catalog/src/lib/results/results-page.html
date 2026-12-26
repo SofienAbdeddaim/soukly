@@ -81,7 +81,11 @@
         | transloco: { category: categoryLabel() ?? '', place: placeLabel() ?? '' } }} }
       </p>
 
-      @if (store.status() === 'error' && store.items().length) {
+      @if (store.approximate() && store.items().length && store.status() === 'ready') {
+      <p class="results__approximate" data-testid="results-approximate">
+        {{ 'catalog.results.approximate' | transloco }}
+      </p>
+      } @if (store.status() === 'error' && store.items().length) {
       <ui-alert type="error">
         {{ 'catalog.errors.network' | transloco }}
         <button

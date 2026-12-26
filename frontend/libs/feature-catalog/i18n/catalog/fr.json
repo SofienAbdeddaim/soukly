@@ -84,6 +84,7 @@
       "other": "{{count}} annonces"
     },
     "query": "« {{q}} »",
+    "approximate": "Aucune annonce ne contient tous ces mots : voici les plus proches.",
     "in-category-place": "en {{category}}, {{place}}",
     "in-category": "en {{category}}, dans toute la Tunisie",
     "in-place": "à {{place}}",

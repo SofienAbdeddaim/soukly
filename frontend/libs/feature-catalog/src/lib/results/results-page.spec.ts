@@ -93,6 +93,16 @@ describe('ResultsPage', () => {
     expect(api.last().params['attr.fuel']).toBeUndefined();
   });
 
+  it('says when the results only hold some of the words', async () => {
+    const { harness, element } = await open('/fr/search?q=peugeot%20rouge');
+    api.respond({ items: [card(1)], total: 1, approximate: true });
+    harness.detectChanges();
+
+    expect(text(element.querySelector('[data-testid="results-approximate"]'))).toBe(
+      'Aucune annonce ne contient tous ces mots : voici les plus proches.',
+    );
+  });
+
   it('suggests removing the price filter when nothing matches', async () => {
     const { harness, element } = await open('/fr/search?priceMax=10');
     api.respond({ items: [], total: 0 });

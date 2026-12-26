@@ -18,6 +18,7 @@ export interface SearchSnapshot {
   items: SearchCard[];
   total: number | null;
   nextCursor: string | null;
+  approximate?: boolean;
 }
 
 type Command =
@@ -45,6 +46,8 @@ export class SearchStore {
   /** Every matching listing; given by the first page only. */
   readonly total = signal<number | null>(null);
   readonly nextCursor = signal<string | null>(null);
+  /** No listing holds every word of the query: the results are the closest ones. */
+  readonly approximate = signal(false);
   readonly status = signal<SearchStatus>('idle');
   readonly moreStatus = signal<MoreStatus>('idle');
   readonly hasMore = computed(() => this.nextCursor() !== null);
@@ -92,6 +95,7 @@ export class SearchStore {
       items: this.items(),
       total: this.total(),
       nextCursor: this.nextCursor(),
+      approximate: this.approximate(),
     };
   }
 
@@ -102,6 +106,7 @@ export class SearchStore {
     this.items.set(snapshot.items);
     this.total.set(snapshot.total);
     this.nextCursor.set(snapshot.nextCursor);
+    this.approximate.set(snapshot.approximate ?? false);
     this.status.set('ready');
     this.moreStatus.set('idle');
   }
@@ -145,6 +150,7 @@ export class SearchStore {
           this.items.set([]);
           this.total.set(null);
           this.nextCursor.set(null);
+          this.approximate.set(false);
         }
       }
       return;
@@ -157,6 +163,7 @@ export class SearchStore {
     } else {
       this.items.set(page.items);
       this.total.set(page.total ?? page.items.length);
+      this.approximate.set(page.approximate ?? false);
       this.status.set('ready');
     }
     this.nextCursor.set(page.nextCursor ?? null);

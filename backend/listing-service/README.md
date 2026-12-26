@@ -441,10 +441,13 @@ Answer (`Cache-Control: public, max-age=30`), never with any data of the seller:
 - `summary`: at most 3 attributes of the listing, in the display order of its subcategory. `coverThumbnailUrl` is
   null without a photo, `price` null "on quote".
 - `total`: exact, on the first page only (without `cursor`). `nextCursor`: absent on the last page. An empty result
-  is `200` with `"items": []` and `"total": 0`.
+  is `200` with `"items": []` and `"total": 0`. `approximate: true` (absent otherwise) when no listing matches every
+  word of `q` and the cards match some of them (see below).
 - **Sorts**: `recent` = `published_at` (first publication, kept by a renewal) descending; `price-asc` /
   `price-desc` = price then `published_at`, the listings "on quote" last in both; `relevance` = full text score
-  (title weighs more than description) plus the trigram similarity of the title or the brand, then `published_at`.
+  of every term of the query (title, brand and model weigh more than description), counted again for the words as
+  typed so that they come before their corrections, plus the trigram similarity of the whole query with the title,
+  then `published_at`.
   The id breaks the remaining ties, so the order is total.
 - **Pagination**: keyset, no page number. The cursor holds the sort, the rank key, the publication date and the id
   of the last card, as `base64url(json).base64url(HMAC-SHA256)`: a listing published between two pages never makes a
@@ -454,16 +457,34 @@ Answer (`Cache-Control: public, max-age=30`), never with any data of the seller:
 
 ### Text matching
 
-Title and description are indexed in a generated `search_vector` column (`tsvector`, configuration `simple`, title
-weight A, description weight B): always in step with the row and filled by the migration for existing listings,
-nothing to maintain in the code. Indexed text and query go through the same SQL function `soukly_normalize`: lower
-case, Latin accents removed (`unaccent`), and for Arabic the diacritics (tashkil) and tatweel removed and
-`أ إ آ → ا`, `ة → ه`, `ى → ي` (so `سياره` finds `سيارة`). No stemming in V1 (listings mix languages).
+Title, brand and model (weight A) and description (weight B) are indexed in a generated `search_document` column
+(`tsvector`, configuration `simple`, V20; the `search_vector` of V9 stays for the previous version and goes in a later
+one): always in step with the row, nothing to maintain in the code. Indexed text and query go through the same
+normalization, the SQL function `soukly_normalize` mirrored by `SearchText`: lower case, Latin accents removed
+(`unaccent`), and for Arabic the diacritics (tashkil) and tatweel removed and `أ إ آ → ا`, `ة → ه`, `ى → ي`.
 
-A listing matches when its full text matches every word of `q`, **or** when its title or its brand contains a word
-close to `q` (`pg_trgm` word similarity ≥ 0.5, `soukly.listing.search.similarity-threshold`): `peugot` finds
-`Peugeot` (0.57). `unaccent` and `pg_trgm` are trusted extensions: the migration creates them as `listing_svc`, the
-owner of the database, without a superuser.
+`QueryInterpreter` reads `q` the way shoppers type it, **word by word**: words are split on anything but letters and
+digits, single letters and stop words (`de`, `à vendre`, `for sale`, `للبيع`…) are dropped unless nothing else is left,
+and at most 8 words are kept. A listing matches when **every word** matches, in any order, through one of:
+
+- its terms in the title, brand, model or description: the word as a **prefix** (from 3 characters, from 2 for the
+  last word, the one being typed: `peug` finds `Peugeot`), its singular (`canapés` → `canape`), with or without the
+  Arabic article and feminine ending (`السيارة`, `سيارة` → `سيار*`), and its **typing mistakes**: the words of the
+  published listings one letter away from a word of 4 to 7 letters, two from 8 letters (`mercedez` → `mercedes`,
+  `ordinatuer` → `ordinateur`), never for a number (`2018` is not `2017`). These words are the materialized view
+  `search_terms` (`ts_stat` of the published listings, with `fuzzystrmatch`'s `levenshtein_less_equal`), refreshed
+  concurrently every 5 minutes (`soukly.listing.search.terms-refresh-interval`): a new word is found exactly and by
+  prefix until then;
+- its **category**: the word names the label of its subcategory or family in French, Arabic or English, or an
+  everyday word of `CategoryKeywords` (`voiture`, `karhba`, `كرهبة`, `frigo`, `شقة`…), by prefix or with a typing
+  mistake; brands are left out of these words on purpose;
+- its **place**: the word names its governorate or delegation (`sousse`, `jerba` for `Djerba`), except the words
+  shared by many delegation names (`sidi`, `nord`, `menzel`…).
+
+When nothing matches every word of a query of two words or more, the first page falls back on the listings that
+match **any** word, the ones with more words first, and says so with `approximate: true`; the cursor keeps that
+choice for the next pages. `unaccent`, `pg_trgm` and `fuzzystrmatch` are trusted extensions: the migrations create
+them as `listing_svc`, the owner of the database, without a superuser.
 
 The ordering is behind `ListingRankingStrategy` (one bean per `sort`: SQL rank key, order, keyset condition, cursor
 key). The mixed ranking of V2 (promoted listings, distance, recommendations) will be a new strategy, without touching
@@ -487,14 +508,18 @@ the filters or the pagination.
 
 ### Performance
 
-Partial indexes on the published listings (GIN on `search_vector`, GIN trigram on the normalized title and brand) and
+Partial indexes on the published listings (GIN on `search_document`; GIN on `search_vector` and trigram on the
+normalized title and brand for the previous version) and
 B-tree indexes `(status, published_at DESC, id DESC)`, `(status, category_code, published_at DESC)`,
 `(status, governorate_code, published_at DESC)`, `(status, price_tnd)`. A GIN `jsonb_path_ops` index on `attributes`
 was not needed: the attribute filters always come with a subcategory, whose index is selective enough.
 
 Measured locally (PostgreSQL 18.6 of `docker-compose.yml`, 100,000 published listings, 100 calls per query straight
 on the service), p95 of the first page: home 28 ms, text with 3 filters 105 ms, Arabic text 125 ms, attributes 90 ms;
-every next page under 60 ms. To measure again, generate the data set with the `perf-seed` profile, **local only**
+every next page under 60 ms. With the word-by-word matching (V20, same data set, 15 calls through MockMvc on
+Testcontainers): a precise query (`peugot 208`, `mercedez clase`, `appartement sousse`) 25 to 100 ms; a query that
+names a whole category (`voiture`: 30,000 matches, `شقة`: 20,000) 240 to 330 ms, most of it ranking and counting
+every match. To measure again, generate the data set with the `perf-seed` profile, **local only**
 (it refuses a database that is not on `localhost`, and does nothing when its listings exist already):
 
 ```bash
@@ -660,6 +685,7 @@ Flyway migrations in `src/main/resources/db/migration`:
 | `V11__manage_own_listings.sql` | ANN-05: `listings.deleted_at`, statuses `INACTIVE` and `DELETED`, index of "My listings" |
 | `V12__create_processed_events.sql` | AUTH-05: table `processed_events` (deduplication of the user events) |
 | `V13__add_share_choice.sql` | SOC-03: `listings.share_to` (`text[]`, NULL until chosen) and `share_language` |
+| `V20__forgiving_search.sql` | Forgiving search: extension `fuzzystrmatch`, generated column `search_document` (title, brand, model, description) and its index, materialized view `search_terms` (words of the published listings, for the typing mistakes) |
 
 Places come from the official INS "Code géographique tunisien" (December 2012, division at 31 December 2012); the
 source, its checksum and the few display fixes are in the header of `V5`. Never invent a place: a delegation created

@@ -118,8 +118,8 @@ soukly:
     search:
       default-limit: 24
       max-limit: 48
-      # Lowest trigram word similarity of a title or a brand with a misspelt query
-      similarity-threshold: 0.5
+      # Refresh of the words that correct the typing mistakes (a new word is found exactly and by prefix until then)
+      terms-refresh-interval: PT5M
       # Signs the pagination cursors; empty = a random key per start (one instance in V1)
       cursor-secret: ${SEARCH_CURSOR_SECRET:}
       cache-max-age: 30s

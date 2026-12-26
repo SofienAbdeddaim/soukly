@@ -103,7 +103,112 @@ class SearchApiTests extends IntegrationTest {
         UUID peugeot = listing().title("Peugeot 208 diesel").car("Peugeot", 2019, "diesel").insert(jdbc);
         listing().title("Renault Clio").car("Renault", 2018, "petrol").insert(jdbc);
 
+        refreshTerms();
+
         assertThat(ids(body(get("/listings").param("q", "peugot")))).containsExactly(peugeot);
+    }
+
+    @Test
+    void theBeginningOfAWordIsEnoughWhileTyping() throws Exception {
+        UUID peugeot = listing().title("Peugeot 208 diesel").car("Peugeot", 2019, "diesel").insert(jdbc);
+        listing().title("Renault Clio").car("Renault", 2018, "petrol").insert(jdbc);
+
+        assertThat(ids(body(get("/listings").param("q", "peug")))).containsExactly(peugeot);
+        // The last word is the one being typed: a prefix from two characters
+        assertThat(ids(body(get("/listings").param("q", "208 pe")))).containsExactly(peugeot);
+    }
+
+    @Test
+    void wordsMatchInAnyOrderAndInTheBrandOrTheModel() throws Exception {
+        UUID golf = listing().title("Golf 7 TDI très propre")
+                .attributes("""
+                        {"brand": "Volkswagen", "model": "Golf", "year": 2016}""").category("vehicles.cars")
+                .insert(jdbc);
+        listing().title("Polo 6").car("Volkswagen", 2019, "petrol").insert(jdbc);
+
+        assertThat(ids(body(get("/listings").param("q", "volkswagen golf")))).containsExactly(golf);
+        assertThat(ids(body(get("/listings").param("q", "tdi golf 7")))).containsExactly(golf);
+    }
+
+    @Test
+    void typingMistakesInEveryWordAreForgiven() throws Exception {
+        UUID mercedes = listing().title("Mercedes Classe C 220").car("Mercedes", 2017, "diesel").insert(jdbc);
+        UUID laptop = listing().category("multimedia.computers").title("Ordinateur portable HP").insert(jdbc);
+        listing().title("Table basse").insert(jdbc);
+        refreshTerms();
+
+        assertThat(ids(body(get("/listings").param("q", "mercedez clase")))).containsExactly(mercedes);
+        // Two wrong letters from eight letters
+        assertThat(ids(body(get("/listings").param("q", "ordinatuer")))).containsExactly(laptop);
+        // No correction of a number: 2018 is not 2017, so the Mercedes only comes as a close result
+        search(get("/listings").param("q", "mercedes 2018")).andExpect(jsonPath("$.approximate").value(true));
+    }
+
+    @Test
+    void singularPluralAndTheArabicArticleDoNotMatter() throws Exception {
+        UUID sofa = listing().title("Canapé convertible").insert(jdbc);
+        UUID cars = listing().title("سيارات للكراء").category("services.other-services").insert(jdbc);
+        UUID house = listing().title("المنزل الكبير").category("services.other-services").insert(jdbc);
+
+        assertThat(ids(body(get("/listings").param("q", "canapés")))).containsExactly(sofa);
+        assertThat(ids(body(get("/listings").param("q", "سيارة")))).containsExactly(cars);
+        // The sofa is in the family "Maison" (المنزل): after the listing that holds the word
+        assertThat(ids(body(get("/listings").param("q", "منزل")))).containsExactly(house, sofa);
+    }
+
+    @Test
+    void aWordMayNameTheCategoryOrThePlace() throws Exception {
+        UUID golf = listing().title("Golf 7 TDI").car("Volkswagen", 2016, "diesel").place("sousse", null)
+                .insert(jdbc);
+        UUID flat = listing().title("S+2 haut standing").category("real-estate.apartments")
+                .place("sousse", null).insert(jdbc);
+        listing().title("S+3 avec jardin").category("real-estate.apartments").place("tunis", null).insert(jdbc);
+        listing().title("Armoire").insert(jdbc);
+
+        assertThat(ids(body(get("/listings").param("q", "voiture")))).containsExactly(golf);
+        assertThat(ids(body(get("/listings").param("q", "سيارة")))).containsExactly(golf);
+        assertThat(ids(body(get("/listings").param("q", "appartement sousse")))).containsExactly(flat);
+        assertThat(ids(body(get("/listings").param("q", "شقة سوسة")))).containsExactly(flat);
+    }
+
+    @Test
+    void wordsThatSayNothingAreLeftOut() throws Exception {
+        UUID golf = listing().title("Golf 7 TDI").car("Volkswagen", 2016, "diesel").insert(jdbc);
+
+        assertThat(ids(body(get("/listings").param("q", "voiture à vendre")))).containsExactly(golf);
+        assertThat(ids(body(get("/listings").param("q", "golf for sale")))).containsExactly(golf);
+    }
+
+    @Test
+    void withoutAListingHoldingEveryWordTheClosestOnesComeWithAFlag() throws Exception {
+        UUID peugeotDiesel = listing().title("Peugeot 208 diesel").car("Peugeot", 2019, "diesel").insert(jdbc);
+        UUID peugeot = listing().title("Peugeot 308").car("Peugeot", 2015, "petrol").insert(jdbc);
+        listing().title("Table basse").insert(jdbc);
+
+        search(get("/listings").param("q", "peugeot diesel"))
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.approximate").doesNotExist());
+
+        String body = search(get("/listings").param("q", "peugeot diesel rouge").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.approximate").value(true))
+                .andExpect(jsonPath("$.total").value(2))
+                .andReturn().getResponse().getContentAsString();
+        // The listing with more of the words first, and the next page stays approximate
+        assertThat(ids(body)).containsExactly(peugeotDiesel);
+        String next = body(get("/listings").param("q", "peugeot diesel rouge").param("limit", "1")
+                .param("cursor", (String) JsonPath.read(body, "$.nextCursor")));
+        assertThat(ids(next)).containsExactly(peugeot);
+    }
+
+    @Test
+    void aQueryWithoutLetterNorDigitFindsNothing() throws Exception {
+        listing().title("Table basse").insert(jdbc);
+
+        search(get("/listings").param("q", "?!"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty())
+                .andExpect(jsonPath("$.total").value(0));
     }
 
     @Test
@@ -119,10 +224,11 @@ class SearchApiTests extends IntegrationTest {
     void latinQueryIgnoresCaseAndAccents() throws Exception {
         UUID sofa = listing().title("Canapé d'angle en cuir").insert(jdbc);
         UUID table = listing().title("Table basse").description("Assortie au CANAPÉ, très peu servie").insert(jdbc);
-        listing().title("Armoire").insert(jdbc);
+        UUID wardrobe = listing().title("Armoire").insert(jdbc);
+        listing().title("Vélo de course").category("leisure.bikes").insert(jdbc);
 
-        // The title weighs more than the description
-        assertThat(ids(body(get("/listings").param("q", "canape")))).containsExactly(sofa, table);
+        // The title weighs more than the description; the wardrobe is furniture, as a sofa: last
+        assertThat(ids(body(get("/listings").param("q", "canape")))).containsExactly(sofa, table, wardrobe);
     }
 
     @Test
@@ -329,6 +435,11 @@ class SearchApiTests extends IntegrationTest {
             assertThat(jdbc.queryForObject("SELECT soukly_normalize(?)", String.class, text))
                     .as(text).isEqualTo(SearchText.normalize(text));
         }
+    }
+
+    /** The scheduled refresh of the words that correct the typing mistakes, done now. */
+    private void refreshTerms() {
+        jdbc.execute("REFRESH MATERIALIZED VIEW search_terms");
     }
 
     /** {@code count} listings published one minute apart, the oldest first. */
