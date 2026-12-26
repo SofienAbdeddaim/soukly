@@ -4,7 +4,7 @@
 
 .detail {
   /* Room for the fixed contact bar on mobile */
-  padding-block-end: 112px;
+  padding-block-end: calc(112px + env(safe-area-inset-bottom));
 }
 
 .detail__layout {
@@ -194,11 +194,11 @@
   font-size: 0.75rem;
 }
 
-/* Kept above the mobile bar of the shell (3.5rem and its border, below 768px). */
+/* Kept above the mobile bar of the shell (3.5rem, its border and the safe area of the phone, below 768px). */
 .detail__bar {
   position: fixed;
   z-index: 10;
-  inset-block-end: calc(3.5rem + 1px);
+  inset-block-end: calc(3.5rem + 1px + env(safe-area-inset-bottom));
   inset-inline: 0;
   padding-block: 10px 12px;
   padding-inline: 16px;
