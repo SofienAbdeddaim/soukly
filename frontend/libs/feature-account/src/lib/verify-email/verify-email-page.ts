@@ -2,10 +2,17 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCircleCheck, LucideLink2Off } from '@lucide/angular';
+import {
+  LucideCircleCheck,
+  LucideLink2Off,
+  UiAlert,
+  UiButton,
+  UiField,
+  UiFieldControl,
+  UiSkeleton,
+} from '@soukly/ui';
 import { problemCode } from '@soukly/auth';
 import { LocalePathPipe } from '@soukly/i18n';
-import { UiAlert, UiButton, UiField, UiFieldControl, UiSkeleton } from '@soukly/ui';
 import { AccountApi } from '../shared/account-api';
 import { ResendCooldown } from '../shared/resend-cooldown';
 import { codeError, errorKey, isEmailFormat } from '../shared/validation';

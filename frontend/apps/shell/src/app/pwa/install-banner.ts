@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideShare } from '@lucide/angular';
-import { UiButton } from '@soukly/ui';
+import { LucideShare, UiButton } from '@soukly/ui';
 import { filter, map } from 'rxjs';
 import { InstallPrompt } from './install-prompt';
 
@@ -16,8 +15,12 @@ const TEXTS = {
   manual: 'install.manual-text',
 } as const;
 
-/** Pages where the banner would interrupt a task: the publish form and the account screens. */
-const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account)(\/|\?|#|$)/u;
+/**
+ * Pages where the banner would interrupt a task: the publish form, the account screens, and the
+ * page of a listing, whose fixed contact bar (message, call) it would cover on a phone. People
+ * coming from a Facebook or Instagram post land there first: contacting the seller comes first.
+ */
+const TASK_PAGES = /^\/(fr|ar|en)\/(publish|account|listings)(\/|\?|#|$)/u;
 
 /**
  * Offer to install Soukly on the home screen (MOB-01): a card above the bottom bar on phones, in

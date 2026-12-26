@@ -16,22 +16,66 @@ export interface TokenStore {
   write(refreshToken: string): Promise<void>;
   /** Wipes the stored token; resolves even if there was none. */
   clear(): Promise<void>;
+  /**
+   * True when this browser is known to have no session (web flow only): signed out, or its last
+   * refresh was refused. The start-up refresh is then skipped instead of failing with a 401.
+   */
+  knownSignedOut?(): boolean;
 }
 
-/** The web flow: the refresh token is the browser's HttpOnly cookie, out of reach of the page. */
+/** localStorage flag of the web flow; no personal data, only "1". */
+export const SIGNED_OUT_KEY = 'soukly.session.signed-out';
+
+/**
+ * The web flow: the refresh token is the browser's HttpOnly cookie, out of reach of the page.
+ *
+ * The page cannot tell whether the cookie exists, so every visit used to start with a refresh that
+ * a visitor without an account saw fail (401, an error in the console, a wasted request). The store
+ * remembers instead when the browser is known to be signed out: `clear` (sign-out, refresh refused)
+ * sets a flag, `write` (any session opened: sign-in, new password) removes it. A browser that never
+ * stored the flag, such as one signed in before this existed, still tries the refresh once.
+ */
 export class CookieTokenStore implements TokenStore {
   readonly mode = 'cookie' as const;
+
+  constructor(private readonly storage: Storage | undefined = localStorageOrUndefined()) {}
 
   read(): Promise<string | null> {
     return Promise.resolve(null);
   }
 
   write(): Promise<void> {
+    try {
+      this.storage?.removeItem(SIGNED_OUT_KEY);
+    } catch {
+      // Storage disabled: the next visit simply tries the refresh.
+    }
     return Promise.resolve();
   }
 
   clear(): Promise<void> {
+    try {
+      this.storage?.setItem(SIGNED_OUT_KEY, '1');
+    } catch {
+      // Storage disabled: the next visit simply tries the refresh.
+    }
     return Promise.resolve();
+  }
+
+  knownSignedOut(): boolean {
+    try {
+      return this.storage?.getItem(SIGNED_OUT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+}
+
+function localStorageOrUndefined(): Storage | undefined {
+  try {
+    return typeof localStorage === 'undefined' ? undefined : localStorage;
+  } catch {
+    return undefined;
   }
 }
 

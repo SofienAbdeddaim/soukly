@@ -14,7 +14,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideArrowLeft, LucidePlus } from '@lucide/angular';
+import {
+  LucideArrowLeft,
+  LucidePlus,
+  ToastService,
+  UiAlert,
+  UiButton,
+  UiSkeleton,
+  UiToastType,
+} from '@soukly/ui';
 import {
   formatPrice,
   LocalePathPipe,
@@ -24,7 +32,6 @@ import {
 } from '@soukly/i18n';
 import { ListingsApi, OwnListingCard } from '@soukly/listing-data';
 import { RetryFailure, ShareSheet, shareText, SocialNetwork } from '@soukly/social-data';
-import { ToastService, UiAlert, UiButton, UiSkeleton, UiToastType } from '@soukly/ui';
 import { combineLatest, firstValueFrom, map, take } from 'rxjs';
 import { DeleteChoice, DeleteDialog, DeleteDialogData } from './delete-dialog';
 import { ListingTabs } from './listing-tabs';

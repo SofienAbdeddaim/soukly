@@ -15,10 +15,9 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideArrowLeft } from '@lucide/angular';
+import { LucideArrowLeft, ToastService, UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { labelOf, ListingStatus, ReferentialsApi } from '@soukly/listing-data';
-import { ToastService, UiAlert, UiButton, UiSkeleton } from '@soukly/ui';
 import { combineLatest, firstValueFrom, take } from 'rxjs';
 import { DetailsSection } from '../details/details-section';
 import { DraftStore } from '../draft/draft-store';

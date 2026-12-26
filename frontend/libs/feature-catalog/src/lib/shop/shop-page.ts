@@ -17,7 +17,11 @@ import {
   LucideMapPin,
   LucideMessageCircle,
   LucidePhone,
-} from '@lucide/angular';
+  UiAlert,
+  UiButton,
+  UiProBadge,
+  UiSkeleton,
+} from '@soukly/ui';
 import { AuthService } from '@soukly/auth';
 import { LocaleService, LocalePathPipe } from '@soukly/i18n';
 import {
@@ -29,7 +33,6 @@ import {
   SearchCard,
   SearchParams,
 } from '@soukly/listing-data';
-import { UiAlert, UiButton, UiProBadge, UiSkeleton } from '@soukly/ui';
 import { firstValueFrom, map } from 'rxjs';
 import { contactLoginUrl, CONTACT_PARAM, listingPath } from '../detail/contact-links';
 import { sellerView } from '../detail/listing-page-view';

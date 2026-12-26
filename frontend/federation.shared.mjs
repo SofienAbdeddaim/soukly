@@ -35,7 +35,19 @@ export const sharedMappings = [
   ],
 ];
 
-/** Packages never needed at runtime. */
-export const skip = ['rxjs/ajax', 'rxjs/fetch', 'rxjs/testing', 'rxjs/webSocket'];
+/**
+ * Packages never shared:
+ * - the rxjs entry points never needed at runtime;
+ * - @lucide/angular: shared, it is one bundle of all 1,600+ icons (8.6 MB of JavaScript that every
+ *   phone downloaded and parsed on its first visit). It holds no state (one standalone component
+ *   per icon, no provider), so each build keeps only the icons it imports instead.
+ */
+export const skip = [
+  'rxjs/ajax',
+  'rxjs/fetch',
+  'rxjs/testing',
+  'rxjs/webSocket',
+  '@lucide/angular',
+];
 
 export const features = { denseChunking: true };

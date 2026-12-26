@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideMessageCircle, LucidePhone } from '@lucide/angular';
+import { LucideMessageCircle, LucidePhone, UiAlert, UiButton } from '@soukly/ui';
 import { ListingStatus } from '@soukly/listing-data';
-import { UiAlert, UiButton } from '@soukly/ui';
 import { ContactIntent } from '../contact-links';
 import { ContactState } from '../listing-page-store';
 

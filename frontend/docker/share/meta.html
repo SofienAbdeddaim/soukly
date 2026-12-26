@@ -1,0 +1,63 @@
+[[- /*
+  Head of the page of one listing, for the link previews of Facebook, WhatsApp, Messenger and
+  Instagram and for the search engines, which read the HTML without running the application.
+  Rendered by the Caddy templates (delimiters [[ ]]) in place of <title>Soukly</title> of the
+  shell's index.html, for /{lang}/listings/{id} and /r/{ref} (see the Caddyfile).
+
+  The listing comes from the public API through /__share/... (proxied to the gateway). Any failure
+  (unknown listing, gateway down) gives an empty answer, and the page keeps the plain title: the
+  application still starts and shows its own page.
+
+  Caddy templates are text templates: every value from the API goes through `html`.
+*/ -]]
+[[- $path := .OriginalReq.URL.Path -]]
+[[- $base := trimSuffix "/" (env "PUBLIC_BASE_URL") -]]
+[[- $lang := "fr" -]]
+[[- $id := "" -]]
+[[- if hasPrefix "/r/" $path -]]
+  [[- /* Short address of the captions (SOC-05): the application picks the visitor's language. */ -]]
+  [[- $accept := lower (.Req.Header.Get "Accept-Language") -]]
+  [[- if hasPrefix "ar" $accept -]][[ $lang = "ar" ]][[ else if hasPrefix "en" $accept ]][[ $lang = "en" ]][[ end -]]
+  [[- $found := httpInclude (printf "/__share/listings/by-ref/%s" (trimPrefix "/r/" $path)) -]]
+  [[- if hasPrefix "{" $found -]][[ $id = (fromJson $found).id ]][[- end -]]
+[[- else -]]
+  [[- $parts := splitList "/" $path -]]
+  [[- $lang = index $parts 1 -]]
+  [[- $id = index $parts 3 -]]
+[[- end -]]
+[[- $json := "" -]]
+[[- if $id -]][[ $json = httpInclude (printf "/__share/listings/%s" $id) ]][[- end -]]
+[[- if hasPrefix "{" $json -]]
+  [[- $listing := fromJson $json -]]
+  [[- $price := "" -]]
+  [[- if and (eq $listing.priceMode "FIXED") $listing.price -]]
+    [[- $n := int64 $listing.price -]]
+    [[- $digits := toString $n -]]
+    [[- if ge $n 1000000 -]][[ $digits = printf "%d %03d %03d" (div $n 1000000) (mod (div $n 1000) 1000) (mod $n 1000) ]]
+    [[- else if ge $n 1000 -]][[ $digits = printf "%d %03d" (div $n 1000) (mod $n 1000) ]][[- end -]]
+    [[- if eq $lang "ar" -]][[ $price = printf "%s د.ت" (replace " " "." $digits) ]]
+    [[- else if eq $lang "en" -]][[ $price = printf "TND %s" (replace " " "," $digits) ]]
+    [[- else -]][[ $price = printf "%s DT" $digits ]][[- end -]]
+  [[- end -]]
+  [[- $brand := "Soukly" -]][[ if eq $lang "ar" ]][[ $brand = "سوقلي" ]][[ end -]]
+  [[- $title := $listing.title -]][[ if $price ]][[ $title = printf "%s · %s" $listing.title $price ]][[ end -]]
+  [[- $description := abbrev 200 (trim (regexReplaceAll "\\s+" (default "" $listing.description) " ")) -]]
+  [[- $url := printf "%s/%s/listings/%s" $base $lang $listing.id ]]
+    <title>[[ html $title ]] · [[ $brand ]]</title>
+    <meta name="description" content="[[ html $description ]]">
+    <link rel="canonical" href="[[ html $url ]]">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="[[ $brand ]]">
+    <meta property="og:locale" content="[[ $lang ]]_TN">
+    <meta property="og:url" content="[[ html $url ]]">
+    <meta property="og:title" content="[[ html $title ]]">
+    <meta property="og:description" content="[[ html $description ]]">
+  [[- with $listing.photos ]][[ with index . 0 ]]
+    <meta property="og:image" content="[[ html .url ]]">
+    <meta property="og:image:width" content="[[ int64 .width ]]">
+    <meta property="og:image:height" content="[[ int64 .height ]]">
+    <meta name="twitter:card" content="summary_large_image">
+  [[- end ]][[ end ]]
+[[- else ]]
+    <title>Soukly</title>
+[[- end ]]

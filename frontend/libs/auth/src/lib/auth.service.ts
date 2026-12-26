@@ -5,7 +5,7 @@ import { BEFORE_SIGN_OUT } from './push-notifications';
 import { AuthUser, SESSION_URLS, SessionResponse } from './session';
 import { CLIENT_HEADER, MOBILE_CLIENT, TOKEN_STORE } from './token-store';
 
-/** The app has no stored refresh token: nothing to refresh. */
+/** The app has no stored refresh token, or the browser is known to be signed out: nothing to refresh. */
 class NoStoredSession extends Error {}
 
 interface OpenSession {
@@ -174,6 +174,9 @@ export class AuthService {
 
   private async renew(): Promise<SessionResponse> {
     if (!this.native()) {
+      if (this.store.knownSignedOut?.()) {
+        throw new NoStoredSession();
+      }
       return firstValueFrom(this.http.post<SessionResponse>(SESSION_URLS.refresh, null));
     }
     const refreshToken = await this.store.read();
@@ -189,13 +192,18 @@ export class AuthService {
     );
   }
 
-  /** In the app, the new refresh token is stored before the session counts as open. */
+  /**
+   * In the app, the new refresh token is stored before the session counts as open; on the web, the
+   * store only forgets that the browser was signed out (the token is the cookie).
+   */
   private async open(response: SessionResponse): Promise<void> {
     if (this.native()) {
       if (!response.refreshToken) {
         throw new Error('No refresh token in the session response of the native flow');
       }
       await this.store.write(response.refreshToken);
+    } else {
+      await this.store.write('');
     }
     this.session.set({ accessToken: response.accessToken, user: response.user });
   }

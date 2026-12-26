@@ -10,10 +10,16 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideRefreshCw } from '@lucide/angular';
+import {
+  LucideRefreshCw,
+  UiAlert,
+  UiButton,
+  UiSkeleton,
+  UiToggleGroup,
+  UiToggleOption,
+} from '@soukly/ui';
 import { formatNumber, LocaleService } from '@soukly/i18n';
 import { labelOf, ReferentialsApi } from '@soukly/listing-data';
-import { UiAlert, UiButton, UiSkeleton, UiToggleGroup, UiToggleOption } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
 import { DayCount, OwnerStats, OwnerStatsApi, StatsPeriod } from './owner-stats-api';
 

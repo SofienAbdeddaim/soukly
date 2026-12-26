@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideBell } from '@lucide/angular';
+import { LucideBell, UiButton } from '@soukly/ui';
 import { PUSH_NOTIFICATIONS } from '@soukly/auth';
-import { UiButton } from '@soukly/ui';
 
 /** Set once the member answered the invitation: it is never shown again on this device. */
 export const PUSH_INVITE_KEY = 'soukly.push-invite';

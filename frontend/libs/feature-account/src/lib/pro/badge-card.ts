@@ -8,9 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCheck, LucideCircle } from '@lucide/angular';
+import { LucideCheck, LucideCircle, UiAlert, UiButton, UiProBadge } from '@soukly/ui';
 import { problemCode } from '@soukly/auth';
-import { UiAlert, UiButton, UiProBadge } from '@soukly/ui';
 import { OwnPro, ProAccountApi } from './pro-account-api';
 
 /** A condition of the badge request, met or not. */

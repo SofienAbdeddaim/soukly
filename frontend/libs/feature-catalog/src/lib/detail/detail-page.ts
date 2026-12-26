@@ -14,12 +14,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Location, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideArrowLeft, LucideArrowRight, LucideShare2 } from '@lucide/angular';
+import {
+  LucideArrowLeft,
+  LucideArrowRight,
+  LucideShare2,
+  ToastService,
+  UiButton,
+  UiProBadge,
+  UiSkeleton,
+} from '@soukly/ui';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService, PUBLIC_ORIGIN } from '@soukly/i18n';
 import { ListingPhoto } from '@soukly/listing-data';
 import { ShareSheet, shareText } from '@soukly/social-data';
-import { ToastService, UiButton, UiProBadge, UiSkeleton } from '@soukly/ui';
 import { combineLatest, map, take } from 'rxjs';
 import { PageMeta } from '../shared/page-meta';
 import { injectIsDesktop } from '../shared/viewport';

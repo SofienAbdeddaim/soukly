@@ -6,6 +6,9 @@
 # LEGAL_CONTACT_EMAIL, else privacy@<host of PUBLIC_BASE_URL>.
 # The association files of the mobile app (MOB-05) are written to /srv/runtime/.well-known by
 # write-well-known.sh, from ANDROID_PACKAGE, ANDROID_CERT_SHA256 and IOS_APP_IDS.
+# Link previews and search engines: /srv/runtime/share holds the page of a listing (the shell's
+# index.html whose <title> becomes the template share/meta.html), the sitemap template and a
+# robots.txt that points to the sitemap of PUBLIC_BASE_URL.
 set -eu
 
 if [ -z "${PUBLIC_BASE_URL:-}" ]; then
@@ -57,4 +60,25 @@ cp -r /srv/legal /srv/runtime/legal
 find /srv/runtime/legal -name '*.html' -exec sed -i "s/__LEGAL_CONTACT_EMAIL__/${contact_email}/g" {} +
 echo "soukly-frontend: legal pages written with the contact address ${contact_email}"
 /usr/local/bin/write-well-known.sh /srv/runtime/.well-known
+
+share=/srv/runtime/share
+rm -rf "${share}"
+mkdir -p "${share}"
+cp /srv/share/meta.html /srv/share/sitemap.xml "${share}/"
+if ! grep -q '<title>Soukly</title>' /srv/shell/index.html; then
+  echo "soukly-frontend: <title>Soukly</title> not found in index.html, the listing pages get no link preview." >&2
+fi
+sed 's|<title>Soukly</title>|[[include "/meta.html"]]|' /srv/shell/index.html > "${share}/listing.html"
+cat > "${share}/robots.txt" <<ROBOTS
+User-agent: *
+Disallow: /api/
+Disallow: /oauth/
+Disallow: /__share/
+Disallow: /*/account/
+Disallow: /*/publish
+Allow: /
+
+Sitemap: ${base_url}/sitemap.xml
+ROBOTS
+echo "soukly-frontend: listing page, sitemap and robots.txt written for ${base_url}"
 exec caddy run --config /etc/caddy/Caddyfile --adapter caddyfile

@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCamera, LucideImages, LucidePlus } from '@lucide/angular';
+import { LucideCamera, LucideImages, LucidePlus, UiAlert, UiPhotoTile } from '@soukly/ui';
 import {
   MAX_PHOTOS,
   PHOTO_SOURCE,
@@ -18,7 +18,6 @@ import {
   PhotoPick,
   PhotoSource,
 } from '@soukly/listing-data';
-import { UiAlert, UiPhotoTile } from '@soukly/ui';
 import { DraftStore } from '../draft/draft-store';
 import { PhotoItem, PhotoUploads } from './photo-uploads';
 

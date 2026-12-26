@@ -12,11 +12,9 @@ import {
 import { FormField, form, required, submit, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
-import { AuthService } from '@soukly/auth';
-import { LocalePathPipe, LocaleService } from '@soukly/i18n';
-import { ListingsApi } from '@soukly/listing-data';
 import {
+  LucideEye,
+  LucideEyeOff,
   UiAlert,
   UiButton,
   UiCheckbox,
@@ -25,6 +23,9 @@ import {
   UiFieldControl,
   UiFieldSuffix,
 } from '@soukly/ui';
+import { AuthService } from '@soukly/auth';
+import { LocalePathPipe, LocaleService } from '@soukly/i18n';
+import { ListingsApi } from '@soukly/listing-data';
 import { AccountToasts } from '../shared/account-toasts';
 import { apiFieldErrors, generalErrorKey } from '../shared/api-errors';
 import { PageHeader } from '../shared/page-header';

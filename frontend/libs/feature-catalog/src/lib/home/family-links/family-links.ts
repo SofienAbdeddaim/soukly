@@ -13,7 +13,7 @@ import {
   LucideSmartphone,
   LucideSofa,
   LucideWrench,
-} from '@lucide/angular';
+} from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
 import { labelOf } from '@soukly/listing-data';
 import { CatalogReferentials } from '../../shared/catalog-referentials';

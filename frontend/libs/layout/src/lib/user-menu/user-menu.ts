@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideChevronDown, LucideCircleUser } from '@lucide/angular';
+import { LucideChevronDown, LucideCircleUser } from '@soukly/ui';
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 

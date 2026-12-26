@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideChevronDown, LucideMapPin } from '@lucide/angular';
+import { LucideChevronDown, LucideMapPin } from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
 import { labelOf } from '@soukly/listing-data';
 import { CatalogReferentials } from '../../shared/catalog-referentials';

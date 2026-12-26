@@ -6,7 +6,7 @@ import { authInterceptor } from './auth.interceptor';
 import { AuthService } from './auth.service';
 import { BEFORE_SIGN_OUT } from './push-notifications';
 import { sessionResponse } from './testing';
-import { TOKEN_STORE, TokenStore } from './token-store';
+import { SIGNED_OUT_KEY, TOKEN_STORE, TokenStore } from './token-store';
 
 /** The secure storage of the app, in memory. */
 class MemoryTokenStore implements TokenStore {
@@ -29,6 +29,7 @@ describe('AuthService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
+    localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -166,6 +167,39 @@ describe('AuthService', () => {
     await auth.whenRestored();
 
     expect(auth.user()?.displayName).toBe('Amira');
+  });
+
+  it('skips the start-up refresh in a browser known to be signed out, until the next sign-in', async () => {
+    // A visitor whose refresh was refused once (no cookie): the next start does not ask again.
+    const first = auth.refresh();
+    http
+      .expectOne('/api/users/refresh')
+      .flush(
+        { type: 'urn:soukly:problem:unauthorized' },
+        { status: 401, statusText: 'Unauthorized' },
+      );
+    expect(await first).toBe(false);
+    expect(localStorage.getItem(SIGNED_OUT_KEY)).toBe('1');
+
+    await auth.restore();
+    http.expectNone('/api/users/refresh');
+    expect(auth.isAuthenticated()).toBe(false);
+
+    // Signing in forgets the flag: the next refresh goes to the server again.
+    const login = auth.login('amira@example.tn', 'secret-password');
+    http.expectOne('/api/users/login').flush(sessionResponse('token-1'));
+    await login;
+    expect(localStorage.getItem(SIGNED_OUT_KEY)).toBeNull();
+    const renewed = auth.refresh();
+    http.expectOne('/api/users/refresh').flush(sessionResponse('token-2'));
+    expect(await renewed).toBe(true);
+  });
+
+  it('still tries the refresh when the flag was never stored (signed in before it existed)', async () => {
+    const restore = auth.restore();
+    http.expectOne('/api/users/refresh').flush(sessionResponse('token-1'));
+    await restore;
+    expect(auth.isAuthenticated()).toBe(true);
   });
 
   it('logs out on the server and in the page, even when the call fails', async () => {

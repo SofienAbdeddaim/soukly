@@ -1,9 +1,14 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideMessageCircle, LucidePhone, LucideShieldCheck, LucideX } from '@lucide/angular';
+import {
+  LucideMessageCircle,
+  LucidePhone,
+  LucideShieldCheck,
+  LucideX,
+  ToastService,
+} from '@soukly/ui';
 import { ExternalNavigation } from '@soukly/social-data';
-import { ToastService } from '@soukly/ui';
 import { combineLatest, take } from 'rxjs';
 import { callLink, formatPhone, whatsappLink } from '../contact-links';
 

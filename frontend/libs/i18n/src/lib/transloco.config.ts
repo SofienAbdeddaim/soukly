@@ -1,3 +1,5 @@
+import { TitleStrategy } from '@angular/router';
+import { SouklyTitleStrategy } from './page-title';
 import {
   DOCUMENT,
   EnvironmentProviders,
@@ -57,6 +59,8 @@ export function provideI18n(options: I18nOptions = {}): EnvironmentProviders {
       loader: options.rootTranslations === false ? NoRootTranslationLoader : RootTranslationLoader,
     }),
     devMode ? provideEnvironmentInitializer(() => inject(MissingTranslationReporter).start()) : [],
+    // Translated route titles (`translatedTitle`), and the shell's title back on untitled pages.
+    { provide: TitleStrategy, useClass: SouklyTitleStrategy },
     provideAppInitializer(() => {
       const firstSegment = inject(DOCUMENT).location.pathname.split('/')[1];
       return inject(LangActivation).activate(inject(LocaleService).langForSegment(firstSegment));

@@ -14,10 +14,10 @@ import { FormField, form, required, submit, validate } from '@angular/forms/sign
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
-import { LucideClock, LucideEye, LucideEyeOff } from '@lucide/angular';
-import { AuthService, problemCode, problemFieldErrors } from '@soukly/auth';
-import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import {
+  LucideClock,
+  LucideEye,
+  LucideEyeOff,
   ToastService,
   UiAlert,
   UiButton,
@@ -25,6 +25,8 @@ import {
   UiFieldControl,
   UiFieldSuffix,
 } from '@soukly/ui';
+import { AuthService, problemCode, problemFieldErrors } from '@soukly/auth';
+import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { combineLatest, take } from 'rxjs';
 import { codeError, codePointLength, errorKey } from '../shared/validation';
 

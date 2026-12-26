@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideSearch } from '@lucide/angular';
+import { LucideSearch } from '@soukly/ui';
 import { MAX_QUERY_LENGTH } from '../../search/search-criteria';
 
 let nextSearchBoxId = 0;

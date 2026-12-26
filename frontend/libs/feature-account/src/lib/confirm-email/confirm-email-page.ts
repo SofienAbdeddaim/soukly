@@ -9,10 +9,15 @@ import {
 import { Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCircleCheck, LucideLink2Off, LucideTriangleAlert } from '@lucide/angular';
+import {
+  LucideCircleCheck,
+  LucideLink2Off,
+  LucideTriangleAlert,
+  UiButton,
+  UiSkeleton,
+} from '@soukly/ui';
 import { problemCode } from '@soukly/auth';
 import { LocalePathPipe } from '@soukly/i18n';
-import { UiButton, UiSkeleton } from '@soukly/ui';
 import { ProfileApi } from '../profile/profile-api';
 
 type ConfirmState = 'checking' | 'confirmed' | 'invalid' | 'taken' | 'error';

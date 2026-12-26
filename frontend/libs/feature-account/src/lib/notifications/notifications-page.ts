@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideBell } from '@lucide/angular';
+import { LucideBell, UiAlert, UiButton, UiSkeleton, UiSwitch } from '@soukly/ui';
 import { PUSH_NOTIFICATIONS, PushPermission } from '@soukly/auth';
-import { UiAlert, UiButton, UiSkeleton, UiSwitch } from '@soukly/ui';
 import { PageHeader } from '../shared/page-header';
 import { NotificationSettings, NotificationsApi } from './notifications-api';
 

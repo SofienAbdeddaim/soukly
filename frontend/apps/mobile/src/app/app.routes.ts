@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { withLangPrefix } from '@soukly/i18n';
+import { withLangPrefix, translatedTitle } from '@soukly/i18n';
 import { entryRoutes, NotFound } from '@soukly/layout';
 
 /**
@@ -25,6 +25,6 @@ export const appRoutes: Routes = [
       path: '',
       loadChildren: () => import('@soukly/feature-catalog').then((m) => m.catalogRoutes),
     },
-    { path: '**', component: NotFound },
+    { path: '**', component: NotFound, title: translatedTitle('errors.not-found.title') },
   ]),
 ];

@@ -11,10 +11,17 @@ import {
 import { FormField, form, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideEye, LucideEyeOff } from '@lucide/angular';
+import {
+  LucideEye,
+  LucideEyeOff,
+  UiAlert,
+  UiButton,
+  UiField,
+  UiFieldControl,
+  UiFieldSuffix,
+} from '@soukly/ui';
 import { AuthService, problemCode, retryAfterSeconds, safeReturnUrl } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
-import { UiAlert, UiButton, UiField, UiFieldControl, UiFieldSuffix } from '@soukly/ui';
 import { ResendEmail } from '../shared/resend-email';
 import { codeError, errorKey, focusFirstInvalid, isEmailFormat } from '../shared/validation';
 

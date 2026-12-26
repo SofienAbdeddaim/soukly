@@ -32,4 +32,24 @@ export default [
       ],
     },
   },
+  {
+    // Icons come from @soukly/ui (libs/ui/src/lib/icons/icons.ts): @lucide/angular is not shared by
+    // the federation, so a direct import would put a second copy of the icons in each bundle.
+    files: ['**/*.ts'],
+    ignores: ['libs/ui/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@lucide/angular',
+              message:
+                "Import the icon from '@soukly/ui' (add it to libs/ui/src/lib/icons/icons.ts).",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

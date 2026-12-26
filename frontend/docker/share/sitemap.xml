@@ -1,0 +1,31 @@
+[[- /*
+  Sitemap of the search engines: the home and legal pages in the three languages, then the page of
+  every published listing in its three languages, newest first, read page by page from the public
+  search API through /__share/listings (proxied to the gateway). Rendered by the Caddy templates.
+  At most 20 pages of 48 listings: past about 1,000 listings, a sitemap index served by
+  listing-service should take over.
+*/ -]]
+[[- $base := trimSuffix "/" (env "PUBLIC_BASE_URL") -]]
+[[- $langs := list "fr" "ar" "en" -]]
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+[[- range $lang := $langs ]]
+  <url><loc>[[ $base ]]/[[ $lang ]]</loc><changefreq>hourly</changefreq></url>
+  [[- range $slug := list "terms" "privacy" "posting-rules" "notice" ]]
+  <url><loc>[[ $base ]]/[[ $lang ]]/legal/[[ $slug ]]</loc><changefreq>monthly</changefreq></url>
+  [[- end ]]
+[[- end ]]
+[[- $cursor := "" -]]
+[[- range $page := until 20 ]]
+  [[- $json := httpInclude (printf "/__share/listings?limit=48%s" (ternary (printf "&cursor=%s" (urlquery $cursor)) "" (ne $cursor ""))) -]]
+  [[- if not (hasPrefix "{" $json) ]][[ break ]][[ end -]]
+  [[- $result := fromJson $json -]]
+  [[- range $listing := $result.items ]]
+    [[- range $lang := $langs ]]
+  <url><loc>[[ $base ]]/[[ $lang ]]/listings/[[ html $listing.id ]]</loc><lastmod>[[ html (substr 0 10 $listing.publishedAt) ]]</lastmod></url>
+    [[- end ]]
+  [[- end ]]
+  [[- if not $result.nextCursor ]][[ break ]][[ end -]]
+  [[- $cursor = $result.nextCursor -]]
+[[- end ]]
+</urlset>

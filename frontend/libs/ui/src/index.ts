@@ -14,3 +14,4 @@ export * from './lib/skeleton/skeleton';
 export * from './lib/switch/switch';
 export * from './lib/toast/toast';
 export * from './lib/toggle-group/toggle-group';
+export * from './lib/icons/icons';

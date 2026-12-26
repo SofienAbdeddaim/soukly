@@ -1,7 +1,7 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideChevronLeft, LucideChevronRight, LucideX } from '@lucide/angular';
+import { LucideChevronLeft, LucideChevronRight, LucideX } from '@soukly/ui';
 import { LocaleService } from '@soukly/i18n';
 import { ListingPhoto } from '@soukly/listing-data';
 

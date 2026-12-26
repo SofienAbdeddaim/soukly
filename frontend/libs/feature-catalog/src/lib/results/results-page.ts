@@ -14,10 +14,9 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideSearchX, LucideSlidersHorizontal } from '@lucide/angular';
+import { LucideSearchX, LucideSlidersHorizontal, UiAlert, UiButton } from '@soukly/ui';
 import { formatNumber, LocaleService } from '@soukly/i18n';
 import { labelOf, SEARCH_SORTS, SearchSort } from '@soukly/listing-data';
-import { UiAlert, UiButton } from '@soukly/ui';
 import { combineLatest, map } from 'rxjs';
 import { FiltersDialog, FiltersDialogData } from '../filters/filters-dialog';
 import { FiltersForm } from '../filters/filters-form';
