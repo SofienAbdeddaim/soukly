@@ -4,9 +4,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,11 +28,6 @@ class SearchRepository {
     private static final TypeReference<Map<String, Object>> ATTRIBUTES = new TypeReference<>() {
     };
 
-    /** Full text on the title and the description, or a title or a brand close to the query (typing mistakes). */
-    private static final String TEXT_MATCH = """
-            (l.search_vector @@ plainto_tsquery('simple', soukly_normalize(:query))
-             OR soukly_normalize(l.title) %> soukly_normalize(:query)
-             OR soukly_normalize(l.attributes ->> 'brand') %> soukly_normalize(:query))""";
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
@@ -39,18 +37,51 @@ class SearchRepository {
         this.json = json;
     }
 
-    /** Applies the similarity threshold of the {@code %>} operator until the end of the current transaction. */
-    void useSimilarityThreshold(double threshold) {
-        jdbc.sql("SELECT set_config('pg_trgm.word_similarity_threshold', :threshold, true)")
-                .param("threshold", Double.toString(threshold))
-                .query((rs, row) -> 1)
-                .single();
+    /**
+     * The words of the published listings one or two letters away from each word of the query (typing mistakes),
+     * the most frequent first.
+     *
+     * @param budgets letters that may be wrong, by normalized word
+     */
+    Map<String, List<String>> corrections(Map<String, Integer> budgets) {
+        Map<String, Object> params = new HashMap<>();
+        List<String> rows = new ArrayList<>();
+        int index = 0;
+        for (Map.Entry<String, Integer> entry : budgets.entrySet()) {
+            rows.add("(CAST(:word%d AS text), CAST(:budget%d AS integer))".formatted(index, index));
+            params.put("word" + index, entry.getKey());
+            params.put("budget" + index, entry.getValue());
+            index++;
+        }
+        String sql = """
+                SELECT q.word, t.term
+                FROM (VALUES %s) AS q (word, budget)
+                JOIN search_terms t
+                  ON length(t.term) BETWEEN length(q.word) - q.budget AND length(q.word) + q.budget
+                 AND t.term <> q.word
+                 AND levenshtein_less_equal(t.term, q.word, q.budget) <= q.budget
+                ORDER BY t.listings DESC, t.term""".formatted(String.join(", ", rows));
+        Map<String, List<String>> corrections = new LinkedHashMap<>();
+        jdbc.sql(sql).params(params).query((rs, row) -> corrections
+                .computeIfAbsent(rs.getString("word"), word -> new ArrayList<>()).add(rs.getString("term")))
+                .list();
+        return corrections;
     }
 
-    /** Matching listings, in the order of the ranking, after the cursor; at most {@code limit} rows. */
-    List<SearchRow> page(SearchCriteria criteria, Instant now, int limit) {
+    /** Refreshes the words of the published listings, without blocking the searches that read them. */
+    void refreshTerms() {
+        jdbc.sql("REFRESH MATERIALIZED VIEW CONCURRENTLY search_terms").update();
+    }
+
+    /**
+     * Matching listings, in the order of the ranking, after the cursor; at most {@code limit} rows.
+     *
+     * @param text    the words of {@code q}, null without text
+     * @param anyWord a listing matches with one word of the query rather than all of them
+     */
+    List<SearchRow> page(SearchCriteria criteria, SearchQuery text, boolean anyWord, Instant now, int limit) {
         Map<String, Object> params = new HashMap<>();
-        StringBuilder where = filters(criteria, now, params);
+        StringBuilder where = filters(criteria, text, anyWord, now, params);
         ListingRankingStrategy ranking = criteria.ranking();
         if (criteria.cursor() != null) {
             where.append(" AND ").append(ranking.after());
@@ -81,21 +112,24 @@ class SearchRepository {
     }
 
     /** Every matching listing, whatever the page. */
-    long count(SearchCriteria criteria, Instant now) {
+    long count(SearchCriteria criteria, SearchQuery text, boolean anyWord, Instant now) {
         Map<String, Object> params = new HashMap<>();
-        StringBuilder where = filters(criteria, now, params);
+        StringBuilder where = filters(criteria, text, anyWord, now, params);
         return jdbc.sql("SELECT count(*) FROM listings l WHERE " + where).params(params).query(Long.class).single();
     }
 
-    private static StringBuilder filters(SearchCriteria criteria, Instant now, Map<String, Object> params) {
+    private static StringBuilder filters(SearchCriteria criteria, SearchQuery text, boolean anyWord, Instant now,
+            Map<String, Object> params) {
         // The literal status lets PostgreSQL use the partial indexes of the search (V9). A listing past its expiry
         // date stays PUBLISHED until the hourly task: it is hidden already.
         StringBuilder where = new StringBuilder("l.status = 'PUBLISHED' AND l.expires_at > :now");
         params.put("now", Timestamp.from(now));
-        if (criteria.query() != null) {
-            // Also used by the relevance score
-            where.append(" AND ").append(TEXT_MATCH);
-            params.put("query", criteria.query());
+        if (text != null) {
+            where.append(" AND ").append(textMatch(text, anyWord, params));
+            // Used by the relevance score
+            params.put("query", text.text());
+            params.put("rankQuery", text.rankTsquery());
+            params.put("exactQuery", text.exactTsquery());
         }
         if (criteria.sellerId() != null) {
             // Shop page of a pro (PRO-01), on the index of the listings of an owner
@@ -152,15 +186,47 @@ class SearchRepository {
                     where.append(" AND l.attributes ->> :").append(code).append(" = :").append(value);
                     params.put(value, Boolean.toString(is.value()));
                 }
-                case AttributeFilter.SameText text -> {
+                case AttributeFilter.SameText sameText -> {
                     where.append(" AND soukly_normalize(l.attributes ->> :").append(code)
                             .append(") = soukly_normalize(:").append(value).append(')');
-                    params.put(value, text.value());
+                    params.put(value, sameText.value());
                 }
             }
             index++;
         }
         return where;
+    }
+
+    /**
+     * Each word matches the title, brand, model or description through one of its terms, or names the category or
+     * the place of the listing; all the words must match, or only one with {@code anyWord}.
+     */
+    private static String textMatch(SearchQuery text, boolean anyWord, Map<String, Object> params) {
+        if (text.words().isEmpty()) {
+            return "FALSE";
+        }
+        List<String> words = new ArrayList<>();
+        int index = 0;
+        for (SearchWord word : text.words()) {
+            String terms = "word" + index + "Terms";
+            StringBuilder match = new StringBuilder("(l.search_document @@ CAST(:").append(terms)
+                    .append(" AS tsquery)");
+            params.put(terms, word.tsquery());
+            in(match, "l.category_code", "word" + index + "Categories", word.categoryCodes(), params);
+            in(match, "l.governorate_code", "word" + index + "Governorates", word.governorates(), params);
+            in(match, "l.delegation_code", "word" + index + "Delegations", word.delegations(), params);
+            words.add(match.append(')').toString());
+            index++;
+        }
+        return "(" + String.join(anyWord ? " OR " : " AND ", words) + ")";
+    }
+
+    private static void in(StringBuilder match, String column, String name, Set<String> codes,
+            Map<String, Object> params) {
+        if (!codes.isEmpty()) {
+            match.append(" OR ").append(column).append(" IN (:").append(name).append(')');
+            params.put(name, List.copyOf(codes));
+        }
     }
 
     private SearchRow row(ResultSet rs, int row) throws SQLException {

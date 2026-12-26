@@ -84,6 +84,7 @@
       "other": "{{count}} listings"
     },
     "query": "“{{q}}”",
+    "approximate": "No listing has all these words: here are the closest ones.",
     "in-category-place": "in {{category}}, {{place}}",
     "in-category": "in {{category}}, all of Tunisia",
     "in-place": "in {{place}}",

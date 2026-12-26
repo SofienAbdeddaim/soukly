@@ -51,6 +51,10 @@ class SearchCursorCodec {
         // Microseconds since the epoch: exactly the precision of timestamptz
         body.put("p", ChronoUnit.MICROS.between(Instant.EPOCH, cursor.publishedAt()));
         body.put("i", cursor.id().toString());
+        if (cursor.anyWord()) {
+            // Absent from the cursors written before it, read as false
+            body.put("a", true);
+        }
         byte[] payload = json.writeValueAsBytes(body);
         return ENCODER.encodeToString(payload) + "." + ENCODER.encodeToString(sign(payload));
     }
@@ -84,7 +88,8 @@ class SearchCursorCodec {
                 throw invalid();
             }
             Instant date = Instant.EPOCH.plus(publishedAt.longValue(), ChronoUnit.MICROS);
-            return new SearchCursor(ranking.name(), value, date, UUID.fromString(body.path("i").asString("")));
+            return new SearchCursor(ranking.name(), value, date, UUID.fromString(body.path("i").asString("")),
+                    body.path("a").asBoolean(false));
         } catch (IllegalArgumentException | JacksonException | ArithmeticException e) {
             throw invalid();
         }

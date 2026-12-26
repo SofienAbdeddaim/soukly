@@ -30,20 +30,20 @@ public class SearchService {
     static final int SUMMARY_SIZE = 3;
 
     private final SearchRepository repository;
+    private final QueryInterpreter interpreter;
     private final SearchCursorCodec cursors;
     private final ReferentialService referentials;
     private final ListingPhotos photos;
-    private final SearchProperties properties;
     private final SellerPros pros;
     private final Clock clock;
 
-    SearchService(SearchRepository repository, SearchCursorCodec cursors, ReferentialService referentials,
-            ListingPhotos photos, SearchProperties properties, SellerPros pros, Clock clock) {
+    SearchService(SearchRepository repository, QueryInterpreter interpreter, SearchCursorCodec cursors, ReferentialService referentials,
+            ListingPhotos photos, SellerPros pros, Clock clock) {
         this.repository = repository;
+        this.interpreter = interpreter;
         this.cursors = cursors;
         this.referentials = referentials;
         this.photos = photos;
-        this.properties = properties;
         this.pros = pros;
         this.clock = clock;
     }
@@ -51,11 +51,15 @@ public class SearchService {
     @Transactional(readOnly = true)
     SearchPage search(SearchCriteria criteria) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        if (criteria.query() != null) {
-            repository.useSimilarityThreshold(properties.similarityThreshold());
-        }
+        SearchQuery text = criteria.query() == null ? null : interpreter.interpret(criteria.query());
+        boolean anyWord = criteria.cursor() != null && criteria.cursor().anyWord();
         // One row more than the page tells whether another page follows
-        List<SearchRow> rows = repository.page(criteria, now, criteria.limit() + 1);
+        List<SearchRow> rows = repository.page(criteria, text, anyWord, now, criteria.limit() + 1);
+        if (rows.isEmpty() && criteria.cursor() == null && text != null && text.words().size() > 1) {
+            // Nothing holds every word: the listings that hold some of them rather than an empty page
+            anyWord = true;
+            rows = repository.page(criteria, text, true, now, criteria.limit() + 1);
+        }
         boolean more = rows.size() > criteria.limit();
         List<SearchRow> page = more ? rows.subList(0, criteria.limit()) : rows;
         String nextCursor = null;
@@ -63,12 +67,12 @@ public class SearchService {
             SearchRow last = page.getLast();
             ListingRankingStrategy ranking = criteria.ranking();
             nextCursor = cursors.encode(new SearchCursor(ranking.name(), ranking.cursorKey(last.rankKey()),
-                    last.publishedAt(), last.id()));
+                    last.publishedAt(), last.id(), anyWord));
         }
-        Long total = criteria.cursor() == null ? repository.count(criteria, now) : null;
+        Long total = criteria.cursor() == null ? repository.count(criteria, text, anyWord, now) : null;
         Map<UUID, SellerPro> shops = pros.of(page.stream().map(SearchRow::ownerId).collect(Collectors.toSet()));
         return new SearchPage(page.stream().map(row -> card(row, shops.get(row.ownerId()))).toList(), nextCursor,
-                total);
+                total, anyWord && !page.isEmpty() ? Boolean.TRUE : null);
     }
 
     private SearchCard card(SearchRow row, SellerPro shop) {

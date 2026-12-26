@@ -55,6 +55,17 @@ describe('SearchStore', () => {
     expect(store.items().map((item) => item.id)).toEqual([card(7).id]);
   });
 
+  it('tells approximate results apart and keeps the flag in a snapshot', () => {
+    store.search({ ...EMPTY_CRITERIA, q: 'peugeot rouge' });
+    api.respond({ items: [card(1)], total: 1, approximate: true });
+    expect(store.approximate()).toBe(true);
+    expect(store.snapshot().approximate).toBe(true);
+
+    store.search({ ...EMPTY_CRITERIA, q: 'peugeot' });
+    api.respond({ items: [card(1)], total: 1 });
+    expect(store.approximate()).toBe(false);
+  });
+
   it('keeps the results shown when the next search fails, and tries again', () => {
     store.search(EMPTY_CRITERIA);
     api.respond({ items: page(1, 3), total: 3 });

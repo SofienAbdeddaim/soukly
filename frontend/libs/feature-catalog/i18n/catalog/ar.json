@@ -84,6 +84,7 @@
       "other": "{{count}} إعلان"
     },
     "query": "«{{q}}»",
+    "approximate": "لا يوجد إعلان يحتوي على كل هذه الكلمات: إليك الأقرب.",
     "in-category-place": "في {{category}}، {{place}}",
     "in-category": "في {{category}}، في كل تونس",
     "in-place": "في {{place}}",

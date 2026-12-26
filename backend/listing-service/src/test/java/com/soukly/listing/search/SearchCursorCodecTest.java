@@ -75,7 +75,7 @@ class SearchCursorCodecTest {
     }
 
     private static SearchCursorCodec codec(String secret) {
-        return new SearchCursorCodec(new SearchProperties(24, 48, 0.5, secret, Duration.ofSeconds(30)),
+        return new SearchCursorCodec(new SearchProperties(24, 48, secret, Duration.ofSeconds(30)),
                 JsonMapper.builder().build());
     }
 }

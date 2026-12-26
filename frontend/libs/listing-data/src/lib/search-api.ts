@@ -34,11 +34,15 @@ export interface SearchCard {
   pro?: ProBadge | null;
 }
 
-/** Body of `GET /listings`: `total` only on the first page, `nextCursor` absent on the last one. */
+/**
+ * Body of `GET /listings`: `total` only on the first page, `nextCursor` absent on the last one.
+ * `approximate` is true when no listing holds every word of `q`: the cards hold some of them.
+ */
 export interface SearchPage {
   items: SearchCard[];
   nextCursor?: string;
   total?: number;
+  approximate?: boolean;
 }
 
 /**
