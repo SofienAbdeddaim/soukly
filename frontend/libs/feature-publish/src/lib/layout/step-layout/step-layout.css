@@ -79,10 +79,10 @@
   padding-inline: 16px;
 }
 
-/* Kept in sight above the mobile bar of the shell (3.5rem, its border and the safe area of the phone, below 768px). */
+/* Kept in sight above the mobile bar of the shell (3.5rem, its border and the safe area of the phone, below 768px), at the bottom while that bar is hidden for the keyboard. */
 .flow__footer {
   position: sticky;
-  inset-block-end: calc(3.5rem + 1px + env(safe-area-inset-bottom));
+  inset-block-end: var(--bottom-nav-offset, calc(3.5rem + 1px + env(safe-area-inset-bottom)));
   z-index: 1;
   display: flex;
   align-items: center;

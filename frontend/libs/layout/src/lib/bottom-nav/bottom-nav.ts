@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideHouse, LucideMessageCircle, LucidePlus, LucideSearch, LucideUser } from '@soukly/ui';
@@ -13,6 +20,11 @@ import { UnreadBadge } from '../messages-link/unread-badge';
  * It reaches the bottom edge of the screen and pads itself above the iPhone home indicator
  * (safe-area inset, with viewport-fit=cover), on its own compositing layer (transform-gpu) so that
  * it stays put while Safari and Chrome on iPhone hide and show their toolbars during a scroll.
+ *
+ * Hidden while the member types in a text field: in the app the web view shrinks above the
+ * keyboard, so the bar would sit right on top of it, where a tap meant to close the keyboard would
+ * open another page and leave the form. Sticky bars placed above it (the actions of the publish
+ * form, the chat composer) read `--bottom-nav-offset`, set to 0 meanwhile.
  */
 @Component({
   selector: 'app-bottom-nav',
@@ -28,9 +40,14 @@ import { UnreadBadge } from '../messages-link/unread-badge';
     LucideUser,
     UnreadBadge,
   ],
+  host: {
+    '(document:focusin)': 'onFocusIn($event)',
+    '(document:focusout)': 'onFocusOut($event)',
+  },
   template: `
     <nav
       [attr.aria-label]="'bottom-nav.label' | transloco"
+      [hidden]="typing()"
       class="fixed inset-x-0 bottom-0 z-10 transform-gpu border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       data-testid="bottom-nav"
     >
@@ -110,7 +127,58 @@ import { UnreadBadge } from '../messages-link/unread-badge';
 export class BottomNav {
   protected readonly unread = inject(UnreadConversations);
 
+  private readonly root = inject(DOCUMENT).documentElement;
+  /** A text field has the focus: the keyboard of the phone is open. */
+  protected readonly typing = signal(false);
+
   constructor() {
     this.unread.start();
+    inject(DestroyRef).onDestroy(() => this.setTyping(false));
   }
+
+  protected onFocusIn(event: FocusEvent): void {
+    this.setTyping(opensKeyboard(event.target));
+  }
+
+  protected onFocusOut(event: FocusEvent): void {
+    // From one field to the next the keyboard stays open.
+    this.setTyping(opensKeyboard(event.relatedTarget));
+  }
+
+  private setTyping(typing: boolean): void {
+    if (typing === this.typing()) {
+      return;
+    }
+    this.typing.set(typing);
+    if (typing) {
+      this.root.style.setProperty('--bottom-nav-offset', '0px');
+    } else {
+      this.root.style.removeProperty('--bottom-nav-offset');
+    }
+  }
+}
+
+/** Input types that do not bring up the keyboard. */
+const NO_KEYBOARD_TYPES = new Set([
+  'button',
+  'checkbox',
+  'color',
+  'file',
+  'hidden',
+  'image',
+  'radio',
+  'range',
+  'reset',
+  'submit',
+]);
+
+/** Whether the focus on this element opens the keyboard of a phone. */
+export function opensKeyboard(target: EventTarget | null): boolean {
+  if (target instanceof HTMLTextAreaElement) {
+    return !target.readOnly && !target.disabled;
+  }
+  if (target instanceof HTMLInputElement) {
+    return !NO_KEYBOARD_TYPES.has(target.type) && !target.readOnly && !target.disabled;
+  }
+  return target instanceof HTMLElement && target.isContentEditable === true;
 }
