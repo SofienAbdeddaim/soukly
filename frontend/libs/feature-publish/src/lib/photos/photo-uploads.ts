@@ -42,8 +42,9 @@ export interface PhotoNotice {
 /** What is kept between the attempts of one upload, so a retry restarts where it stopped. */
 interface Upload {
   file: File;
-  /** Already reduced on the device by the mobile app (MOB-04): sent as it is. */
+  /** Already reduced on the device by the mobile app (MOB-04): sent as it is, or as `prepare` makes it. */
   prepared: boolean;
+  prepare?: (file: File) => Promise<Blob>;
   blob?: Blob;
   ticket?: UploadTicket;
   sent?: boolean;
@@ -94,10 +95,11 @@ export class PhotoUploads {
   }
 
   /**
-   * Files chosen by the member: checked, then uploaded in the order chosen. `prepared` files
-   * come from the camera or the gallery of the app, already reduced: they are not reduced again.
+   * Files chosen by the member: checked, shown at once, then uploaded in the order chosen.
+   * `prepared` files come from the camera or the gallery of the app, already reduced: they are
+   * not reduced again, only made into the file to send by `prepare` when given.
    */
-  add(files: File[], prepared = false): void {
+  add(files: File[], prepared = false, prepare?: (file: File) => Promise<Blob>): void {
     this.notices.set([]);
     let room = MAX_PHOTOS - this.items().length;
     for (const file of files) {
@@ -108,7 +110,7 @@ export class PhotoUploads {
         this.notify(key, file.name, 'limit');
       } else {
         room--;
-        this.uploads.set(key, { file, prepared });
+        this.uploads.set(key, { file, prepared, prepare });
         this.items.update((items) => [
           ...items,
           { key, name: file.name, state: 'uploading', progress: 0, preview: preview(file) },
@@ -187,9 +189,13 @@ export class PhotoUploads {
     }
     const { file } = upload;
     try {
-      upload.blob ??= upload.prepared ? file : await resizeForUpload(file);
+      if (upload.prepared) {
+        upload.blob ??= upload.prepare ? await upload.prepare(file) : file;
+      } else {
+        upload.blob ??= await resizeForUpload(file);
+      }
     } catch {
-      return this.reject(key, file.name, 'photo.too-large');
+      return this.reject(key, file.name, upload.prepared ? 'unexpected' : 'photo.too-large');
     }
     const blob = upload.blob;
     try {
@@ -220,11 +226,11 @@ export class PhotoUploads {
     try {
       const photo = await this.photosApi.complete(this.listingId, ticket.photoId);
       this.uploads.delete(key);
-      const item = this.items().find((candidate) => candidate.key === key);
-      revoke(item?.preview);
-      this.patch(key, { state: 'ready', progress: 100, photo, preview: undefined });
+      // The local photo stays shown until the one of the storage is loaded: no empty tile meanwhile.
+      this.patch(key, { state: 'ready', progress: 100, photo });
       this.sortReady();
       this.syncStore();
+      this.dropPreviewOnceLoaded(key, photo.thumbnailUrl);
     } catch (error) {
       this.failed(key, file.name, error);
     }
@@ -257,6 +263,19 @@ export class PhotoUploads {
       ...notices.filter((notice) => notice.key !== key),
       { key, name, code },
     ]);
+  }
+
+  private dropPreviewOnceLoaded(key: string, url: string): void {
+    const shown = this.items().find((candidate) => candidate.key === key)?.preview;
+    if (!shown) {
+      return;
+    }
+    void loaded(url).then(() => {
+      if (this.items().find((candidate) => candidate.key === key)?.preview === shown) {
+        this.patch(key, { preview: undefined });
+      }
+      revoke(shown);
+    });
   }
 
   private drop(key: string): void {
@@ -312,6 +331,22 @@ export class PhotoUploads {
 
 function preview(file: File): string | undefined {
   return typeof URL.createObjectURL === 'function' ? URL.createObjectURL(file) : undefined;
+}
+
+/** Longest wait for a photo of the storage before showing it anyway. */
+const PRELOAD_TIMEOUT_MS = 15_000;
+
+/** Resolves once the image is loaded, could not be, or after `PRELOAD_TIMEOUT_MS`. */
+function loaded(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    const timer = setTimeout(resolve, PRELOAD_TIMEOUT_MS);
+    image.onload = image.onerror = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    image.src = url;
+  });
 }
 
 function revoke(url: string | undefined): void {

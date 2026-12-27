@@ -37,6 +37,10 @@
     "families": "Family",
     "load-error": "The categories could not be loaded.",
     "creating": "Creating your draft…",
+    "in-progress": {
+      "message": "You are editing the listing you started: its photos and text are kept if you change the category.",
+      "new": "Start a new listing"
+    },
     "warnings": {
       "attributes-removed": "The details specific to the previous category were removed.",
       "price-mode-reset": "\"On quote\" is not available in this category: enter a price."

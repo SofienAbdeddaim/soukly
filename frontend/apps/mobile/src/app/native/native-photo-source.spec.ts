@@ -31,7 +31,7 @@ describe('NativePhotoSource', () => {
     reencode.mockClear();
   });
 
-  it('takes a photo reduced to 2048 px and exports it again as JPEG, metadata dropped', async () => {
+  it('takes a photo reduced to 2048 px, given back at once, exported again as JPEG by prepare', async () => {
     const bridge = fakeBridge();
     const source = new NativePhotoSource(bridge, read, reencode);
 
@@ -39,12 +39,18 @@ describe('NativePhotoSource', () => {
 
     expect(bridge.takePhoto).toHaveBeenCalledWith(2048);
     expect(read).toHaveBeenCalledWith('capacitor://localhost/_capacitor_file_/tmp/photo-1.jpg');
-    expect(reencode).toHaveBeenCalledTimes(1);
+    // Not before the tile is shown: during the upload
+    expect(reencode).not.toHaveBeenCalled();
     expect(pick.status).toBe('picked');
-    const [file] = pick.status === 'picked' ? pick.files : [];
+    if (pick.status !== 'picked' || !pick.prepare) {
+      throw new Error('picked with prepare expected');
+    }
+    const [file] = pick.files;
     expect(file.type).toBe('image/jpeg');
     expect(file.name).toMatch(/^photo-\d+\.jpg$/);
-    expect(file.size).toBe('clean-jpeg'.length);
+    const sent = await pick.prepare(file);
+    expect(reencode).toHaveBeenCalledWith(file);
+    expect(sent.size).toBe('clean-jpeg'.length);
   });
 
   it('picks several photos from the gallery, within the room left', async () => {
@@ -55,7 +61,7 @@ describe('NativePhotoSource', () => {
 
     expect(bridge.chooseFromGallery).toHaveBeenCalledWith(2048, 4);
     expect(pick.status === 'picked' && pick.files.length).toBe(2);
-    expect(reencode).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenCalledTimes(2);
   });
 
   it('does not open the camera once its permission was refused', async () => {
@@ -102,12 +108,18 @@ describe('NativePhotoSource', () => {
     expect(await broken.takePhoto()).toEqual({ status: 'failed' });
   });
 
-  it('fails when a photo cannot be decoded, never sending the original', async () => {
+  it('fails to prepare a photo that cannot be decoded, so that the original is never sent', async () => {
     const source = new NativePhotoSource(fakeBridge(), read, async () =>
       Promise.reject(new Error('decode')),
     );
 
-    expect(await source.takePhoto()).toEqual({ status: 'failed' });
+    const pick = await source.takePhoto();
+
+    expect(pick.status).toBe('picked');
+    if (pick.status !== 'picked' || !pick.prepare) {
+      throw new Error('picked with prepare expected');
+    }
+    await expect(pick.prepare(pick.files[0])).rejects.toThrow('decode');
   });
 
   it('tells the platform, for the settings path shown on a refusal', () => {

@@ -28,7 +28,9 @@ let counter = 0;
  * Camera and gallery of the phone for the photo step (MOB-04). The plugin reduces each photo to
  * fit in 2048 × 2048, then the app exports it once more as JPEG 0.85 on a canvas: that drops
  * every metadata of the original (EXIF location included) before the presigned upload of ANN-02.
- * The files of the plugin stay in the cache of the app, never in the gallery.
+ * The photos are given back as soon as they are read, and exported again by `prepare` during
+ * their upload, so that their tiles show at once instead of after the export (a few seconds on a
+ * phone). The files of the plugin stay in the cache of the app, never in the gallery.
  */
 export class NativePhotoSource implements PhotoSource {
   constructor(
@@ -65,10 +67,10 @@ export class NativePhotoSource implements PhotoSource {
   private async prepare(paths: string[]): Promise<PhotoPick> {
     const files: File[] = [];
     for (const path of paths) {
-      const jpeg = await this.reencode(await this.read(path));
-      files.push(new File([jpeg], `photo-${++counter}.jpg`, { type: 'image/jpeg' }));
+      const photo = await this.read(path);
+      files.push(new File([photo], `photo-${++counter}.jpg`, { type: 'image/jpeg' }));
     }
-    return { status: 'picked', files };
+    return { status: 'picked', files, prepare: (file) => this.reencode(file) };
   }
 }
 

@@ -1,12 +1,14 @@
 import { InjectionToken } from '@angular/core';
 
 /**
- * What a native source gave back: photos already reduced on the device (at most 2048 px, JPEG,
- * without metadata), nothing because the member closed the camera or the gallery, a permission
- * the member refused, or an error of the device.
+ * What a native source gave back: photos reduced on the device (at most 2048 px, JPEG), nothing
+ * because the member closed the camera or the gallery, a permission the member refused, or an
+ * error of the device. The photos are given back at once, so that their tiles show while
+ * `prepare` (when given) makes the file that is sent, without metadata, during the upload;
+ * without `prepare` they are sent as they are.
  */
 export type PhotoPick =
-  | { status: 'picked'; files: File[] }
+  | { status: 'picked'; files: File[]; prepare?: (file: File) => Promise<Blob> }
   | { status: 'cancelled' }
   | { status: 'denied' }
   | { status: 'failed' };
