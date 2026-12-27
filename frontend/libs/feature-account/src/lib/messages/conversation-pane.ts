@@ -26,6 +26,7 @@ import {
   LucideFlag,
   LucideSendHorizontal,
   LucideShieldCheck,
+  LucideUser,
   UiAlert,
   UiButton,
   UiSkeleton,
@@ -50,7 +51,9 @@ import { ReportChoice, ReportDialog, ReportDialogData } from './report-dialog';
 
 /**
  * One conversation (CHAT-04): the other member, the listing card, the messages by day with "Read"
- * under the last message of the member once the other side read it, the safety tip and the
+ * under the last message of the member once the other side read it; each run of messages from the
+ * same side opens with the name of its sender ("You" for the member, the other member's name and
+ * avatar otherwise), the safety tip and the
  * composer. New messages arrive through the live stream; the conversation is marked read when it
  * opens and when a message arrives while it is on screen. Older messages load on demand. The menu
  * archives it, blocks the other member or reports them (CHAT-05); a closed conversation shows why
@@ -72,6 +75,7 @@ import { ReportChoice, ReportDialog, ReportDialogData } from './report-dialog';
     LucideFlag,
     LucideSendHorizontal,
     LucideShieldCheck,
+    LucideUser,
     UiAlert,
     UiButton,
     UiSkeleton,
@@ -113,6 +117,11 @@ export class ConversationPane {
   protected readonly lastOwnId = computed(
     () => [...this.messages()].reverse().find((message) => message.sentByMe)?.id ?? null,
   );
+  /** First letter of the other member's name, on their avatar; empty once their account is closed. */
+  protected readonly initial = computed(() => {
+    const name = this.conversation()?.counterpart.displayName?.trim();
+    return name ? (Array.from(name)[0]?.toLocaleUpperCase(this.locale.intlLocale()) ?? '') : '';
+  });
   protected readonly price = computed(() => {
     const listing = this.conversation()?.listing;
     return listing?.price != null ? formatPrice(listing.price, this.locale.intlLocale()) : null;

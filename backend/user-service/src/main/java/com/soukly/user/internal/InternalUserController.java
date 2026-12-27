@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.soukly.user.account.AccountStatus;
 import com.soukly.user.account.UserAccount;
 import com.soukly.user.account.UserAccountRepository;
+import com.soukly.user.pro.ProService;
 
 /**
  * Seller data read by listing-service for the listing page (CATA-03). Never routed by the gateway, and protected by
@@ -28,19 +29,22 @@ class InternalUserController {
     private static final ZoneId TUNIS = ZoneId.of("Africa/Tunis");
 
     private final UserAccountRepository accounts;
+    private final ProService pros;
 
-    InternalUserController(UserAccountRepository accounts) {
+    InternalUserController(UserAccountRepository accounts, ProService pros) {
         this.accounts = accounts;
+        this.pros = pros;
     }
 
-    /** What the listing page shows of its seller; cached by listing-service. */
+    /** What the listing page shows of its seller, and the chat of its members; cached by the callers. */
     @GetMapping("/public-profile")
     @Transactional(readOnly = true)
     ResponseEntity<PublicProfile> publicProfile(@PathVariable String id) {
         UserAccount account = active(id);
         return ResponseEntity.ok().cacheControl(CacheControl.noCache())
                 .body(new PublicProfile(account.displayName(),
-                        YearMonth.from(account.createdAt().atZone(TUNIS)).toString()));
+                        YearMonth.from(account.createdAt().atZone(TUNIS)).toString(),
+                        pros.shopLogoUrl(account.id()).orElse(null)));
     }
 
     /** The phone number, for {@code POST /listings/{id}/contact} only; never stored by a cache. */
@@ -61,8 +65,11 @@ class InternalUserController {
                 .orElseThrow(UserNotFoundException::new);
     }
 
-    /** @param memberSince month of the registration, {@code 2026-03} */
-    record PublicProfile(String displayName, String memberSince) {
+    /**
+     * @param memberSince month of the registration, {@code 2026-03}
+     * @param photoUrl    logo of the open shop of a pro, null otherwise (members have no profile photo)
+     */
+    record PublicProfile(String displayName, String memberSince, String photoUrl) {
     }
 
     /** @param phone E.164, {@code +21620123456} */
