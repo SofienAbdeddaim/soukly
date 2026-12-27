@@ -37,6 +37,31 @@
   color: var(--color-accent);
 }
 
+.pane__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  margin-inline-end: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.pane__avatar,
+.sender__avatar {
+  overflow: hidden;
+}
+
+.avatar__photo {
+  inline-size: 100%;
+  block-size: 100%;
+  background-color: var(--color-surface);
+  object-fit: cover;
+}
+
 .pane__who {
   flex: 1;
   min-inline-size: 0;
@@ -204,6 +229,40 @@
   background-color: var(--color-surface-muted);
   color: var(--color-text-muted);
   font-size: 0.75rem;
+}
+
+.sender {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-inline-size: 80%;
+  margin-block-start: 6px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.sender--mine {
+  align-self: flex-end;
+}
+
+.sender__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-brand);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+}
+
+.sender__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .bubble {

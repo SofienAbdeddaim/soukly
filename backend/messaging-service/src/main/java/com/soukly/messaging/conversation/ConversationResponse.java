@@ -2,7 +2,10 @@ package com.soukly.messaging.conversation;
 
 import java.net.URI;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
+
+import com.soukly.messaging.directory.MemberDirectory;
 
 /**
  * A conversation as its member sees it in the inbox and above the messages (CHAT-01). The other member is only named:
@@ -32,19 +35,27 @@ public record ConversationResponse(UUID id, Role role, ListingCard listing, Coun
             String status) {
     }
 
-    /** @param displayName null when the account is closed or user-service did not answer */
-    public record Counterpart(String displayName) {
+    /**
+     * @param displayName null when the account is closed or user-service did not answer
+     * @param photoUrl    logo of the shop when the other member is a pro, null otherwise (members have no profile
+     *                    photo: the screens show their initial)
+     */
+    public record Counterpart(String displayName, String photoUrl) {
+
+        static Counterpart of(Optional<MemberDirectory.Member> member) {
+            return member.map(m -> new Counterpart(m.displayName(), m.photoUrl())).orElse(new Counterpart(null, null));
+        }
     }
 
     /** @param preview start of the message, on one line */
     public record LastMessage(String preview, boolean sentByMe, Instant sentAt) {
     }
 
-    static ConversationResponse of(Conversation c, UUID userId, String counterpartName, int unreadCount) {
+    static ConversationResponse of(Conversation c, UUID userId, Counterpart counterpart, int unreadCount) {
         return new ConversationResponse(c.id(), c.roleOf(userId),
                 new ListingCard(c.listingId(), c.listingTitle(), c.listingPriceMode(), c.listingPrice(), CURRENCY,
                         c.listingThumbnailUrl(), c.listingStatus()),
-                new Counterpart(counterpartName),
+                counterpart,
                 c.lastMessageAt() == null ? null
                         : new LastMessage(c.lastMessagePreview(), userId.equals(c.lastSenderId()), c.lastMessageAt()),
                 unreadCount, c.createdAt(), c.archivedBy(userId),

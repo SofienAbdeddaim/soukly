@@ -67,8 +67,11 @@ export interface ConversationView {
     thumbnailUrl: string | null;
     status: string;
   };
-  /** `displayName` null: the account was closed. */
-  counterpart: { displayName: string | null };
+  /**
+   * `displayName` null: the account was closed. `photoUrl`: logo of the shop when the other member
+   * is a pro, null otherwise (members have no profile photo: the screens show their initial).
+   */
+  counterpart: { displayName: string | null; photoUrl?: string | null };
   lastMessage: { preview: string; sentByMe: boolean; sentAt: string } | null;
   unreadCount: number;
   createdAt: string;

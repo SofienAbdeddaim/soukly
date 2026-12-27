@@ -17,7 +17,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.soukly.messaging.MessagingProperties;
 
 /**
- * Display names of the members, from the public profile of user-service, kept in memory for
+ * Display names and photos of the members, from the public profile of user-service, kept in memory for
  * {@link MessagingProperties.UserService#profileCacheTtl()} including the answer "no active account". A conversation
  * never fails because user-service is down: the name is then unknown for this answer only. Names are never logged.
  */
@@ -27,31 +27,32 @@ public class MemberDirectory {
     private static final Logger log = LoggerFactory.getLogger(MemberDirectory.class);
 
     private final RestClient client;
-    private final Cache<UUID, Optional<String>> names;
+    private final Cache<UUID, Optional<Member>> members;
 
     MemberDirectory(MessagingProperties properties) {
         this.client = InternalClients.of(properties.userService().baseUrl(), properties);
-        this.names = Caffeine.newBuilder()
+        this.members = Caffeine.newBuilder()
                 .expireAfterWrite(properties.userService().profileCacheTtl())
                 .maximumSize(properties.userService().profileCacheSize())
                 .build();
     }
 
     /** @return empty for an account that is not active (closed, deleted) or when user-service did not answer */
-    public Optional<String> displayName(UUID userId) {
-        Optional<String> cached = names.getIfPresent(userId);
+    public Optional<Member> member(UUID userId) {
+        Optional<Member> cached = members.getIfPresent(userId);
         if (cached != null) {
             return cached;
         }
         try {
             PublicProfile profile = client.get().uri("/internal/users/{id}/public-profile", userId)
                     .accept(MediaType.APPLICATION_JSON).retrieve().body(PublicProfile.class);
-            Optional<String> name = Optional.ofNullable(profile).map(PublicProfile::displayName);
-            names.put(userId, name);
-            return name;
+            Optional<Member> member = Optional.ofNullable(profile).filter(p -> p.displayName() != null)
+                    .map(p -> new Member(p.displayName(), p.photoUrl()));
+            members.put(userId, member);
+            return member;
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
-                names.put(userId, Optional.empty());
+                members.put(userId, Optional.empty());
             } else {
                 log.error("user-service refused an internal call with {}", e.getStatusCode().value());
             }
@@ -62,7 +63,15 @@ public class MemberDirectory {
         }
     }
 
+    /**
+     * What the other side of a conversation sees of a member.
+     *
+     * @param photoUrl logo of the open shop of a pro, null for a private account
+     */
+    public record Member(String displayName, String photoUrl) {
+    }
+
     /** Body of {@code GET /internal/users/{id}/public-profile}. */
-    record PublicProfile(String displayName, String memberSince) {
+    record PublicProfile(String displayName, String memberSince, String photoUrl) {
     }
 }

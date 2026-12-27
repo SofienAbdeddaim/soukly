@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.OptionalLong;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -187,6 +188,15 @@ public class ProService {
             throw new ProException.Gone();
         }
         return ProResponses.Public.of(pro, account.createdAt(), properties);
+    }
+
+    /**
+     * Public URL of the logo of an open shop, shown beside the name of its owner in the chat; empty for a private
+     * account, a closed shop or a shop without logo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> shopLogoUrl(UUID userId) {
+        return pros.findById(userId).filter(ProProfile::active).map(ProProfile::logoKey).map(properties::logoUrl);
     }
 
     /** Expiry of a valid invite link. */

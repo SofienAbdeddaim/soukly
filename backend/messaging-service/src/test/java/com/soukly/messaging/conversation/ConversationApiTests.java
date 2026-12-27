@@ -47,12 +47,28 @@ class ConversationApiTests extends IntegrationTest {
                 .andExpect(jsonPath("$.conversation.listing.currency").value("TND"))
                 .andExpect(jsonPath("$.conversation.listing.thumbnailUrl").isString())
                 .andExpect(jsonPath("$.conversation.counterpart.displayName").value("Mohamed B."))
+                .andExpect(jsonPath("$.conversation.counterpart.photoUrl").isEmpty())
                 .andExpect(jsonPath("$.conversation.lastMessage.preview").value("Bonjour, est-ce toujours disponible ?"))
                 .andExpect(jsonPath("$.conversation.lastMessage.sentByMe").value(true))
                 .andExpect(jsonPath("$.conversation.unreadCount").value(0))
                 .andExpect(jsonPath("$.message.body").value("Bonjour, est-ce toujours disponible ?"))
                 .andExpect(jsonPath("$.message.sentByMe").value(true))
                 .andExpect(jsonPath("$.message.read").value(false));
+    }
+
+    @Test
+    void theLogoOfAProShopShowsBesideItsName() throws Exception {
+        UUID pro = TestServices.pro("Auto Sfax", "https://photos.example.test/pros/logo-1.webp");
+        UUID proListing = TestServices.onlineListing(pro);
+        String conversation = id(start(buyer, proListing, "Bonjour").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.conversation.counterpart.displayName").value("Auto Sfax"))
+                .andExpect(jsonPath("$.conversation.counterpart.photoUrl")
+                        .value("https://photos.example.test/pros/logo-1.webp")));
+
+        inbox(pro, "selling")
+                .andExpect(jsonPath("$.items[0].id").value(conversation))
+                .andExpect(jsonPath("$.items[0].counterpart.displayName").value("Karim B."))
+                .andExpect(jsonPath("$.items[0].counterpart.photoUrl").isEmpty());
     }
 
     @Test
