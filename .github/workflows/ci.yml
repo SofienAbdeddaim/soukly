@@ -146,7 +146,10 @@ jobs:
   mobile-ios:
     name: mobile-ios
     needs: changes
-    if: needs.changes.outputs.mobile == 'true'
+    # Off for now (no Apple Developer account yet): skipped unless the repository variable
+    # MOBILE_IOS_CI is "true" (Settings > Secrets and variables > Actions > Variables).
+    # ci-ok counts a skipped job as green.
+    if: needs.changes.outputs.mobile == 'true' && vars.MOBILE_IOS_CI == 'true'
     # Capacitor 9 needs Xcode 27 or later (environment setup guide); this image has it as default.
     runs-on: xcode-27
     timeout-minutes: 30

@@ -13,10 +13,12 @@ on:
   workflow_dispatch:
     inputs:
       platform:
-        description: Store builds to make
+        # Android only by default: there is no Apple Developer account yet, so the ios job has no
+        # signing secrets. Pick "both" or "ios" once the iOS secrets are in mobile-release.
+        description: Store builds to make (iOS needs the Apple secrets of docs/mobile-release.md)
         type: choice
-        options: [both, android, ios]
-        default: both
+        options: [android, both, ios]
+        default: android
       environment:
         description: Site the app calls (production builds run on a version tag vX.Y.Z only)
         type: choice
