@@ -9,6 +9,7 @@ import {
   signal,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   LucideRefreshCw,
@@ -18,8 +19,9 @@ import {
   UiToggleGroup,
   UiToggleOption,
 } from '@soukly/ui';
-import { formatNumber, LocaleService } from '@soukly/i18n';
+import { formatNumber, LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { labelOf, ReferentialsApi } from '@soukly/listing-data';
+import { ProAccountApi } from '../pro/pro-account-api';
 import { PageHeader } from '../shared/page-header';
 import { DayCount, OwnerStats, OwnerStatsApi, StatsPeriod } from './owner-stats-api';
 
@@ -67,7 +69,9 @@ interface Tile {
   selector: 'app-dashboard-page',
   imports: [
     NgTemplateOutlet,
+    RouterLink,
     TranslocoPipe,
+    LocalePathPipe,
     LucideRefreshCw,
     UiAlert,
     UiButton,
@@ -85,7 +89,10 @@ export class DashboardPage implements OnInit {
   private readonly locale = inject(LocaleService);
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pros = inject(ProAccountApi);
 
+  /** New pro profiles waiting for an owner, null until counted (or when they could not be). */
+  protected readonly pendingPros = signal<number | null>(null);
   protected readonly period = signal<StatsPeriod>('7d');
   protected readonly state = signal<'loading' | 'ready'>('loading');
   protected readonly stats = signal<OwnerStats | null>(null);
@@ -282,6 +289,10 @@ export class DashboardPage implements OnInit {
   }
 
   protected async load(): Promise<void> {
+    void this.pros
+      .list({ approval: 'PENDING' })
+      .then((items) => this.pendingPros.set(items.length))
+      .catch(() => this.pendingPros.set(null));
     const load = ++this.loads;
     const stats = await this.api.load(this.period());
     // An answer for a period that is no longer the chosen one is dropped

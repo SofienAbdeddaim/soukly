@@ -20,7 +20,21 @@
   <button ui-button variant="secondary" type="button" (click)="load()">
     {{ 'account.listings.retry' | transloco }}
   </button>
-  } @case ('ready') { @if (pro(); as current) {
+  } @case ('ready') { @if (pro(); as current) { @if (current.approval === 'PENDING') {
+  <ui-alert type="info" data-testid="pro-pending">
+    <strong>{{ 'account.pro.review.pending-title' | transloco }}</strong>
+    {{ 'account.pro.review.pending' | transloco }}
+  </ui-alert>
+  } @else if (current.approval === 'DECLINED') {
+  <ui-alert type="error" data-testid="pro-declined">
+    <strong>{{ 'account.pro.review.declined-title' | transloco }}</strong>
+    {{ 'account.pro.review.declined' | transloco }} @if (current.declineReason) {
+    <span class="pro__reason"
+      >{{ 'account.pro.review.reason' | transloco }} <bdi>{{ current.declineReason }}</bdi></span
+    >
+    }
+  </ui-alert>
+  } @else {
   <a
     class="pro__shop-link"
     [routerLink]="'/pro/' + current.slug | localePath"
@@ -37,7 +51,7 @@
     <svg lucideFileSpreadsheet [size]="18" aria-hidden="true"></svg>
     {{ 'account.imports.title' | transloco }}
   </a>
-  } @else {
+  } } @else {
   <p class="pro__intro">{{ 'account.pro.intro' | transloco }}</p>
   @if (invited()) {
   <ui-alert type="success" data-testid="pro-invited"
@@ -50,7 +64,9 @@
 
     @if (pro(); as current) {
     <aside class="pro__side">
+      @if (current.approval === 'APPROVED') {
       <app-badge-card [pro]="current" (changed)="pro.set($event)" />
+      }
 
       <section class="card" aria-labelledby="pro-close-title">
         <h2 id="pro-close-title" class="card__title">

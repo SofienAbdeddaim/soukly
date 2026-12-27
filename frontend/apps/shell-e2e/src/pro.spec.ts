@@ -86,6 +86,10 @@ async function fakePros(page: Page, options: { owner?: boolean } = {}): Promise<
         badgeStatus: 'NONE',
         badgeRequestedAt: null,
         refuseReason: null,
+        // An invite link of an owner needs no review
+        approval: body['inviteCode'] ? 'APPROVED' : 'PENDING',
+        approvalRequestedAt: '2026-12-25T08:00:00Z',
+        declineReason: null,
         slugChangeAllowedFrom: '2027-01-24T08:00:00Z',
         checks: {
           registrationNumber: !!body['registrationNumber'],
@@ -104,7 +108,10 @@ async function fakePros(page: Page, options: { owner?: boolean } = {}): Promise<
         });
   });
   await page.route('**/api/users/admin/pros**', (route) => {
-    const path = new URL(route.request().url()).pathname;
+    const url = new URL(route.request().url());
+    const path = url.pathname;
+    const pending =
+      url.searchParams.get('approval') === 'PENDING' || path.endsWith('/profile/decline');
     const pro = {
       userId: '11111111-2222-4333-8444-555555555555',
       displayName: 'Karim',
@@ -113,7 +120,16 @@ async function fakePros(page: Page, options: { owner?: boolean } = {}): Promise<
       memberSince: '2026-03',
       ...PRO,
       registrationNumber: '1234567/A',
-      badgeStatus: path.endsWith('/approve') ? 'VERIFIED' : 'REQUESTED',
+      badgeStatus:
+        path.endsWith('/approve') && !path.endsWith('/profile/approve')
+          ? 'VERIFIED'
+          : pending || path.endsWith('/profile/approve')
+            ? 'NONE'
+            : 'REQUESTED',
+      approval: path.endsWith('/profile/decline') ? 'DECLINED' : pending ? 'PENDING' : 'APPROVED',
+      approvalRequestedAt: '2026-12-24T09:00:00Z',
+      approvalDecidedAt: null,
+      declineReason: null,
       badgeRequestedAt: '2026-12-24T10:00:00Z',
       decidedAt: null,
       refuseReason: null,
@@ -162,7 +178,7 @@ test.describe('pro sellers', () => {
     await expect(page.getByTestId('shop-gone')).toContainText('Cette boutique est fermée');
   });
 
-  test('a member opens a shop and requests the badge', async ({ page }) => {
+  test('a member asks for a shop, which opens once an owner approves it', async ({ page }) => {
     await fakeAccountApi(page, { signedIn: true });
     const pros = await fakePros(page);
     await page.goto('/fr/account/profile');
@@ -174,26 +190,41 @@ test.describe('pro sellers', () => {
     await page.getByLabel('Gouvernorat').selectOption('sfax');
     await page.getByLabel('Délégation').selectOption('sfax.sfax-ville');
     await page.getByLabel('Matricule fiscal ou RNE').fill('1234567/a');
+    await expect(page.getByTestId('pro-save')).toHaveText('Envoyer ma demande');
     await page.getByTestId('pro-save').click();
 
-    await expect(page.getByTestId('pro-shop-link')).toHaveAttribute('href', '/fr/pro/auto-sfax');
+    await expect(page.getByTestId('pro-pending')).toContainText('Demande en cours de vérification');
+    await expect(page.getByTestId('pro-shop-link')).toHaveCount(0);
+    await expect(page.getByTestId('badge-card')).toHaveCount(0);
     expect(pros.saves[0]).toMatchObject({
       businessName: 'Auto Sfax',
       registrationNumber: '1234567/a',
     });
+    await expectNoSeriousA11yViolations(page);
+
+    // An owner approves the profile
+    pros.own = { ...pros.own, approval: 'APPROVED' };
+    await page.reload();
+    await expect(page.getByTestId('pro-shop-link')).toHaveAttribute('href', '/fr/pro/auto-sfax');
     await page.getByTestId('badge-request').click();
     await expect(page.getByTestId('badge-requested')).toContainText('Demande envoyée');
     await expectNoSeriousA11yViolations(page);
   });
 
-  test('an owner grants the badge from the Pros page', async ({ page }) => {
+  test('an owner approves a new pro, then grants a badge from the Pros page', async ({ page }) => {
     await fakeAccountApi(page, { signedIn: true });
     await fakePros(page, { owner: true });
     await page.goto('/fr/account/profile');
 
     await page.getByTestId('profile-pros').click();
     await expect(page).toHaveURL('/fr/account/pros');
+    await expect(page.getByTestId('pros-approval')).toHaveText('À valider');
     await expect(page.getByTestId('pros-list')).toContainText('1234567/A');
+    await expectNoSeriousA11yViolations(page);
+    await page.getByTestId('pros-profile-approve').click();
+    await expect(page.getByTestId('pros-empty')).toBeVisible();
+
+    await page.getByTestId('pros-filter-REQUESTED').click();
     await page.getByTestId('pros-approve').click();
     await expect(page.getByTestId('pros-empty')).toBeVisible();
   });

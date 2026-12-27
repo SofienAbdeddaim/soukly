@@ -323,3 +323,20 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* New pro profiles waiting for an owner: a link to the review queue */
+.dashboard__requests {
+  display: block;
+  padding: 12px 16px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dashboard__requests:hover,
+.dashboard__requests:focus-visible {
+  border-color: var(--color-brand);
+}

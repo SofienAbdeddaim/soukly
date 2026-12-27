@@ -771,11 +771,12 @@
       "instagram": "Instagram posts",
       "failed": "Failed: {{count}}",
       "reports": "Conversations reported in total: {{count}}"
-    }
+    },
+    "pro-requests": "Pro requests to review: {{count}}"
   },
   "pro": {
     "title": "I am a professional",
-    "intro": "Car dealer, agency, shop or service provider: open your shop on Soukly. Your listings are grouped there under the name of your business.",
+    "intro": "Car dealer, agency, shop or service provider: ask for your shop on Soukly. Once our team approves it, your listings are grouped there under the name of your business.",
     "invited": "Soukly invited you: fill in this form to open your shop.",
     "invite-invalid": "This invite link is no longer valid. Save again to open your shop without it.",
     "load-error": "Your pro profile could not be loaded. Check your connection, then try again.",
@@ -815,7 +816,7 @@
       "slug-hint": "Lower-case Latin letters, digits and hyphens. It can change once a month.",
       "slug-locked": "You can change it again from {{date}}.",
       "save": "Save",
-      "create": "Open my shop"
+      "create": "Send my request"
     },
     "badge": {
       "title": "\"Verified pro\" badge",
@@ -854,6 +855,14 @@
       "login": "I already have an account",
       "invalid": "This invite link is unknown, already used or expired.",
       "without": "Open my shop without an invite"
+    },
+    "requested": "Request sent. Our team checks it and will email you.",
+    "review": {
+      "pending-title": "Request being checked.",
+      "pending": "Our team is checking your pro profile. Your shop page opens as soon as it is approved, and you will get an email. You can still edit your profile.",
+      "declined-title": "Request declined.",
+      "declined": "Fix your pro profile, then save it to send it again.",
+      "reason": "Reason:"
     }
   },
   "pros": {
@@ -863,7 +872,8 @@
       "REQUESTED": "Requests",
       "VERIFIED": "Verified",
       "REFUSED": "Refused",
-      "ALL": "All"
+      "ALL": "All",
+      "PENDING": "New pros"
     },
     "status": {
       "NONE": "No request",
@@ -897,7 +907,16 @@
       "copy": "Copy",
       "link": "Invite link",
       "expires": "Valid until {{date}}. It will not be shown again."
-    }
+    },
+    "approval": {
+      "PENDING": "To review",
+      "APPROVED": "Approved",
+      "DECLINED": "Declined"
+    },
+    "profile-approve": "Approve and open the shop",
+    "decline": "Decline the request",
+    "profile-approved": "Shop of {{name}} opened.",
+    "declined": "Request of {{name}} declined."
   },
   "imports": {
     "title": "Import my stock",

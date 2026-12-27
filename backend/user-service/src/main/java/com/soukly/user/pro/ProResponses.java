@@ -22,7 +22,8 @@ final class ProResponses {
     record Own(String slug, String businessName, BusinessType businessType, String governorateCode,
             String delegationCode, String logoKey, String logoUrl, String description, String openingHours,
             String websiteUrl, String facebookUrl, String registrationNumber, BadgeStatus badgeStatus,
-            Instant badgeRequestedAt, String refuseReason, Instant slugChangeAllowedFrom, BadgeChecks checks) {
+            Instant badgeRequestedAt, String refuseReason, Instant slugChangeAllowedFrom, BadgeChecks checks,
+            ProfileApproval approval, Instant approvalRequestedAt, String declineReason) {
 
         @Override
         public String toString() {
@@ -57,7 +58,8 @@ final class ProResponses {
     record Admin(UUID userId, String displayName, String email, String phone, String memberSince, String slug,
             String businessName, BusinessType businessType, String governorateCode, String delegationCode,
             String logoUrl, String websiteUrl, String facebookUrl, String registrationNumber, BadgeStatus badgeStatus,
-            Instant badgeRequestedAt, Instant decidedAt, String refuseReason, Instant createdAt) {
+            Instant badgeRequestedAt, Instant decidedAt, String refuseReason, Instant createdAt,
+            ProfileApproval approval, Instant approvalRequestedAt, Instant approvalDecidedAt, String declineReason) {
 
         @Override
         public String toString() {

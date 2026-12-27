@@ -62,6 +62,9 @@ class AccountMailer {
             case AccountMail.ProBadgeApproved a -> "pro-badge-approved";
             case AccountMail.ProBadgeRefused r -> "pro-badge-refused";
             case AccountMail.ProBadgeWithdrawn w -> "pro-badge-withdrawn";
+            case AccountMail.ProProfileApproved a -> "pro-profile-approved";
+            case AccountMail.ProProfileDeclined d -> "pro-profile-declined";
+            case AccountMail.ProRequestReceived r -> "pro-request";
         };
         try {
             Context context = context(mail);
@@ -135,6 +138,20 @@ class AccountMailer {
                 context.setVariable("businessName", w.businessName());
                 context.setVariable("reason", w.reason());
                 context.setVariable("proUrl", properties.frontUrl("/" + lang + "/account/pro"));
+            }
+            case AccountMail.ProProfileApproved a -> {
+                context.setVariable("businessName", a.businessName());
+                context.setVariable("shopUrl", properties.frontUrl("/" + lang + "/pro/" + a.slug()));
+            }
+            case AccountMail.ProProfileDeclined d -> {
+                context.setVariable("businessName", d.businessName());
+                context.setVariable("reason", d.reason());
+                context.setVariable("proUrl", properties.frontUrl("/" + lang + "/account/pro"));
+            }
+            case AccountMail.ProRequestReceived r -> {
+                context.setVariable("kind", r.kind());
+                context.setVariable("businessName", r.businessName());
+                context.setVariable("prosUrl", properties.frontUrl("/" + lang + "/account/pros"));
             }
         }
         return context;

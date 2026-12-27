@@ -1,0 +1,9 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{'pro-request.' + ${kind}})] [(${businessName})].
+
+[(#{pro-request.next})]
+
+[(#{pro-request.button})]: [(${prosUrl})]
+
+[(#{common.signature})]

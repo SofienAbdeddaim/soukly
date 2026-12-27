@@ -47,7 +47,16 @@
     </div>
   </div>
 
-  @if (state() === 'loading' && !stats()) {
+  @if (pendingPros(); as count) {
+  <a
+    class="dashboard__requests"
+    [routerLink]="'/account/pros' | localePath"
+    [queryParams]="{ filter: 'PENDING' }"
+    data-testid="dashboard-pro-requests"
+  >
+    {{ 'account.dashboard.pro-requests' | transloco: { count: count } }}
+  </a>
+  } @if (state() === 'loading' && !stats()) {
   <div class="dashboard__tiles">
     @for (tile of [1, 2, 3, 4, 5, 6]; track tile) {
     <ui-skeleton variant="card" blockSize="104px" />

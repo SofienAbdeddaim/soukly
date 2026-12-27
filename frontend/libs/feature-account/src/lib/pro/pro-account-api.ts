@@ -6,6 +6,9 @@ import { firstValueFrom } from 'rxjs';
 
 export type BadgeStatus = 'NONE' | 'REQUESTED' | 'VERIFIED' | 'REFUSED';
 
+/** Review of a pro profile by the owners: the shop opens once `APPROVED`. */
+export type ProfileApproval = 'PENDING' | 'APPROVED' | 'DECLINED';
+
 /** `GET /users/me/pro`: the pro form and the state of the "Verified pro" badge (PRO-01). */
 export interface OwnPro {
   slug: string;
@@ -33,6 +36,10 @@ export interface OwnPro {
     /** Null while the badge does not need a verified phone number (until VER-01). */
     phoneVerified: boolean | null;
   };
+  approval: ProfileApproval;
+  approvalRequestedAt: string | null;
+  /** Why the owners declined the profile; null otherwise. */
+  declineReason: string | null;
 }
 
 /** `PUT /users/me/pro`: optional members are null. */
@@ -72,7 +79,14 @@ export interface AdminPro {
   decidedAt: string | null;
   refuseReason: string | null;
   createdAt: string;
+  approval: ProfileApproval;
+  approvalRequestedAt: string | null;
+  approvalDecidedAt: string | null;
+  declineReason: string | null;
 }
+
+/** Which pros the owners list: the profiles to review, or the approved ones by badge. */
+export type AdminProQuery = { approval: ProfileApproval } | { status: BadgeStatus } | null;
 
 /** `POST /users/admin/pro-invites`: the link is shown once. */
 export interface ProInvite {
@@ -85,8 +99,8 @@ export interface ProInvite {
 const USERS = `${API_PREFIX}/users`;
 
 /**
- * The pro side of an account (PRO-01): the pro form, the badge request and going back to a
- * private account; the invite links; and the "Pros" page of the owners (`/users/admin/**`).
+ * The pro side of an account (PRO-01): the pro form (a request the owners review), the badge
+ * request and going back to a private account; the invite links; and the "Pros" page of the owners (`/users/admin/**`).
  * `GET /users/me/pro` is `404 pro-not-found` for a private account.
  */
 @Injectable({ providedIn: 'root' })
@@ -118,11 +132,24 @@ export class ProAccountApi {
     );
   }
 
-  list(status: BadgeStatus | null): Promise<AdminPro[]> {
-    const params: Record<string, string> = status ? { status } : {};
+  list(query: AdminProQuery): Promise<AdminPro[]> {
+    const params: Record<string, string> = query ? { ...query } : {};
     return firstValueFrom(
       this.http.get<{ items: AdminPro[] }>(`${USERS}/admin/pros`, { params }),
     ).then((answer) => answer.items);
+  }
+
+  /** Opens the shop of a pending profile. `409 profile-not-pending` when already decided. */
+  approveProfile(userId: string): Promise<AdminPro> {
+    return firstValueFrom(
+      this.http.post<AdminPro>(`${USERS}/admin/pros/${userId}/profile/approve`, null),
+    );
+  }
+
+  declineProfile(userId: string, reason: string): Promise<AdminPro> {
+    return firstValueFrom(
+      this.http.post<AdminPro>(`${USERS}/admin/pros/${userId}/profile/decline`, { reason }),
+    );
   }
 
   approve(userId: string): Promise<AdminPro> {

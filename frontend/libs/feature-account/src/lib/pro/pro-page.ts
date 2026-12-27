@@ -65,10 +65,11 @@ export class ProPage implements OnInit {
   }
 
   protected onSaved(pro: OwnPro): void {
-    const created = this.pro() === null;
+    const before = this.pro();
     this.pro.set(pro);
     this.invited.set(false);
-    this.toasts.success(created ? 'pro.created' : 'pro.saved');
+    const sent = pro.approval === 'PENDING' && before?.approval !== 'PENDING';
+    this.toasts.success(sent ? 'pro.requested' : before === null ? 'pro.created' : 'pro.saved');
   }
 
   protected async close(): Promise<void> {
