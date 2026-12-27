@@ -388,6 +388,9 @@ importers:
       '@soukly/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@soukly/listing-data':
+        specifier: workspace:*
+        version: link:../listing-data
       '@soukly/messaging-data':
         specifier: workspace:*
         version: link:../messaging-data
