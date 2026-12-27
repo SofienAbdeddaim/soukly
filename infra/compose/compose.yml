@@ -302,6 +302,8 @@ services:
       ANDROID_PACKAGE: ${ANDROID_PACKAGE:-}
       ANDROID_CERT_SHA256: ${ANDROID_CERT_SHA256:-}
       IOS_APP_IDS: ${IOS_APP_IDS:-}
+      # Meta Pixel of the environment (TRK-01), loaded only after the visitor's consent; empty: none
+      META_PIXEL_ID: ${META_PIXEL_ID:-}
     networks:
       default:
       edge:

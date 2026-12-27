@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
-version: 2026-12-24
-effectiveDate: 2026-12-24
+version: 2026-12-27
+effectiveDate: 2026-12-27
 draft: true
 ---
 
@@ -47,9 +47,11 @@ You can change your account information from "My profile" and delete your accoun
 
 ## Cookies and local storage {#cookies}
 
-Soukly only uses one technical cookie, needed to stay signed in. Your browser also remembers your language, your governorate and the draft of your listing.
+On the website, Soukly uses one technical cookie, needed to stay signed in, and one cookie that keeps your cookie choice for 6 months. Your browser also remembers your language, your governorate and the draft of your listing.
 
-To count its visits, Soukly keeps a random visitor id in your browser or in the app (the same one counts the views of a listing page). While a page is open, it tells our servers this id, whether you use the website or the app, a phone or a computer, and whether you came from Facebook, Instagram, Google, another site or directly. We keep only an irreversible fingerprint of the id, never linked to your account, your name or your location, and erase it after 400 days. No third-party audience measurement or advertising tool is used.
+To count its visits, Soukly keeps a random visitor id in your browser or in the app (the same one counts the views of a listing page). While a page is open, it tells our servers this id, whether you use the website or the app, a phone or a computer, and whether you came from Facebook, Instagram, Google, another site or directly. We keep only an irreversible fingerprint of the id, never linked to your account, your name or your location, and erase it after 400 days. No other audience measurement tool is used.
+
+**Ad measurement (Meta Pixel), only if you accept it.** To know which visits come from its Facebook and Instagram ads, the website can load the Meta Pixel of Meta Platforms Ireland Ltd. It is loaded only after you click "Accept" in the cookie banner, or if you turn on "Ad measurement" in "Cookie settings" at the bottom of every page. It then sets the `_fbp` and `_fbc` cookies and sends Meta the pages viewed and these actions: viewing a listing (its id, category and price), searching (its category, and its text only when it holds no digit), creating an account, publishing a listing, showing a number or writing to a seller. No name, email, phone number or message content is sent. Meta processes this data under its own policy, including outside Tunisia. You can withdraw your consent at any time in "Cookie settings": the Pixel stops and its cookies are deleted. Your choice is kept for 6 months, then asked again. The mobile app does not use the Meta Pixel.
 
 ## Contact {#contact}
 

@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  inject,
   input,
   viewChild,
 } from '@angular/core';
@@ -10,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCircleCheck, UiButton } from '@soukly/ui';
 import { LocalePathPipe } from '@soukly/i18n';
+import { MetaPixel } from '@soukly/listing-data';
 import { PushInvite } from './push-invite';
 
 /**
@@ -82,6 +84,8 @@ export class DonePage {
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   constructor() {
+    // Reached only right after "Publish" (ANN-04): one conversion per published listing.
+    inject(MetaPixel).trackCustom('PublishListing');
     afterNextRender(() => this.heading().nativeElement.focus({ preventScroll: true }));
   }
 }

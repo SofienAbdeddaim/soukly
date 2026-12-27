@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { MetaPixel, ConsentStore } from '@soukly/listing-data';
 import { LucideShare, UiButton } from '@soukly/ui';
 import { filter, map } from 'rxjs';
 import { InstallPrompt } from './install-prompt';
@@ -84,8 +85,14 @@ export class InstallBanner {
     { initialValue: this.router.url },
   );
 
+  private readonly pixel = inject(MetaPixel);
+  private readonly consent = inject(ConsentStore);
+
+  /** Never over the cookie banner (TRK-01): the cookie choice comes first. */
   protected readonly mode = computed(() =>
-    TASK_PAGES.test(this.url()) ? null : this.prompt.mode(),
+    TASK_PAGES.test(this.url()) || this.pixel.askConsent() || this.consent.settingsOpen()
+      ? null
+      : this.prompt.mode(),
   );
 
   protected install(): void {

@@ -8,6 +8,7 @@
     "@jsverse/transloco": "^8.4.0",
     "@soukly/auth": "workspace:*",
     "@soukly/i18n": "workspace:*",
+    "@soukly/listing-data": "workspace:*",
     "@soukly/messaging-data": "workspace:*",
     "@soukly/social-data": "workspace:*",
     "@soukly/ui": "workspace:*",
