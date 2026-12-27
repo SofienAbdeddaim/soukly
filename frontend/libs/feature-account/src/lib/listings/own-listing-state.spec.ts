@@ -28,6 +28,16 @@ describe('own listing state', () => {
     expect(primaryActionOf(card, NOW)).toBe('extend');
   });
 
+  it('shows a listing removed by Soukly, which can only be deleted', () => {
+    const removed = ownListingCard({
+      status: 'INACTIVE',
+      removedBySoukly: { at: inDays(-1), reason: 'FORBIDDEN', note: null },
+    });
+
+    expect(badgeOf(removed, NOW)).toEqual({ key: 'removed', tone: 'danger' });
+    expect(primaryActionOf(removed, NOW)).toBe('none');
+  });
+
   it('puts an expired or deactivated listing back online', () => {
     const expired = ownListingCard({ status: 'EXPIRED', expiresAt: inDays(-11) });
     const inactive = ownListingCard({ status: 'INACTIVE' });

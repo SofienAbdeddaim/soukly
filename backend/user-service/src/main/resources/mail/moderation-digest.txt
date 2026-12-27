@@ -1,0 +1,5 @@
+[(#{moderation-digest.intro(${count})})]
+
+[(#{moderation-digest.button})]: [(${queueUrl})]
+
+[(#{common.signature})]

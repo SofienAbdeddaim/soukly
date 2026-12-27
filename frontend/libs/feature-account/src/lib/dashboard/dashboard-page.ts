@@ -58,6 +58,8 @@ interface Tile {
   hint: string | null;
   hintParams: Record<string, string>;
   trend: 'up' | 'down' | null;
+  /** Page the tile opens, under the account (`admin`), or none. */
+  link?: string;
 }
 
 /**
@@ -147,6 +149,13 @@ export class DashboardPage implements OnInit {
         this.compared('posted', listings.posted, listings.previousPosted),
         this.tile('live', listings.live, 'expiring', { count: this.number(listings.expiringSoon) }),
       );
+      // Reported listings waiting for a decision (ADM-01); absent from an older listing-service
+      if (listings.openReports !== undefined) {
+        tiles.push({
+          ...this.tile('reports', listings.openReports, 'reports-open', {}),
+          link: '/account/admin',
+        });
+      }
     }
     if (users) {
       const accounts = users.accounts;

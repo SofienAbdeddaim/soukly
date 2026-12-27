@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http
 import { inject, Injectable } from '@angular/core';
 import { API_PREFIX, problemCode } from '@soukly/auth';
 import { firstValueFrom } from 'rxjs';
-import { Listing, PublicListing } from './models';
+import { Listing, ModerationReason, PublicListing } from './models';
 import { VisitorId } from './visitor-id';
 
 /** What `GET /listings/{id}` answered (CATA-03). */
@@ -64,6 +64,20 @@ export class ListingPageApi {
       ),
     );
     return answer.phone;
+  }
+
+  /**
+   * Reports a listing of someone else that is online (ADM-01); a new report of the same member
+   * replaces the previous one. Rejects with the `HttpErrorResponse`: `401`, `409 own-listing`,
+   * `410`, `429 report-limit-reached`.
+   */
+  async report(id: string, reason: ModerationReason, comment: string | null): Promise<void> {
+    await firstValueFrom(
+      this.http.post<void>(`${API_PREFIX}/listings/${encodeURIComponent(id)}/reports`, {
+        reason,
+        comment,
+      }),
+    );
   }
 
   /**

@@ -1,7 +1,7 @@
 package com.soukly.common.event;
 
 /**
- * Topics and types of the listing events, produced by listing-service (ANN-03, ANN-05). Contract:
+ * Topics and types of the listing events, produced by listing-service (ANN-03, ANN-05, ADM-01). Contract:
  * {@code docs/events/listing-events.md}.
  */
 public final class ListingEvents {
@@ -32,6 +32,12 @@ public final class ListingEvents {
 
     /** Data: empty object. social-publisher removes the posts of the listing (SOC-04, SOC-05). */
     public static final String DELETED = "listing.deleted";
+
+    /**
+     * Data: {@link ListingRemovedData}. Written after {@code listing.deactivated} when an owner of Soukly removes a
+     * listing (ADM-01): the consumers of {@code listing.deactivated} need nothing more; user-service emails the seller.
+     */
+    public static final String REMOVED = "listing.removed";
 
     /** {@code schemaVersion} of every type today. */
     public static final int SCHEMA_VERSION = 1;

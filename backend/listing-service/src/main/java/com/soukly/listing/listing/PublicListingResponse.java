@@ -16,12 +16,13 @@ import java.util.UUID;
  * @param photos   READY photos, cover first, with their 1600 and 400 px WebP versions (ANN-02)
  * @param shortRef short reference of the Instagram captions, shown as "Réf. 8F3C2K9A" (SOC-05)
  * @param viewCount visitors who opened its page, once a day each
+ * @param underReview hidden from the search after scam reports until Soukly decides (ADM-01): the page shows a banner
  */
 public record PublicListingResponse(UUID id, ListingStatus status, ListingKind kind, String categoryCode,
         String title, String description, PriceMode priceMode, Long price, String currency, boolean negotiable,
         String governorateCode, String delegationCode, Map<String, Object> attributes,
         List<ListingResponse.Photo> photos, Instant publishedAt, ListingResponse.Seller seller, String shortRef,
-        long viewCount) {
+        long viewCount, boolean underReview) {
 
     static PublicListingResponse of(ListingReading reading) {
         Listing listing = reading.view().listing();
@@ -31,6 +32,6 @@ public record PublicListingResponse(UUID id, ListingStatus status, ListingKind k
                 content.negotiable(), content.governorateCode(), content.delegationCode(), content.attributes(),
                 reading.view().photos().stream().map(ListingResponse.Photo::of).toList(), listing.publishedAt(),
                 ListingResponse.Seller.of(listing.ownerId(), reading.seller(), reading.pro()), listing.shortRef(),
-                reading.viewCount());
+                reading.viewCount(), reading.underReview());
     }
 }

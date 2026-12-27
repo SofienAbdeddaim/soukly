@@ -195,6 +195,35 @@ test.describe('my listings', () => {
     expect(api.actions).toEqual([`delete ${id(3)}`]);
   });
 
+  test('a listing removed by Soukly shows the reason and can only be deleted', async ({ page }) => {
+    await fakeAccountApi(page, { signedIn: true });
+    await fakeListingApi(page, [
+      listing(7, {
+        status: 'INACTIVE',
+        title: 'Montre de marque',
+        removedBySoukly: {
+          at: inDays(-1),
+          reason: 'FORBIDDEN',
+          note: 'Les contrefaçons sont interdites.',
+        },
+      }),
+    ]);
+    await page.goto('/fr/account/listings?tab=inactive');
+
+    const removed = card(page, 'Montre de marque');
+    await expect(removed.getByTestId('own-listing-badge')).toHaveText('Retirée par Soukly');
+    await expect(removed.getByTestId('own-listing-removed')).toContainText(
+      'Motif : Article interdit.',
+    );
+    await expect(removed.getByTestId('own-listing-removed')).toContainText(
+      'Les contrefaçons sont interdites.',
+    );
+    await expect(removed.getByRole('button', { name: 'Remettre en ligne' })).toHaveCount(0);
+    await removed.getByRole('button', { name: /Plus d’actions/ }).click();
+    await expect(page.getByRole('menuitem', { name: 'Modifier' })).toHaveCount(0);
+    await expect(page.getByRole('menuitem', { name: 'Supprimer' })).toBeVisible();
+  });
+
   test('Arabic: right to left, ar-TN prices and dates', async ({ page }) => {
     await open(page, '/ar/account/listings?tab=expired');
 

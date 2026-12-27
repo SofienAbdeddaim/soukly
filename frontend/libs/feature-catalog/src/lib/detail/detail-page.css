@@ -194,6 +194,46 @@
   font-size: 0.75rem;
 }
 
+/* "Report this listing" (ADM-01): discreet, under the seller */
+.detail__report {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.detail__report:hover {
+  color: var(--color-text);
+}
+
+.detail__report:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+.detail__review {
+  margin-block: 12px;
+  margin-inline: 16px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-warning-border);
+  background-color: var(--color-warning-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
 /* Kept above the mobile bar of the shell (3.5rem, its border and the safe area of the phone, below 768px). */
 .detail__bar {
   position: fixed;
@@ -253,6 +293,11 @@
 
   .detail__content {
     padding-inline: 0;
+  }
+
+  .detail__review {
+    margin-block: 0 16px;
+    margin-inline: 0;
   }
 
   .detail__aside {

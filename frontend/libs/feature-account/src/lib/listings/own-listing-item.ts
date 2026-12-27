@@ -110,7 +110,8 @@ export class OwnListingItem {
       case 'DRAFT':
         return this.continueCommands();
       default:
-        return this.editCommands();
+        // A listing removed by Soukly cannot be edited: its title opens nothing
+        return this.card().removedBySoukly ? null : this.editCommands();
     }
   });
   protected readonly editCommands = computed(() => [

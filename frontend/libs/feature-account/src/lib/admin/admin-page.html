@@ -1,0 +1,312 @@
+<app-page-header
+  titleId="admin-title"
+  [title]="'account.admin.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.title' | transloco"
+/>
+
+<section class="admin" aria-labelledby="admin-title" data-testid="admin-page">
+  <nav class="admin__tabs" [attr.aria-label]="'account.admin.tabs.label' | transloco">
+    <span class="admin__tab admin__tab--current" aria-current="page"
+      >{{ 'account.admin.tabs.listings' | transloco }} @if (openCount()) {
+      <span class="admin__count" data-testid="admin-open-count">{{ openCount() }}</span>
+      }</span
+    >
+    <span class="admin__tab admin__tab--soon" aria-disabled="true"
+      >{{ 'account.admin.tabs.conversations' | transloco }}</span
+    >
+    <a class="admin__tab" [routerLink]="'/account/pros' | localePath" data-testid="admin-tab-pros"
+      >{{ 'account.admin.tabs.pros' | transloco }}</a
+    >
+  </nav>
+
+  <div class="admin__body" [class.admin__body--selected]="selected()">
+    <div class="admin__list">
+      <div
+        class="admin__filters"
+        role="group"
+        [attr.aria-label]="'account.admin.lists' | transloco"
+      >
+        <button
+          type="button"
+          class="admin__filter"
+          [attr.aria-pressed]="list() === 'open'"
+          (click)="show('open')"
+          data-testid="admin-list-open"
+        >
+          {{ 'account.admin.open' | transloco }}
+        </button>
+        <button
+          type="button"
+          class="admin__filter"
+          [attr.aria-pressed]="list() === 'removed'"
+          (click)="show('removed')"
+          data-testid="admin-list-removed"
+        >
+          {{ 'account.admin.removed-list' | transloco }}
+        </button>
+      </div>
+
+      @switch (state()) { @case ('loading') {
+      <ui-skeleton variant="card" blockSize="160px" />
+      } @case ('error') {
+      <ui-alert type="error">{{ 'account.admin.load-error' | transloco }}</ui-alert>
+      <button ui-button variant="secondary" type="button" (click)="load()">
+        {{ 'account.listings.retry' | transloco }}
+      </button>
+      } @case ('ready') { @if (!items().length) {
+      <p class="admin__muted admin__empty" data-testid="admin-empty">
+        {{ (list() === 'open' ? 'account.admin.empty' : 'account.admin.empty-removed') | transloco
+        }}
+      </p>
+      } @else {
+      <ul class="admin__items" data-testid="admin-queue">
+        @for (item of items(); track item.listingId) {
+        <li>
+          <button
+            type="button"
+            class="row"
+            [class.row--selected]="selected() === item.listingId"
+            [attr.aria-pressed]="selected() === item.listingId"
+            [attr.data-listing-id]="item.listingId"
+            data-testid="admin-row"
+            (click)="open(item)"
+          >
+            @if (item.coverThumbnailUrl; as src) {
+            <img class="row__image" [src]="src" alt="" loading="lazy" width="64" height="64" />
+            } @else {
+            <span class="row__image row__image--empty"
+              ><svg lucideImage [size]="20" aria-hidden="true"></svg
+            ></span>
+            }
+            <span class="row__text">
+              <span class="row__title" dir="auto"
+                >{{ item.title ?? ('account.listings.untitled' | transloco) }}</span
+              >
+              <span class="row__meta">
+                @if (item.price !== null) { <bdi>{{ item.price | price }}</bdi> · } {{
+                item.seller.displayName ?? ('account.admin.unknown-seller' | transloco) }}
+              </span>
+              @if (list() === 'open') {
+              <span class="row__chips">
+                @for (entry of reasonsOf(item); track entry.reason) {
+                <ui-badge
+                  [tone]="entry.reason === 'SCAM' || entry.reason === 'FORBIDDEN' ? 'danger' : 'neutral'"
+                  >{{ 'account.admin.reasons.' + entry.reason | transloco }} ×{{ entry.count
+                  }}</ui-badge
+                >
+                } @if (item.hiddenUntilReview) {
+                <ui-badge tone="warning" data-testid="admin-hidden"
+                  >{{ 'account.admin.hidden' | transloco }}</ui-badge
+                >
+                }
+              </span>
+              } @else {
+              <span class="row__meta"
+                >{{ 'account.admin.removed-on' | transloco: { date: date(item.removedAt) } }}</span
+              >
+              }
+            </span>
+            @if (list() === 'open') {
+            <span
+              class="row__count"
+              [attr.aria-label]="'account.admin.reporters' | transloco: { count: item.reporters }"
+              ><svg lucideFlag [size]="14" aria-hidden="true"></svg>{{ item.reporters }}</span
+            >
+            }
+          </button>
+        </li>
+        }
+      </ul>
+      } } }
+    </div>
+
+    <div class="admin__detail" aria-live="polite">
+      @switch (detailState()) { @case ('idle') {
+      <p class="admin__muted admin__placeholder">{{ 'account.admin.pick' | transloco }}</p>
+      } @case ('loading') {
+      <ui-skeleton variant="card" blockSize="240px" />
+      } @case ('error') {
+      <ui-alert type="error">{{ 'account.admin.load-error' | transloco }}</ui-alert>
+      } @case ('ready') { @if (detail(); as current) {
+      <article class="card detail" data-testid="admin-detail">
+        <button type="button" class="detail__back" (click)="close()" data-testid="admin-back">
+          {{ 'account.admin.back' | transloco }}
+        </button>
+        <div class="detail__head">
+          @if (current.item.coverThumbnailUrl; as src) {
+          <img class="detail__image" [src]="src" alt="" width="96" height="96" />
+          }
+          <div class="detail__identity">
+            <h2 class="card__title" dir="auto">
+              {{ current.item.title ?? ('account.listings.untitled' | transloco) }}
+            </h2>
+            <p class="admin__muted">
+              @if (current.item.price !== null) { <bdi>{{ current.item.price | price }}</bdi> · } {{
+              'account.admin.status.' + current.item.status | transloco }}
+            </p>
+            @if (current.item.status === 'PUBLISHED') {
+            <a
+              class="detail__link"
+              [routerLink]="'/listings/' + current.item.listingId | localePath"
+              data-testid="admin-view-listing"
+              >{{ 'account.admin.view' | transloco }}</a
+            >
+            }
+          </div>
+        </div>
+
+        <dl class="detail__facts">
+          <div>
+            <dt>{{ 'account.admin.seller' | transloco }}</dt>
+            <dd>
+              {{ current.item.seller.displayName ?? ('account.admin.unknown-seller' | transloco) }}
+              @if (current.item.seller.memberSince) { · {{ 'account.admin.member-since' | transloco:
+              { since: month(current.item.seller.memberSince) } }} }
+            </dd>
+          </div>
+          @if (current.item.sellerOtherOpenReports) {
+          <div>
+            <dt>{{ 'account.admin.other-reports' | transloco }}</dt>
+            <dd data-testid="admin-other-reports">{{ current.item.sellerOtherOpenReports }}</dd>
+          </div>
+          } @if (current.removal; as removal) {
+          <div>
+            <dt>{{ 'account.admin.removal' | transloco }}</dt>
+            <dd data-testid="admin-removal">
+              {{ 'account.admin.reasons.' + removal.reason | transloco }} · {{ date(removal.at) }}
+              @if (removal.note) { <br /><span dir="auto">{{ removal.note }}</span> }
+            </dd>
+          </div>
+          }
+        </dl>
+
+        <h3 class="detail__heading">
+          {{ 'account.admin.reports' | transloco: { count: current.reports.length } }}
+        </h3>
+        <ul class="detail__entries" data-testid="admin-reports">
+          @for (report of current.reports; track $index) {
+          <li class="entry">
+            <span class="entry__top">
+              <strong>{{ 'account.admin.reasons.' + report.reason | transloco }}</strong>
+              <span class="admin__muted">{{ date(report.createdAt) }}</span>
+              @if (report.status !== 'OPEN') {
+              <ui-badge>{{ 'account.admin.report-status.' + report.status | transloco }}</ui-badge>
+              }
+            </span>
+            @if (report.comment) {
+            <span class="entry__text" dir="auto">{{ report.comment }}</span>
+            }
+          </li>
+          }
+        </ul>
+
+        @if (current.actions.length) {
+        <h3 class="detail__heading">{{ 'account.admin.history' | transloco }}</h3>
+        <ul class="detail__entries" data-testid="admin-history">
+          @for (action of current.actions; track $index) {
+          <li class="entry">
+            <span class="entry__top">
+              <strong>{{ 'account.admin.actions.' + action.action | transloco }}</strong>
+              <span class="admin__muted">{{ date(action.createdAt) }}</span>
+            </span>
+            @if (action.reason) {
+            <span class="entry__text"
+              >{{ 'account.admin.reasons.' + action.reason | transloco }}</span
+            >
+            } @if (action.note) {
+            <span class="entry__text" dir="auto">{{ action.note }}</span>
+            }
+          </li>
+          }
+        </ul>
+        } @if (actionError(); as key) {
+        <ui-alert type="error" data-testid="admin-error">{{ key | transloco }}</ui-alert>
+        } @if (removing(); as form) {
+        <form class="remove" novalidate (submit)="remove($event)" data-testid="admin-remove-form">
+          <fieldset class="remove__reasons">
+            <legend class="detail__heading">{{ 'account.admin.remove-reason' | transloco }}</legend>
+            @for (option of reasons; track option) {
+            <label class="remove__reason">
+              <input
+                type="radio"
+                name="remove-reason"
+                [value]="option"
+                [checked]="form.reason === option"
+                [attr.data-testid]="'admin-reason-' + option"
+                (change)="pickReason(option)"
+              />
+              {{ 'account.admin.reasons.' + option | transloco }}
+            </label>
+            }
+          </fieldset>
+          <label class="remove__label" for="remove-note"
+            >{{ 'account.admin.note' | transloco }}</label
+          >
+          <textarea
+            id="remove-note"
+            class="remove__note"
+            rows="3"
+            [attr.maxlength]="maxLength"
+            [value]="form.note"
+            (input)="typeNote($event)"
+            data-testid="admin-note"
+          ></textarea>
+          <p class="admin__muted">{{ 'account.admin.note-hint' | transloco }}</p>
+          <div class="detail__actions">
+            <button
+              ui-button
+              type="submit"
+              [loading]="busy()"
+              [disabled]="!form.reason"
+              data-testid="admin-confirm-remove"
+            >
+              {{ 'account.admin.confirm-remove' | transloco }}
+            </button>
+            <button ui-button variant="ghost" type="button" (click)="removing.set(null)">
+              {{ 'account.admin.cancel' | transloco }}
+            </button>
+          </div>
+        </form>
+        } @else {
+        <div class="detail__actions">
+          @if (current.removal) {
+          <button
+            ui-button
+            variant="secondary"
+            type="button"
+            [loading]="busy()"
+            (click)="restore()"
+            data-testid="admin-restore"
+          >
+            {{ 'account.admin.restore' | transloco }}
+          </button>
+          } @else { @if (current.item.status !== 'DELETED') {
+          <button
+            ui-button
+            type="button"
+            [disabled]="busy()"
+            (click)="startRemove()"
+            data-testid="admin-remove"
+          >
+            {{ 'account.admin.remove' | transloco }}
+          </button>
+          } @if (current.item.reporters) {
+          <button
+            ui-button
+            variant="secondary"
+            type="button"
+            [loading]="busy()"
+            (click)="keep()"
+            data-testid="admin-keep"
+          >
+            {{ 'account.admin.keep' | transloco }}
+          </button>
+          } }
+        </div>
+        }
+      </article>
+      } } }
+    </div>
+  </div>
+</section>

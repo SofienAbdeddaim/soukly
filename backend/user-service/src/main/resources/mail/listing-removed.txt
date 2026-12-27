@@ -1,0 +1,17 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{listing-removed.intro})]
+[(${listingTitle})]
+
+[(#{listing-removed.reason})] [(#{'listing-removed.reason.' + ${reason}})]
+[# th:if="${note != null}"]
+[(#{listing-removed.note})]
+[(${note})]
+[/]
+[(#{listing-removed.next})]
+
+[(#{listing-removed.button})]: [(${rulesUrl})]
+
+[(#{listing-removed.mistake})]
+
+[(#{common.signature})]

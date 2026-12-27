@@ -191,6 +191,8 @@ export interface PublicListing {
   shortRef?: string | null;
   /** Visitors who opened its page, once a day each. Missing from the answers of older versions. */
   viewCount?: number;
+  /** Hidden from the search after scam reports, until Soukly decides (ADM-01). Absent before. */
+  underReview?: boolean;
 }
 
 /** A JSON Merge Patch (RFC 7396) of a draft: `null` clears a field, an absent one is unchanged. */
@@ -240,6 +242,32 @@ export interface OwnListingCard {
   contactRevealsCount: number;
   /** Visitors who opened its page, once a day each. Missing from the answers of older versions. */
   viewCount?: number;
+  /**
+   * Set when Soukly removed it (ADM-01): it stays deactivated, cannot be edited nor put back
+   * online, only deleted.
+   */
+  removedBySoukly?: RemovedBySoukly;
+}
+
+/** Why a member reports a listing, and why Soukly removes it (ADM-01). */
+export const MODERATION_REASONS = [
+  'SCAM',
+  'FORBIDDEN',
+  'WRONG_CATEGORY',
+  'DUPLICATE',
+  'SOLD',
+  'OTHER',
+] as const;
+export type ModerationReason = (typeof MODERATION_REASONS)[number];
+
+/** Longest comment of a report, and note of a removal. */
+export const MODERATION_TEXT_MAX_LENGTH = 500;
+
+export interface RemovedBySoukly {
+  at: string;
+  reason: ModerationReason;
+  /** What Soukly wrote to the seller, null when nothing. */
+  note: string | null;
 }
 
 /** Body of `GET /listings/mine`: `counts` on the first page only, `nextCursor` absent on the last. */

@@ -43,6 +43,7 @@ const LISTINGS: ListingStats = {
   governorates: [{ code: 'sfax', count: 41 }],
   views: 21480,
   previousViews: 20000,
+  openReports: 4,
 };
 
 const MESSAGING: MessagingStats = {
@@ -124,6 +125,11 @@ describe('DashboardPage', () => {
     expect(text('tile-posted')).toContain('-5 %');
     expect(text('tile-app')).toContain('Nouvelles sur la période : 74');
     expect(text('tile-live')).toContain('Expirent sous 7 jours : 212');
+    expect(text('tile-reports')).toContain('Annonces signalées');
+    expect(text('tile-reports')).toContain('4');
+    expect(element().querySelector('[data-testid=tile-reports] a')?.getAttribute('href')).toBe(
+      '/fr/account/admin',
+    );
     expect(element().querySelectorAll('[data-testid=dashboard-chart] .chart__day')).toHaveLength(7);
     expect(text('dashboard-sources')).toContain('Facebook');
     expect(text('dashboard-categories')).toContain('Véhicules');

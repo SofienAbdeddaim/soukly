@@ -1,0 +1,109 @@
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report__icon {
+  color: var(--color-primary);
+}
+
+.report__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.report__legend {
+  margin-block-end: 6px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.report__reason {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  cursor: pointer;
+}
+
+.report__reason--selected {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.report__reason:has(.report__radio:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.report__radio {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+}
+
+.report__reason-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.report__reason-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.report__reason-hint {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.report__label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.report__input {
+  min-block-size: 4rem;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  resize: block;
+}
+
+.report__input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.report__privacy {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.report__send {
+  inline-size: 100%;
+}
+
+/* Six reasons and a comment: the sheet scrolls on a short screen, the keyboard open included */
+:host {
+  max-block-size: 100dvh;
+  overflow-y: auto;
+}

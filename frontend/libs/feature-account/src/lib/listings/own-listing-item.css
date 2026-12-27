@@ -154,3 +154,18 @@
 .menu__item--danger {
   color: var(--color-danger);
 }
+
+/* Removed by Soukly (ADM-01): the reason and the note of the owner */
+.item__removed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.8125rem;
+}
+
+.item__removed-note {
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}

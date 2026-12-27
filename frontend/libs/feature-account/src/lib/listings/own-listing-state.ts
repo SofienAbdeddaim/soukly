@@ -31,7 +31,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** State pill of a card: translation key under `account.listings.badge`, its count and tone. */
 export interface BadgeState {
-  key: 'online' | 'expires' | 'expired' | 'inactive' | 'draft' | 'draft-ready';
+  key: 'online' | 'expires' | 'expired' | 'inactive' | 'removed' | 'draft' | 'draft-ready';
   tone: UiBadgeTone;
   /** Days left (`online`, `expires`) or missing fields (`draft`). */
   count?: number;
@@ -39,8 +39,11 @@ export interface BadgeState {
   date?: string;
 }
 
-/** What the main button of a card does. */
-export type PrimaryAction = 'edit' | 'extend' | 'renew' | 'continue';
+/**
+ * What the main button of a card does; `none` for a listing removed by Soukly (ADM-01), which
+ * can only be deleted from the menu.
+ */
+export type PrimaryAction = 'edit' | 'extend' | 'renew' | 'continue' | 'none';
 
 /** True when a published listing expires within the renew window. */
 export function expiresSoon(card: OwnListingCard, now: number): boolean {
@@ -67,7 +70,9 @@ export function badgeOf(card: OwnListingCard, now: number): BadgeState {
     case 'EXPIRED':
       return { key: 'expired', tone: 'danger', date: card.expiresAt ?? card.updatedAt };
     case 'INACTIVE':
-      return { key: 'inactive', tone: 'neutral' };
+      return card.removedBySoukly
+        ? { key: 'removed', tone: 'danger' }
+        : { key: 'inactive', tone: 'neutral' };
     case 'DRAFT': {
       const missing = card.missingFieldsCount ?? card.missingFields?.length ?? 0;
       return missing
@@ -78,6 +83,9 @@ export function badgeOf(card: OwnListingCard, now: number): BadgeState {
 }
 
 export function primaryActionOf(card: OwnListingCard, now: number): PrimaryAction {
+  if (card.removedBySoukly) {
+    return 'none';
+  }
   switch (card.status) {
     case 'PUBLISHED':
       return expiresSoon(card, now) ? 'extend' : 'edit';

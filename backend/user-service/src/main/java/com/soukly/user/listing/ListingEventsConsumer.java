@@ -20,8 +20,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Reads {@code soukly.listing-events} in the group {@code user-service} and handles {@code listing.expiring-soon}
- * only: the reminder email of the seller. Every other type is ignored. A failure is retried, then the message goes to
+ * Reads {@code soukly.listing-events} in the group {@code user-service} and handles {@code listing.expiring-soon}, the
+ * reminder email of the seller, and {@code listing.removed} (ADM-01), the email of a listing removed by Soukly. Every
+ * other type is ignored. A failure is retried, then the message goes to
  * {@code soukly.listing-events.dlq} ({@code EventsConfig}).
  */
 @Component
@@ -33,17 +34,21 @@ class ListingEventsConsumer {
     };
 
     private final ExpiryReminders reminders;
+    private final RemovalNotices removals;
     private final JsonMapper json;
 
-    ListingEventsConsumer(ExpiryReminders reminders, JsonMapper json) {
+    ListingEventsConsumer(ExpiryReminders reminders, RemovalNotices removals, JsonMapper json) {
         this.reminders = reminders;
+        this.removals = removals;
         this.json = json;
     }
 
     @KafkaListener(topics = ListingEvents.TOPIC)
     void onEvent(ConsumerRecord<String, String> record) {
         EventEnvelope<JsonNode> event = parse(record);
-        if (!ListingEvents.EXPIRING_SOON.equals(event.type())) {
+        boolean expiring = ListingEvents.EXPIRING_SOON.equals(event.type());
+        boolean removed = ListingEvents.REMOVED.equals(event.type());
+        if (!expiring && !removed) {
             return;
         }
         if (event.schemaVersion() != ListingEvents.SCHEMA_VERSION) {
@@ -51,6 +56,13 @@ class ListingEventsConsumer {
                     + event.eventId());
         }
         JsonNode data = event.data();
+        if (removed) {
+            JsonNode note = data == null ? null : data.get("note");
+            removals.notifySeller(event.eventId(), event.ownerId(), event.listingId(),
+                    text(data, "title", event.eventId()), text(data, "reason", event.eventId()),
+                    note == null || !note.isString() ? null : note.asString());
+            return;
+        }
         String title = text(data, "title", event.eventId());
         Instant expiresAt;
         try {

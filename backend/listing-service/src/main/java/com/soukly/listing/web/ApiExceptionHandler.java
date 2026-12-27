@@ -35,10 +35,13 @@ import com.soukly.listing.listing.InvalidListingException;
 import com.soukly.listing.listing.ListingGoneException;
 import com.soukly.listing.listing.ListingIncompleteException;
 import com.soukly.listing.listing.ListingNotFoundException;
+import com.soukly.listing.listing.ListingRemovedException;
 import com.soukly.listing.listing.OwnListingException;
 import com.soukly.listing.listing.RenewNotAllowedException;
 import com.soukly.listing.listing.TransitionNotAllowedException;
 import com.soukly.listing.listing.VersionConflictException;
+import com.soukly.listing.moderation.ModerationConflictException;
+import com.soukly.listing.moderation.ReportLimitReachedException;
 import com.soukly.listing.photo.PhotoLimitReachedException;
 import com.soukly.listing.photo.PhotoNotFoundException;
 import com.soukly.listing.photo.PhotoRejectedException;
@@ -125,6 +128,34 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfter().toSeconds()))
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problem);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> reportLimitReached(ReportLimitReachedException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("report-limit-reached"),
+                HttpStatus.TOO_MANY_REQUESTS, "Report limit reached",
+                "You sent many reports today. Try again later.", instance(request), requestId(request));
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfter().toSeconds()))
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
+    }
+
+    /** The seller of a listing removed by Soukly (ADM-01) can only delete it. */
+    @ExceptionHandler
+    ResponseEntity<Object> listingRemoved(ListingRemovedException e, NativeWebRequest request) {
+        return problem(ProblemDetails.create(ProblemDetails.type("listing-removed"), HttpStatus.CONFLICT,
+                "Listing removed", "Soukly removed this listing: it can no longer be edited or put back online.",
+                instance(request), requestId(request)));
+    }
+
+    @ExceptionHandler
+    ResponseEntity<Object> moderationConflict(ModerationConflictException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("moderation-conflict"), HttpStatus.CONFLICT,
+                "Moderation conflict", "This decision does not apply to the listing as it is now.", instance(request),
+                requestId(request));
+        problem.setProperty(CODE, e.code());
+        return problem(problem);
     }
 
     @ExceptionHandler

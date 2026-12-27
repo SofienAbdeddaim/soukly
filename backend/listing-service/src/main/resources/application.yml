@@ -139,6 +139,13 @@ soukly:
     contact:
       max-listings: ${CONTACT_MAX_LISTINGS_PER_DAY:30}
       window: 24h
+    # Reports (ADM-01): reports per member over a sliding window; scam reports by distinct members within scam-window
+    # that hide a listing from the search until an owner decides. Assumptions of the ticket.
+    moderation:
+      max-reports: 20
+      report-window: 24h
+      scam-threshold: ${MODERATION_SCAM_THRESHOLD:3}
+      scam-window: 24h
     # Local manual tests only: moves the business clock forward (for example P58D to reach the reminder). Never set
     # in dev or prod.
     clock-offset: ${LISTING_CLOCK_OFFSET:PT0S}

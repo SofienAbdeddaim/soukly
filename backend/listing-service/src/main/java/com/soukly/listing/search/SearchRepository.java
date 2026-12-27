@@ -122,7 +122,9 @@ class SearchRepository {
             Map<String, Object> params) {
         // The literal status lets PostgreSQL use the partial indexes of the search (V9). A listing past its expiry
         // date stays PUBLISHED until the hourly task: it is hidden already.
-        StringBuilder where = new StringBuilder("l.status = 'PUBLISHED' AND l.expires_at > :now");
+        // A listing hidden after scam reports (ADM-01) stays out until an owner decides; a removed one is INACTIVE.
+        StringBuilder where = new StringBuilder("l.status = 'PUBLISHED' AND l.expires_at > :now AND NOT EXISTS "
+                + "(SELECT 1 FROM listing_moderation m WHERE m.listing_id = l.id AND m.hidden_until_review)");
         params.put("now", Timestamp.from(now));
         if (text != null) {
             where.append(" AND ").append(textMatch(text, anyWord, params));

@@ -1,0 +1,78 @@
+<div class="sheet__handle" aria-hidden="true"></div>
+<div class="sheet__header">
+  <span class="sheet__initial report__icon" aria-hidden="true">
+    <svg lucideFlag [size]="20" aria-hidden="true"></svg>
+  </span>
+  <div class="sheet__who">
+    <h2 id="report-sheet-title" class="sheet__title">{{ 'catalog.report.title' | transloco }}</h2>
+    <p class="sheet__listing" dir="auto">{{ data.title }}</p>
+  </div>
+  <button
+    type="button"
+    class="sheet__close"
+    [attr.aria-label]="'catalog.actions.close' | transloco"
+    (click)="dialogRef.close()"
+  >
+    <svg lucideX [size]="20" aria-hidden="true"></svg>
+  </button>
+</div>
+
+<form class="report" novalidate (submit)="$event.preventDefault(); send()">
+  <fieldset class="report__reasons">
+    <legend class="report__legend">{{ 'catalog.report.reason' | transloco }}</legend>
+    @for (option of reasons; track option) {
+    <label class="report__reason" [class.report__reason--selected]="reason() === option">
+      <input
+        type="radio"
+        name="report-reason"
+        class="report__radio"
+        [value]="option"
+        [checked]="reason() === option"
+        [attr.data-testid]="'report-reason-' + option"
+        (change)="pick(option)"
+      />
+      <span class="report__reason-text">
+        <span class="report__reason-label"
+          >{{ 'catalog.report.reasons.' + option + '.label' | transloco }}</span
+        >
+        <span class="report__reason-hint"
+          >{{ 'catalog.report.reasons.' + option + '.hint' | transloco }}</span
+        >
+      </span>
+    </label>
+    }
+  </fieldset>
+
+  <label class="report__label" for="report-comment"
+    >{{ 'catalog.report.comment' | transloco }}</label
+  >
+  <textarea
+    id="report-comment"
+    class="report__input"
+    rows="2"
+    data-testid="report-comment"
+    [attr.maxlength]="maxLength"
+    [value]="comment()"
+    (input)="input($event)"
+  ></textarea>
+
+  @if (error(); as error) {
+  <ui-alert type="error" data-testid="report-error">
+    {{ 'catalog.report.errors.' + error | transloco }}
+  </ui-alert>
+  }
+
+  <p class="report__privacy">{{ 'catalog.report.privacy' | transloco }}</p>
+
+  <button
+    ui-button
+    type="submit"
+    size="lg"
+    class="report__send"
+    data-testid="report-send"
+    [disabled]="!canSend()"
+    [loading]="sending()"
+  >
+    {{ 'catalog.report.send' | transloco }}
+  </button>
+</form>
