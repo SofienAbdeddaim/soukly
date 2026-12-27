@@ -53,6 +53,10 @@ test.describe('messages, mobile (390px)', () => {
     await expect(page.getByTestId('conversation-listing')).toContainText(/42\s500\sDT/u);
     await expect(page.getByTestId('conversation-messages')).toContainText('Aujourd’hui');
     await expect(page.getByTestId('message-theirs').last()).toContainText('samedi matin');
+    await expect(page.getByTestId('message-sender').first()).toBeVisible();
+    await expect(
+      page.getByTestId('message-sender').filter({ hasText: 'Karim B.' }),
+    ).not.toHaveCount(0);
     await expect(page.getByTestId('conversation-safety')).toContainText(
       'Soukly ne demande jamais de paiement en ligne',
     );

@@ -10,6 +10,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -44,9 +45,28 @@ class InternalUserApiTests extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.displayName").value("Amira Ben Salah"))
                 .andExpect(jsonPath("$.memberSince").value("2026-04"))
+                .andExpect(jsonPath("$.photoUrl").isEmpty())
                 .andExpect(jsonPath("$.phone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.length()").value(3));
+    }
+
+    @Test
+    void theLogoOfAnOpenShopIsThePhotoOfItsOwner() throws Exception {
+        String key = "listings/pro-logos/" + userId + "/" + UUID.randomUUID() + ".webp";
+        jdbc.update("""
+                INSERT INTO pro_profiles (user_id, slug, business_name, business_type, governorate_code,
+                                          delegation_code, logo_key, created_at, updated_at)
+                VALUES (?, 'auto-sfax', 'Auto Sfax', 'CAR_DEALER', 'sfax', 'sfax.sfax-ville', ?, now(), now())""",
+                userId, key);
+        mockMvc.perform(internal("/internal/users/" + userId + "/public-profile", INTERNAL_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photoUrl").value(Matchers.endsWith("/" + key)));
+
+        // Back to a private account: no photo any more
+        jdbc.update("UPDATE pro_profiles SET closed_at = now() WHERE user_id = ?", userId);
+        mockMvc.perform(internal("/internal/users/" + userId + "/public-profile", INTERNAL_TOKEN))
+                .andExpect(jsonPath("$.photoUrl").isEmpty());
     }
 
     @Test

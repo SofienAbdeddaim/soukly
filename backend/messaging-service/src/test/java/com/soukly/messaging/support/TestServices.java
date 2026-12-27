@@ -29,6 +29,7 @@ public final class TestServices {
     private static final Pattern PROFILE = Pattern.compile("/internal/users/([0-9a-f-]{36})/public-profile");
     private static final Map<UUID, String> LISTINGS = new ConcurrentHashMap<>();
     private static final Map<UUID, String> NAMES = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> PHOTOS = new ConcurrentHashMap<>();
     private static final AtomicBoolean LISTINGS_DOWN = new AtomicBoolean();
     private static final HttpServer SERVER = start();
 
@@ -69,6 +70,13 @@ public final class TestServices {
         return id;
     }
 
+    /** Declares an active pro member whose open shop has this logo. */
+    public static UUID pro(String displayName, String logoUrl) {
+        UUID id = member(displayName);
+        PHOTOS.put(id, logoUrl);
+        return id;
+    }
+
     /** While true, listing-service answers {@code 500}. */
     public static void listingsDown(boolean down) {
         LISTINGS_DOWN.set(down);
@@ -104,9 +112,12 @@ public final class TestServices {
         }
         Matcher profile = PROFILE.matcher(path);
         if (profile.matches()) {
-            String name = NAMES.get(UUID.fromString(profile.group(1)));
+            UUID id = UUID.fromString(profile.group(1));
+            String name = NAMES.get(id);
+            String photo = PHOTOS.get(id);
             send(exchange, name == null ? 404 : 200, name == null ? "{}"
-                    : "{\"displayName\":\"" + name + "\",\"memberSince\":\"2026-03\"}");
+                    : "{\"displayName\":\"" + name + "\",\"memberSince\":\"2026-03\",\"photoUrl\":"
+                            + (photo == null ? "null" : "\"" + photo + "\"") + "}");
             return;
         }
         send(exchange, 404, "{}");

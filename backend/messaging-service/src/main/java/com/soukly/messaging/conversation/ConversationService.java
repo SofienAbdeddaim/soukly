@@ -118,7 +118,7 @@ public class ConversationService {
         List<ConversationRepository.InboxRow> page = more ? rows.subList(0, limit) : rows;
         List<ConversationResponse> items = page.stream()
                 .map(row -> ConversationResponse.of(row.conversation(), userId,
-                        members.displayName(row.conversation().counterpartOf(userId)).orElse(null),
+                        ConversationResponse.Counterpart.of(members.member(row.conversation().counterpartOf(userId))),
                         row.unreadCount()))
                 .toList();
         return new InboxPage(items, more ? Long.toString(page.getLast().conversation().lastMessageSeq()) : null);
@@ -234,7 +234,7 @@ public class ConversationService {
 
     private ConversationResponse view(Conversation conversation, UUID userId) {
         UUID counterpart = conversation.counterpartOf(userId);
-        return ConversationResponse.of(conversation, userId, members.displayName(counterpart).orElse(null),
+        return ConversationResponse.of(conversation, userId, ConversationResponse.Counterpart.of(members.member(counterpart)),
                 repository.unreadMessages(conversation.id(), userId, conversation.lastReadSeqOf(userId)));
     }
 

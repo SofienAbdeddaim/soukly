@@ -37,6 +37,13 @@ conversation.counterpart.displayName ?? ('account.messages.deleted-member' | tra
     <svg lucideArrowLeft class="ui-flip-rtl" [size]="22" aria-hidden="true"></svg>
   </a>
   }
+  <span class="pane__avatar" aria-hidden="true" data-testid="conversation-avatar">
+    @if (conversation.counterpart.photoUrl; as photo) {
+    <img class="avatar__photo" [src]="photo" alt="" />
+    } @else if (initial()) { {{ initial() }} } @else {
+    <svg lucideUser [size]="20"></svg>
+    }
+  </span>
   <div class="pane__who">
     <h2 class="pane__name" id="conversation-title" data-testid="conversation-name">
       <bdi>{{ name }}</bdi>
@@ -138,7 +145,23 @@ conversation.counterpart.displayName ?? ('account.messages.deleted-member' | tra
   </div>
   } @for (day of days(); track day.key) {
   <p class="thread__day">{{ day.label }}</p>
-  @for (message of day.messages; track message.id) {
+  @for (message of day.messages; track message.id) { @if ($first || day.messages[$index -
+  1].sentByMe !== message.sentByMe) {
+  <p class="sender" [class.sender--mine]="message.sentByMe" data-testid="message-sender">
+    @if (!message.sentByMe) {
+    <span class="sender__avatar" aria-hidden="true">
+      @if (conversation.counterpart.photoUrl; as photo) {
+      <img class="avatar__photo" [src]="photo" alt="" />
+      } @else if (initial()) { {{ initial() }} } @else {
+      <svg lucideUser [size]="14"></svg>
+      }
+    </span>
+    }
+    <bdi class="sender__name"
+      >{{ message.sentByMe ? ('account.messages.sender-me' | transloco) : name }}</bdi
+    >
+  </p>
+  }
   <div
     class="bubble"
     [class.bubble--mine]="message.sentByMe"

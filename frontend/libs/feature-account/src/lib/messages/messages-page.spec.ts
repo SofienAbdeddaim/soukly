@@ -191,6 +191,46 @@ describe('MessagesPage', () => {
     http.verify();
   });
 
+  it('names the sender above each run of messages, with the avatar of the other member', async () => {
+    const { http, query, all, render } = await setup('/c1');
+    const view = conversation('c1');
+    inbox(http, [view]);
+    open(http, view, [
+      message('m1', { body: 'Bonjour', sentByMe: true }),
+      message('m2', { body: 'Toujours disponible ?', sentByMe: true }),
+      message('m3', { body: 'Oui.' }),
+      message('m4', { body: 'Vous passez quand ?' }),
+      message('m5', { body: 'Samedi.', sentByMe: true }),
+    ]);
+    await render();
+
+    expect(all('message-sender').map((sender) => text(sender).trim())).toEqual([
+      'Vous',
+      'K Karim B.',
+      'Vous',
+    ]);
+    expect(text(query('conversation-avatar')!).trim()).toBe('K');
+    expect(query('conversation-avatar')?.querySelector('img')).toBeNull();
+    http.verify();
+  });
+
+  it('shows the logo of a pro as their photo', async () => {
+    const { http, query, all, render } = await setup('/c1');
+    const view = conversation('c1', {
+      counterpart: { displayName: 'Auto Sfax', photoUrl: 'https://photos.test/logo.webp' },
+    });
+    inbox(http, [view]);
+    open(http, view, [message('m1', { body: 'Bonjour' })]);
+    await render();
+
+    expect(query('conversation-avatar')?.querySelector('img')?.getAttribute('src')).toBe(
+      'https://photos.test/logo.webp',
+    );
+    expect(all('message-sender')[0].querySelector('img')).not.toBeNull();
+    expect(text(all('message-sender')[0]).trim()).toBe('Auto Sfax');
+    http.verify();
+  });
+
   it('shows the inbox and the open conversation side by side on desktop', async () => {
     const { http, query, all, render } = await setup('', { desktop: true });
     inbox(http, [
