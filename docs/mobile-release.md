@@ -76,7 +76,7 @@ _Actions > build-mobile > Run workflow_:
 | Input         | Meaning                                                                                                          |
 | ------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Branch or tag | A version tag `vX.Y.Z` (made by `deploy-prod`) for a `production` build; a `dev` build may also run on a branch. |
-| `platform`    | `both`, `android` or `ios`.                                                                                      |
+| `platform`    | `android` (default), `both` or `ios`. Keep `android` until the Apple secrets of section 4 are set.               |
 | `environment` | `dev` or `production`: the site the app calls (`MOBILE_DEV_BASE_URL` or `MOBILE_PROD_BASE_URL`).                 |
 | `upload`      | On: Play internal testing and TestFlight. Off: the signed files are only kept as artifacts of the run (30 days). |
 | `play_status` | `completed` (testers get it at once) or `draft` (required by Google Play while the app has never been reviewed). |
