@@ -37,6 +37,10 @@
     "families": "Famille",
     "load-error": "Impossible de charger les catégories.",
     "creating": "Création du brouillon…",
+    "in-progress": {
+      "message": "Vous modifiez l'annonce que vous avez commencée : ses photos et son texte sont gardés si vous changez de catégorie.",
+      "new": "Commencer une nouvelle annonce"
+    },
     "warnings": {
       "attributes-removed": "Les informations propres à l'ancienne catégorie ont été retirées.",
       "price-mode-reset": "« Sur devis » n'est pas possible dans cette catégorie : indiquez un prix."

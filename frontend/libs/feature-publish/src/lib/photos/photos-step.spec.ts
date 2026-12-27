@@ -24,7 +24,27 @@ function photo(id: string, position: number): ListingPhoto {
   };
 }
 
+/** Images preloaded by the page, loaded when the test says so (jsdom loads none). */
+let images: { src: string; onload: (() => void) | null; onerror: (() => void) | null }[] = [];
+
 describe('PhotosStep', () => {
+  beforeEach(() => {
+    images = [];
+    vi.stubGlobal(
+      'Image',
+      class {
+        src = '';
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        constructor() {
+          images.push(this);
+        }
+      },
+    );
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
   let http: HttpTestingController;
 
   async function setup(photos: ListingPhoto[] = []) {
@@ -94,7 +114,12 @@ describe('PhotosStep', () => {
     http.expectOne(`${PHOTOS}/p1/complete`).flush(photo('p1', 0));
     await render();
 
+    // The local photo stays until the one of the storage is loaded
     expect(tiles()).toHaveLength(1);
+    expect(tiles()[0].querySelector('img')?.getAttribute('src')).toMatch(/^blob:/);
+    images.forEach((image) => image.onload?.());
+    await render();
+    expect(images.map((image) => image.src)).toEqual(['http://photos.test/p1-400.webp']);
     expect(tiles()[0].querySelector('img')?.getAttribute('src')).toBe(
       'http://photos.test/p1-400.webp',
     );

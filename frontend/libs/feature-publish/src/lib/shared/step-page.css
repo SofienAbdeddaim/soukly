@@ -33,3 +33,7 @@
   align-items: flex-start;
   gap: 12px;
 }
+
+.step__notice-text {
+  margin-block-end: 10px;
+}

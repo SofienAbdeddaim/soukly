@@ -75,6 +75,48 @@ describe('PhotosStep in the app', () => {
     });
   });
 
+  it('shows the tile of a camera photo at once, and sends the file made by prepare', async () => {
+    const { element, render, button, source } = await setup('fr');
+    let finish: (blob: Blob) => void = () => undefined;
+    const prepare = vi.fn(() => new Promise<Blob>((resolve) => (finish = resolve)));
+    source.takePhoto.mockResolvedValue({
+      status: 'picked',
+      files: [jpeg('photo-1.jpg', 3000)],
+      prepare,
+    });
+
+    button('take-photo').click();
+    await render();
+
+    expect(element.querySelectorAll('[data-testid=photo-tile]')).toHaveLength(1);
+    expect(prepare).toHaveBeenCalledTimes(1);
+    http.expectNone(PHOTOS);
+
+    finish(new Blob([new Uint8Array(1200)], { type: 'image/jpeg' }));
+    await render();
+
+    expect(http.expectOne(PHOTOS).request.body).toEqual({
+      contentType: 'image/jpeg',
+      sizeBytes: 1200,
+    });
+  });
+
+  it('removes a photo that could not be prepared, with a message, and sends nothing', async () => {
+    const { element, render, button, source } = await setup('fr');
+    source.takePhoto.mockResolvedValue({
+      status: 'picked',
+      files: [jpeg('photo-1.jpg', 3000)],
+      prepare: () => Promise.reject(new Error('decode')),
+    });
+
+    button('take-photo').click();
+    await render();
+
+    http.expectNone(PHOTOS);
+    expect(element.querySelectorAll('[data-testid=photo-tile]')).toHaveLength(0);
+    expect(element.querySelector('[data-testid=photo-notice]')).not.toBeNull();
+  });
+
   it('asks the gallery for the room left, at most 10 photos in all', async () => {
     const { render, button, source } = await setup('fr');
     source.chooseFromGallery.mockResolvedValue({ status: 'cancelled' });

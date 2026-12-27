@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LocaleService } from '@soukly/i18n';
+import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { UiAlert, UiButton } from '@soukly/ui';
 import { DraftStore } from '../draft/draft-store';
 import { StepLayout } from '../layout/step-layout/step-layout';
@@ -11,12 +11,37 @@ import { CategoryPicker } from './category-picker';
 /**
  * Step 1 of an existing draft (`/{lang}/publish/{id}/category`). Another subcategory is saved at
  * once; the API removes what no longer applies and says so in `warnings`, shown here.
+ *
+ * It looks like the first step of a new listing, and the back button of the phone leads here from
+ * the photos: when the draft already has photos or text, a notice says that they stay with it, and
+ * offers to start a new listing instead.
  */
 @Component({
   selector: 'app-category-step',
-  imports: [TranslocoPipe, CategoryPicker, StepLayout, UiAlert, UiButton],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    LocalePathPipe,
+    CategoryPicker,
+    StepLayout,
+    UiAlert,
+    UiButton,
+  ],
   template: `
     <app-step-layout step="category">
+      @if (started()) {
+        <ui-alert type="info" data-testid="draft-in-progress">
+          <p class="step__notice-text">{{ 'publish.category.in-progress.message' | transloco }}</p>
+          <a
+            ui-button
+            variant="secondary"
+            data-testid="start-new-listing"
+            [routerLink]="'/publish/new' | localePath"
+          >
+            {{ 'publish.category.in-progress.new' | transloco }}
+          </a>
+        </ui-alert>
+      }
       @for (warning of warnings(); track warning) {
         <ui-alert type="info" data-testid="category-warning">
           {{ 'publish.category.warnings.' + warning | transloco }}
@@ -56,6 +81,11 @@ export class CategoryStep {
   /** Automatic changes made by the last change of subcategory. */
   protected readonly warnings = signal<string[]>([]);
   private readonly known = new Set(['attributes-removed', 'price-mode-reset']);
+  /** The draft already holds photos or text of the member. */
+  protected readonly started = computed(() => {
+    const listing = this.store.listing();
+    return !!listing && (listing.photos.length > 0 || !!listing.title || !!listing.description);
+  });
 
   protected async change(categoryCode: string): Promise<void> {
     this.saving.set(true);

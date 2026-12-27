@@ -121,4 +121,32 @@ describe('category step', () => {
       "Les informations propres à l'ancienne catégorie ont été retirées.",
     );
   });
+
+  it('says that the photos and text of a started draft stay with it, and offers a new listing', async () => {
+    await loadDraft(draftListing({ title: 'Peugeot 208' }));
+    const fixture = TestBed.createComponent(CategoryStep);
+    await fixture.whenStable();
+    http.expectOne('/api/categories').flush(TEST_FAMILIES);
+    await settle();
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    const notice = element.querySelector('[data-testid=draft-in-progress]');
+    expect(notice?.textContent).toContain('ses photos et son texte sont gardés');
+    expect(notice?.querySelector('a')?.getAttribute('href')).toBe('/fr/publish/new');
+    expect(notice?.textContent).toContain('Commencer une nouvelle annonce');
+  });
+
+  it('shows no notice for a draft with nothing in it yet', async () => {
+    await loadDraft(draftListing());
+    const fixture = TestBed.createComponent(CategoryStep);
+    await fixture.whenStable();
+    http.expectOne('/api/categories').flush(TEST_FAMILIES);
+    await settle();
+    await fixture.whenStable();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid=draft-in-progress]'),
+    ).toBeNull();
+  });
 });

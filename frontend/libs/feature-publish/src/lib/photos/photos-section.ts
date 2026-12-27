@@ -105,7 +105,7 @@ export class PhotosSection {
       if (pick.status === 'picked') {
         this.sourceProblem.set(null);
         this.blocked.set(null);
-        this.photos.add(pick.files, true);
+        this.photos.add(pick.files, true, pick.prepare);
       } else if (pick.status === 'denied') {
         this.sourceProblem.set(denied);
       } else if (pick.status === 'failed') {

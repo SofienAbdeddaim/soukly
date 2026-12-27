@@ -21,7 +21,7 @@
     data-testid="photo-tile"
   >
     <ui-photo-tile
-      [src]="item.photo?.thumbnailUrl ?? item.preview ?? null"
+      [src]="item.preview ?? item.photo?.thumbnailUrl ?? null"
       [alt]="
         (index === 0 ? 'publish.photos.alt-cover' : 'publish.photos.alt')
           | transloco: { number: index + 1, count }
