@@ -25,8 +25,8 @@ import com.soukly.user.support.TestSmtpServer;
 import jakarta.mail.internet.MimeMessage;
 
 /**
- * Consumer of the listing events (ANN-03): reminder email of {@code listing.expiring-soon} in the language of the
- * seller, deduplication by {@code eventId}, other types ignored, DLQ after the retries. Events are produced to the
+ * Consumer of the listing events (ANN-03): reminder email of {@code listing.expiring-soon} and removal email of
+ * {@code listing.removed} (ADM-01) in the language of the seller, deduplication by {@code eventId}, other types ignored, DLQ after the retries. Events are produced to the
  * real topic, as listing-service does.
  */
 class ListingReminderTests extends IntegrationTest {
@@ -73,6 +73,45 @@ class ListingReminderTests extends IntegrationTest {
                 .contains("dir=\"auto\">" + TITLE + "</p>")
                 .contains("<title>" + subject + "</title>");
         // The email leaves before the transaction commits
+        awaitProcessed(eventId);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            fr | Votre annonce a été retirée : Peugeot 208 Allure | Article interdit ou illégal | Lire les règles de publication
+            ar | تمّ سحب إعلانك: Peugeot 208 Allure | غرض ممنوع أو غير قانوني | قراءة قواعد النشر
+            en | Your listing was removed: Peugeot 208 Allure | Forbidden or illegal item | Read the posting rules""")
+    void aListingRemovedBySouklyEmailsTheSellerWithTheReasonAndTheNote(String lang, String subject, String reason,
+            String button) throws Exception {
+        jdbc.update("UPDATE users SET preferred_language = ? WHERE id = ?", lang, owner);
+        UUID eventId = UUID.randomUUID();
+
+        send(envelope(eventId, ListingEvents.REMOVED, owner, "{ \"title\": \"" + TITLE
+                + "\", \"reason\": \"FORBIDDEN\", \"note\": \"Weapons are not allowed.\" }"));
+
+        MimeMessage email = SMTP.awaitEmails(1, EMAIL_TIMEOUT).getFirst();
+        assertThat(email.getAllRecipients()[0].toString()).isEqualTo("amira@example.tn");
+        assertThat(email.getSubject()).isEqualTo(subject);
+        String text = TestSmtpServer.part(email, "text/plain");
+        String html = TestSmtpServer.part(email, "text/html");
+        String link = FRONT_ORIGIN + "/" + lang + "/legal/posting-rules";
+        assertThat(text).contains("Amira Ben Salah", TITLE, reason, "Weapons are not allowed.", button + ": " + link);
+        assertThat(html).contains(reason, "href=\"" + link + "\"", "Weapons are not allowed.")
+                .contains("dir=\"" + ("ar".equals(lang) ? "rtl" : "ltr") + "\"");
+        awaitProcessed(eventId);
+    }
+
+    @Test
+    void aRemovalWithoutNoteOrWithAnUnknownReasonStillSendsTheEmail() throws Exception {
+        jdbc.update("UPDATE users SET preferred_language = 'en' WHERE id = ?", owner);
+        UUID eventId = UUID.randomUUID();
+
+        send(envelope(eventId, ListingEvents.REMOVED, owner, "{ \"title\": \"" + TITLE
+                + "\", \"reason\": \"FUTURE_REASON\", \"note\": null }"));
+
+        MimeMessage email = SMTP.awaitEmails(1, EMAIL_TIMEOUT).getFirst();
+        String text = TestSmtpServer.part(email, "text/plain");
+        assertThat(text).contains("Does not follow the posting rules").doesNotContain("Message from Soukly");
         awaitProcessed(eventId);
     }
 

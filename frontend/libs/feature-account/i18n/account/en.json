@@ -197,7 +197,8 @@
         "many": "Draft · {{ count }} missing fields",
         "other": "Draft · {{ count }} missing fields"
       },
-      "draft-ready": "Draft · ready to publish"
+      "draft-ready": "Draft · ready to publish",
+      "removed": "Removed by Soukly"
     },
     "reveals": {
       "zero": "No number shown yet",
@@ -266,6 +267,18 @@
       "link-copied": "Link copied",
       "link-failed": "The link could not be copied.",
       "close": "Close"
+    },
+    "removed": {
+      "reason": "Reason: {{ reason }}.",
+      "hint": "Can no longer be put back online",
+      "reasons": {
+        "SCAM": "Scam",
+        "FORBIDDEN": "Forbidden item",
+        "WRONG_CATEGORY": "Wrong category",
+        "DUPLICATE": "Duplicate",
+        "SOLD": "No longer available",
+        "OTHER": "Other"
+      }
     }
   },
   "forgot": {
@@ -732,7 +745,10 @@
       "live": "Live listings",
       "expiring": "Expiring within 7 days: {{count}}",
       "accounts": "New accounts",
-      "accounts-total": "Accounts in total: {{count}}"
+      "accounts-total": "Accounts in total: {{count}}",
+      "reports": "Reported listings",
+      "reports-open": "Waiting for a decision",
+      "open-queue": "Open the queue"
     },
     "trend": {
       "change": "{{change}}% vs the previous period",
@@ -1089,6 +1105,74 @@
         "in-progress": "An import is already in progress on your account. Wait until it has been checked, then send the next one.",
         "busy": "Too many imports are being sent right now. Try again in a few minutes."
       }
+    }
+  },
+  "admin": {
+    "title": "Moderation",
+    "tabs": {
+      "label": "Admin sections",
+      "listings": "Listings",
+      "conversations": "Conversations (soon)",
+      "pros": "Pros"
+    },
+    "lists": "Lists of listings",
+    "open": "To review",
+    "removed-list": "Removed",
+    "empty": "No reported listing to review.",
+    "empty-removed": "No removed listing.",
+    "load-error": "The queue could not be loaded.",
+    "unknown-seller": "Unknown seller",
+    "hidden": "Hidden from the search",
+    "removed-on": "Removed on {{ date }}",
+    "reporters": "{{ count }} report(s)",
+    "pick": "Choose a listing to see its reports.",
+    "back": "Back to the list",
+    "view": "View the listing",
+    "seller": "Seller",
+    "member-since": "member since {{ since }}",
+    "other-reports": "Other reported listings of this seller",
+    "removal": "Removal",
+    "reports": "Reports ({{ count }})",
+    "history": "History",
+    "report-status": {
+      "OPEN": "Open",
+      "DISMISSED": "Dismissed",
+      "ACTIONED": "Actioned"
+    },
+    "actions": {
+      "REMOVE": "Removed",
+      "KEEP": "Kept",
+      "RESTORE": "Restored"
+    },
+    "status": {
+      "PUBLISHED": "Online",
+      "EXPIRED": "Expired",
+      "INACTIVE": "Deactivated",
+      "DRAFT": "Draft",
+      "DELETED": "Deleted by the seller"
+    },
+    "reasons": {
+      "SCAM": "Scam",
+      "FORBIDDEN": "Forbidden item",
+      "WRONG_CATEGORY": "Wrong category",
+      "DUPLICATE": "Duplicate",
+      "SOLD": "No longer available",
+      "OTHER": "Other"
+    },
+    "remove": "Remove the listing",
+    "keep": "Keep the listing",
+    "restore": "Put back online",
+    "remove-reason": "Reason for the removal",
+    "note": "Message to the seller (optional)",
+    "note-hint": "Emailed to the seller with the reason. They will not know who reported.",
+    "confirm-remove": "Confirm the removal",
+    "cancel": "Cancel",
+    "kept": "Listing kept, reports dismissed.",
+    "removed": "Listing removed, the seller is told by email.",
+    "restored": "Listing back online.",
+    "errors": {
+      "reason-required": "Choose a reason.",
+      "stale": "The listing changed in the meantime. Reload the queue."
     }
   }
 }

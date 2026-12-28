@@ -95,7 +95,8 @@ class ListingStatsService {
                 .orElse(null);
 
         return new ListingStats(period.code(), posted, previousPosted, DayCount.fill(period.daysOf(clock), perDay),
-                renewed, houseShared, live, expiringSoon, categories, governorates, views, previousViews);
+                renewed, houseShared, live, expiringSoon, categories, governorates, views, previousViews,
+                count("SELECT count(DISTINCT listing_id) FROM listing_reports WHERE status = 'OPEN'", Map.of()));
     }
 
     private long postedBetween(Instant from, Instant to) {

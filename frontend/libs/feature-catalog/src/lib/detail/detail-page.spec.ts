@@ -15,6 +15,7 @@ import {
 } from '@soukly/listing-data';
 import { card, catalogI18n, catalogProviders, FakeSearchApi } from '../testing/catalog-testing';
 import { ConversationsApi, StartedConversation } from '@soukly/messaging-data';
+import { ToastService } from '@soukly/ui';
 import { DetailPage, shorten } from './detail-page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -29,6 +30,8 @@ class FakeListingPageApi {
   readonly reads: string[] = [];
   readonly contacts: string[] = [];
   readonly views: string[] = [];
+  readonly reports: { id: string; reason: string; comment: string | null }[] = [];
+  reportAnswer: () => Promise<void> = async () => undefined;
 
   async read(id: string): Promise<ListingReading> {
     this.reads.push(id);
@@ -42,6 +45,11 @@ class FakeListingPageApi {
   contact(id: string): Promise<string> {
     this.contacts.push(id);
     return this.contactAnswer();
+  }
+
+  report(id: string, reason: string, comment: string | null): Promise<void> {
+    this.reports.push({ id, reason, comment });
+    return this.reportAnswer();
   }
 }
 
@@ -337,6 +345,84 @@ describe('DetailPage', () => {
     expect(TestBed.inject(Router).url).toBe(`/fr/listings/${TEST_ID}`);
   });
 
+  it('sends a visitor who wants to report to the login, back to the report sheet', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`);
+
+    element.querySelector<HTMLButtonElement>('[data-testid="report"]')?.click();
+    await settle();
+
+    expect(TestBed.inject(Router).url).toBe(
+      `/fr/account/login?returnUrl=%2Ffr%2Flistings%2F${TEST_ID}%3Fcontact%3Dreport`,
+    );
+  });
+
+  it('reports the listing with a reason and a comment, then thanks the member', async () => {
+    const { harness, element } = await open(`/fr/listings/${TEST_ID}`, { signedIn: true });
+    const toast = vi.spyOn(TestBed.inject(ToastService), 'show');
+
+    element.querySelector<HTMLButtonElement>('[data-testid="report"]')?.click();
+    await settle();
+    harness.detectChanges();
+    const sheet = document.querySelector('[data-testid="report-sheet"]') as HTMLElement;
+    expect(text(sheet.querySelector('h2'))).toBe('Signaler cette annonce');
+    const send = sheet.querySelector<HTMLButtonElement>('[data-testid="report-send"]');
+    // A reason first
+    expect(send?.disabled).toBe(true);
+
+    sheet.querySelector<HTMLInputElement>('[data-testid="report-reason-SCAM"]')?.click();
+    const comment = sheet.querySelector<HTMLTextAreaElement>('[data-testid="report-comment"]');
+    if (comment) {
+      comment.value = '  Demande un virement avant  ';
+      comment.dispatchEvent(new Event('input'));
+    }
+    await settle();
+    harness.detectChanges();
+    send?.click();
+    await settle();
+    await settle();
+
+    expect(api.reports).toEqual([
+      { id: TEST_ID, reason: 'SCAM', comment: 'Demande un virement avant' },
+    ]);
+    expect(document.querySelector('[data-testid="report-sheet"]')).toBeNull();
+    await settle();
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'success', message: 'Merci, nous allons regarder.' }),
+    );
+  });
+
+  it('opens the report sheet on its own back from the login, and says the daily limit', async () => {
+    const { harness } = await open(`/fr/listings/${TEST_ID}?contact=report`, { signedIn: true });
+    await settle();
+    harness.detectChanges();
+    api.reportAnswer = () =>
+      Promise.reject(new HttpErrorResponse({ status: 429, error: { status: 429 } }));
+
+    const sheet = document.querySelector('[data-testid="report-sheet"]') as HTMLElement;
+    expect(sheet).not.toBeNull();
+    expect(TestBed.inject(Router).url).toBe(`/fr/listings/${TEST_ID}`);
+    sheet.querySelector<HTMLInputElement>('[data-testid="report-reason-SOLD"]')?.click();
+    await settle();
+    harness.detectChanges();
+    sheet.querySelector<HTMLButtonElement>('[data-testid="report-send"]')?.click();
+    await settle();
+    harness.detectChanges();
+
+    expect(text(document.querySelector('[data-testid="report-error"]'))).toBe(
+      "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain.",
+    );
+  });
+
+  it('shows a banner on a listing under review', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`, {
+      reading: { kind: 'public', listing: { ...publicListing(), underReview: true } },
+    });
+
+    expect(text(element.querySelector('[data-testid="under-review"]'))).toContain(
+      'en cours de vérification',
+    );
+  });
+
   it('shows a banner instead of the contact button to the owner', async () => {
     const { element } = await open(`/fr/listings/${TEST_ID}`, {
       signedIn: true,
@@ -354,6 +440,7 @@ describe('DetailPage', () => {
     expect(element.querySelector('[data-testid="owner-banner"]')).not.toBeNull();
     expect(element.querySelector('[data-testid="show-number"]')).toBeNull();
     expect(element.querySelector('[data-testid="write-message"]')).toBeNull();
+    expect(element.querySelector('[data-testid="report"]')).toBeNull();
   });
 
   it('shows similar listings when the listing is gone', async () => {

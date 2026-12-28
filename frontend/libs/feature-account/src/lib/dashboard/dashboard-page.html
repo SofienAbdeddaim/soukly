@@ -94,6 +94,10 @@
         [class.tile__hint--down]="tile.trend === 'down'"
         >{{ tile.hint | transloco: tile.hintParams }}</span
       >
+      } @if (tile.link) {
+      <a class="tile__link" [routerLink]="tile.link | localePath" data-testid="tile-link"
+        >{{ 'account.dashboard.tiles.open-queue' | transloco }}</a
+      >
       }
     </li>
     }

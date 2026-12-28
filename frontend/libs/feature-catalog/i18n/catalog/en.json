@@ -259,5 +259,47 @@
       "title": "{{name}} · Pro shop · Soukly",
       "description": "The listings of {{name}} on Soukly, the classified ads site of Tunisia."
     }
+  },
+  "report": {
+    "open": "Report this listing",
+    "title": "Report this listing",
+    "reason": "What is wrong?",
+    "reasons": {
+      "SCAM": {
+        "label": "Scam",
+        "hint": "Asks for a payment in advance, a code received by SMS…"
+      },
+      "FORBIDDEN": {
+        "label": "Forbidden item",
+        "hint": "Weapons, drugs, medicines, counterfeits…"
+      },
+      "WRONG_CATEGORY": {
+        "label": "Wrong category",
+        "hint": "The listing is in the wrong place."
+      },
+      "DUPLICATE": {
+        "label": "Duplicate",
+        "hint": "The same listing is posted several times."
+      },
+      "SOLD": {
+        "label": "No longer available",
+        "hint": "The item is sold or the service no longer exists."
+      },
+      "OTHER": {
+        "label": "Other",
+        "hint": "Tell us in a few words."
+      }
+    },
+    "comment": "Comment (optional)",
+    "privacy": "The seller will not know who reported the listing.",
+    "send": "Send the report",
+    "thanks": "Thank you, we will look at it.",
+    "under-review": "This listing was reported and Soukly is checking it. Be careful: never pay in advance.",
+    "errors": {
+      "limit": "You sent many reports today. Try again tomorrow.",
+      "own-listing": "This is your listing.",
+      "listing-not-online": "This listing is no longer online.",
+      "unexpected": "The report was not sent. Try again."
+    }
   }
 }

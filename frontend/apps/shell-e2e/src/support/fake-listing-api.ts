@@ -212,6 +212,8 @@ export interface FakeListing {
   houseShare?: boolean;
   /** SOC-05: short reference of the Instagram captions. */
   shortRef?: string;
+  /** ADM-01: set when Soukly removed it (the listing is INACTIVE). */
+  removedBySoukly?: { at: string; reason: string; note: string | null };
 }
 
 export type FakeStatus = 'DRAFT' | 'PUBLISHED' | 'EXPIRED' | 'INACTIVE' | 'DELETED';
@@ -328,6 +330,7 @@ function card(listing: FakeListing) {
     expiresAt: view(listing).expiresAt,
     contactRevealsCount: listing.contactRevealsCount ?? 0,
     ...(listing.viewCount === undefined ? {} : { viewCount: listing.viewCount }),
+    ...(listing.removedBySoukly ? { removedBySoukly: listing.removedBySoukly } : {}),
     ...(status === 'DRAFT' ? { missingFields: missing, missingFieldsCount: missing.length } : {}),
   };
 }

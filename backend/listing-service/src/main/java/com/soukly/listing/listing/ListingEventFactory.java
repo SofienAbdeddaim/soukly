@@ -12,6 +12,7 @@ import com.soukly.common.event.EventEnvelope;
 import com.soukly.common.event.ListingEvents;
 import com.soukly.common.event.ListingExpiryData;
 import com.soukly.common.event.ListingPublishedData;
+import com.soukly.common.event.ListingRemovedData;
 import com.soukly.common.event.ListingUpdatedData;
 import com.soukly.listing.photo.PhotoView;
 
@@ -83,6 +84,11 @@ class ListingEventFactory {
 
     EventEnvelope<Map<String, Object>> deleted(Listing listing, Instant now) {
         return envelope(ListingEvents.DELETED, listing, now, Map.of());
+    }
+
+    EventEnvelope<ListingRemovedData> removed(Listing listing, ModerationReason reason, String note, Instant now) {
+        return envelope(ListingEvents.REMOVED, listing, now,
+                new ListingRemovedData(listing.content().title(), reason.name(), note));
     }
 
     EventEnvelope<ListingExpiryData> renewed(Listing listing, Instant now) {

@@ -19,10 +19,12 @@ import com.soukly.common.stats.DayCount;
  * @param governorates   listings published in the period by governorate code, the 5 first
  * @param views          views of listing pages in the period, counted since this figure exists
  * @param previousViews  views in the period of the same length just before; {@code null} for all time
+ * @param openReports    listings with at least one open report now (ADM-01), whatever the period
  */
 public record ListingStats(String period, long posted, Long previousPosted, List<DayCount> postedPerDay,
         long renewed, long houseShared, long live,
-        long expiringSoon, List<CodeCount> categories, List<CodeCount> governorates, long views, Long previousViews) {
+        long expiringSoon, List<CodeCount> categories, List<CodeCount> governorates, long views, Long previousViews,
+        long openReports) {
 
     public record CodeCount(String code, long count) {
     }

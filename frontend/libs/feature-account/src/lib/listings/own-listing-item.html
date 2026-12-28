@@ -27,7 +27,14 @@
       <ui-badge [tone]="badge().tone" data-testid="own-listing-badge">
         {{ badgeKey() | transloco: { count: badge().count, date: (badge().date | localDate) } }}
       </ui-badge>
-      @if (card().status !== 'DRAFT') { @if (views(); as views) {
+      @if (card().removedBySoukly; as removed) {
+      <p class="item__removed" data-testid="own-listing-removed">
+        {{ 'account.listings.removed.reason' | transloco: { reason:
+        ('account.listings.removed.reasons.' + removed.reason | transloco) } }} @if (removed.note) {
+        <span class="item__removed-note" dir="auto">{{ removed.note }}</span>
+        }
+      </p>
+      } @if (card().status !== 'DRAFT') { @if (views(); as views) {
       <p class="item__muted" data-testid="own-listing-views">
         {{ views.key | transloco: { count: views.count } }}
       </p>
@@ -74,6 +81,8 @@
     >
       {{ 'account.listings.actions.continue' | transloco }}
     </a>
+    } @case ('none') {
+    <span class="item__primary item__muted">{{ 'account.listings.removed.hint' | transloco }}</span>
     } @default {
     <button
       ui-button
@@ -117,7 +126,7 @@
       <svg lucideShare2 [size]="18" aria-hidden="true"></svg>
       {{ 'account.listings.menu.share' | transloco }}
     </button>
-    } @if (card().status !== 'DRAFT' && primary() !== 'edit') {
+    } @if (card().status !== 'DRAFT' && primary() !== 'edit' && primary() !== 'none') {
     <a class="menu__item" cdkMenuItem [routerLink]="editCommands()" data-testid="menu-edit">
       <svg lucidePencil [size]="18" aria-hidden="true"></svg>
       {{ 'account.listings.menu.edit' | transloco }}

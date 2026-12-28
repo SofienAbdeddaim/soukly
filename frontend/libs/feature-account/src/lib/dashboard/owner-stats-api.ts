@@ -48,6 +48,8 @@ export interface ListingStats {
   governorates: CodeCount[];
   views: number;
   previousViews: number | null;
+  /** Listings with at least one open report now (ADM-01); absent from an older listing-service. */
+  openReports?: number;
 }
 
 /** `GET /conversations/admin/stats`. */

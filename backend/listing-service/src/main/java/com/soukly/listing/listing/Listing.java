@@ -57,6 +57,20 @@ public record Listing(UUID id, UUID ownerId, ListingStatus status, ListingConten
                 expiresAt, reminderSentAt, null, shortRef);
     }
 
+    /** Removed by an owner of Soukly (ADM-01): hidden like a deactivated listing, with its expiry date kept. */
+    Listing removed(Instant now) {
+        return new Listing(id, ownerId, ListingStatus.INACTIVE, content, version + 1, createdAt, now, publishedAt,
+                expiresAt, reminderSentAt, null, shortRef);
+    }
+
+    /** Back after a removal by mistake (ADM-01): online until its expiry date, or expired once it is reached. */
+    Listing restored(Instant now) {
+        ListingStatus back = expiresAt != null && expiresAt.isAfter(now) ? ListingStatus.PUBLISHED
+                : ListingStatus.EXPIRED;
+        return new Listing(id, ownerId, back, content, version + 1, createdAt, now, publishedAt, expiresAt,
+                reminderSentAt, null, shortRef);
+    }
+
     /** Deleted by its seller, purged later. */
     Listing deleted(Instant now) {
         return new Listing(id, ownerId, ListingStatus.DELETED, content, version + 1, createdAt, now, publishedAt,

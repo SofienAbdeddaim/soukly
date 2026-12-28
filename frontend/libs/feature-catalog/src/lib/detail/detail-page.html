@@ -35,6 +35,11 @@
 </div>
 } @case ('ready') { @if (view(); as view) {
 <article class="detail" data-testid="listing-detail" [attr.aria-labelledby]="'listing-title'">
+  @if (underReview()) {
+  <p class="detail__review" role="status" data-testid="under-review">
+    {{ 'catalog.report.under-review' | transloco }}
+  </p>
+  }
   <div class="detail__layout">
     <div class="detail__main">
       <div class="detail__media">
@@ -182,6 +187,11 @@
       }
     </div>
   </section>
+  } @if (!store.owned()) {
+  <button type="button" class="detail__report" data-testid="report" (click)="openReportSheet()">
+    <svg lucideFlag [size]="16" aria-hidden="true"></svg>
+    {{ 'catalog.report.open' | transloco }}
+  </button>
   }
 </ng-template>
 

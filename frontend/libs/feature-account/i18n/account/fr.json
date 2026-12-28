@@ -197,7 +197,8 @@
         "many": "Brouillon · {{ count }} champs manquants",
         "other": "Brouillon · {{ count }} champs manquants"
       },
-      "draft-ready": "Brouillon · prêt à publier"
+      "draft-ready": "Brouillon · prêt à publier",
+      "removed": "Retirée par Soukly"
     },
     "reveals": {
       "zero": "Aucun numéro affiché",
@@ -266,6 +267,18 @@
       "link-copied": "Lien copié",
       "link-failed": "Le lien n'a pas pu être copié.",
       "close": "Fermer"
+    },
+    "removed": {
+      "reason": "Motif : {{ reason }}.",
+      "hint": "Ne peut plus être remise en ligne",
+      "reasons": {
+        "SCAM": "Arnaque",
+        "FORBIDDEN": "Article interdit",
+        "WRONG_CATEGORY": "Mauvaise catégorie",
+        "DUPLICATE": "Doublon",
+        "SOLD": "Plus disponible",
+        "OTHER": "Autre"
+      }
     }
   },
   "forgot": {
@@ -732,7 +745,10 @@
       "live": "Annonces en ligne",
       "expiring": "Expirent sous 7 jours : {{count}}",
       "accounts": "Nouveaux comptes",
-      "accounts-total": "Comptes au total : {{count}}"
+      "accounts-total": "Comptes au total : {{count}}",
+      "reports": "Annonces signalées",
+      "reports-open": "En attente de décision",
+      "open-queue": "Ouvrir la file"
     },
     "trend": {
       "change": "{{change}} % par rapport à la période précédente",
@@ -1089,6 +1105,74 @@
         "in-progress": "Un import est déjà en cours sur votre compte. Attendez qu'il soit vérifié, puis envoyez le suivant.",
         "busy": "Trop d'imports sont envoyés en ce moment. Réessayez dans quelques minutes."
       }
+    }
+  },
+  "admin": {
+    "title": "Modération",
+    "tabs": {
+      "label": "Rubriques de l'administration",
+      "listings": "Annonces",
+      "conversations": "Conversations (bientôt)",
+      "pros": "Pros"
+    },
+    "lists": "Listes d'annonces",
+    "open": "À traiter",
+    "removed-list": "Retirées",
+    "empty": "Aucune annonce signalée à traiter.",
+    "empty-removed": "Aucune annonce retirée.",
+    "load-error": "La file n'a pas pu être chargée.",
+    "unknown-seller": "Vendeur inconnu",
+    "hidden": "Masquée de la recherche",
+    "removed-on": "Retirée le {{ date }}",
+    "reporters": "{{ count }} signalement(s)",
+    "pick": "Choisissez une annonce pour voir ses signalements.",
+    "back": "Retour à la liste",
+    "view": "Voir l'annonce",
+    "seller": "Vendeur",
+    "member-since": "membre depuis {{ since }}",
+    "other-reports": "Autres annonces signalées de ce vendeur",
+    "removal": "Retrait",
+    "reports": "Signalements ({{ count }})",
+    "history": "Historique",
+    "report-status": {
+      "OPEN": "Ouvert",
+      "DISMISSED": "Classé",
+      "ACTIONED": "Traité"
+    },
+    "actions": {
+      "REMOVE": "Retirée",
+      "KEEP": "Gardée",
+      "RESTORE": "Remise en ligne"
+    },
+    "status": {
+      "PUBLISHED": "En ligne",
+      "EXPIRED": "Expirée",
+      "INACTIVE": "Désactivée",
+      "DRAFT": "Brouillon",
+      "DELETED": "Supprimée par le vendeur"
+    },
+    "reasons": {
+      "SCAM": "Arnaque",
+      "FORBIDDEN": "Article interdit",
+      "WRONG_CATEGORY": "Mauvaise catégorie",
+      "DUPLICATE": "Doublon",
+      "SOLD": "Plus disponible",
+      "OTHER": "Autre"
+    },
+    "remove": "Retirer l'annonce",
+    "keep": "Garder l'annonce",
+    "restore": "Remettre en ligne",
+    "remove-reason": "Motif du retrait",
+    "note": "Message au vendeur (facultatif)",
+    "note-hint": "Envoyé par email au vendeur avec le motif. Il ne saura pas qui a signalé.",
+    "confirm-remove": "Confirmer le retrait",
+    "cancel": "Annuler",
+    "kept": "Annonce gardée, signalements classés.",
+    "removed": "Annonce retirée, le vendeur est prévenu par email.",
+    "restored": "Annonce remise en ligne.",
+    "errors": {
+      "reason-required": "Choisissez un motif.",
+      "stale": "L'annonce a changé entre-temps. Rechargez la file."
     }
   }
 }

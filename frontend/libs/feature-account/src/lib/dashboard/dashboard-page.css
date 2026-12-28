@@ -84,6 +84,13 @@
   font-size: 0.8125rem;
 }
 
+.tile__link {
+  margin-block-start: 4px;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 .tile__hint--up {
   color: var(--color-success);
 }

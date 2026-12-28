@@ -53,6 +53,14 @@
       {{ 'account.pro.title' | transloco }}
     </a>
     @if (auth.isOwner()) {
+    <a
+      class="profile__link"
+      [routerLink]="'/account/admin' | localePath"
+      data-testid="profile-admin"
+    >
+      <svg lucideFlag [size]="18" aria-hidden="true"></svg>
+      {{ 'account.admin.title' | transloco }}
+    </a>
     <a class="profile__link" [routerLink]="'/account/pros' | localePath" data-testid="profile-pros">
       <svg lucideBadgeCheck [size]="18" aria-hidden="true"></svg>
       {{ 'account.pros.title' | transloco }}

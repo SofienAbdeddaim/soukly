@@ -17,6 +17,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,
   LucideArrowRight,
+  LucideFlag,
   LucideShare2,
   ToastService,
   UiButton,
@@ -39,6 +40,7 @@ import { ListingGone } from './listing-gone/listing-gone';
 import { ListingPageStore } from './listing-page-store';
 import { ListingPageViews } from './listing-page-view';
 import { PhotoViewer, PhotoViewerData } from './photo-viewer/photo-viewer';
+import { ReportSheet, ReportSheetData } from './report-sheet/report-sheet';
 import { WriteSheet, WriteSheetData } from './write-sheet/write-sheet';
 
 /** Characters of the description kept in `<meta name="description">`. */
@@ -50,8 +52,10 @@ export const META_DESCRIPTION_LENGTH = 155;
  * signed-in members (fixed at the bottom on mobile, in the right column on desktop). A visitor
  * goes through the login and comes back with `contact=1`, which shows the number on its own, or
  * `contact=message`, which opens the message sheet; the parameter then leaves the URL. Once sent,
- * the message opens its conversation in the messages. A listing that is gone shows similar ones;
- * an unknown one, a "not found" page.
+ * the message opens its conversation in the messages. "Report this listing" (ADM-01) opens the
+ * report sheet, after the login for a visitor (`contact=report`). A listing hidden after scam
+ * reports shows an "under review" banner. A listing that is gone shows similar ones; an unknown
+ * one, a "not found" page.
  */
 @Component({
   selector: 'app-detail-page',
@@ -61,6 +65,7 @@ export const META_DESCRIPTION_LENGTH = 155;
     TranslocoPipe,
     LucideArrowLeft,
     LucideArrowRight,
+    LucideFlag,
     LucideShare2,
     LocalePathPipe,
     UiButton,
@@ -108,6 +113,12 @@ export class DetailPage {
   protected readonly view = computed(() => {
     const listing = this.store.listing();
     return listing ? this.views.view(listing) : null;
+  });
+
+  /** Hidden from the search after scam reports until Soukly decides (ADM-01). */
+  protected readonly underReview = computed(() => {
+    const listing = this.store.listing();
+    return !!listing && 'underReview' in listing && listing.underReview === true;
   });
 
   protected readonly photos = computed<readonly ListingPhoto[]>(
@@ -184,6 +195,30 @@ export class DetailPage {
       });
   }
 
+  /** "Report this listing": a visitor signs in first and comes back to the sheet. */
+  protected openReportSheet(): void {
+    const view = this.view();
+    if (!view || this.store.owned()) {
+      return;
+    }
+    if (!this.auth.isAuthenticated()) {
+      this.login('report');
+      return;
+    }
+    const data: ReportSheetData = { listingId: this.id(), title: view.title };
+    this.dialog
+      .open<boolean, ReportSheetData, ReportSheet>(ReportSheet, {
+        ...this.sheetOptions(),
+        data,
+        ariaLabelledBy: 'report-sheet-title',
+      })
+      .closed.subscribe((sent) => {
+        if (sent) {
+          this.toast('report.thanks', true);
+        }
+      });
+  }
+
   protected async reveal(): Promise<void> {
     if (await this.store.reveal()) {
       this.openContactSheet();
@@ -247,6 +282,8 @@ export class DetailPage {
     if (this.store.status() === 'ready' && this.auth.isAuthenticated() && !this.store.owned()) {
       if (contact === 'message') {
         this.openWriteSheet();
+      } else if (contact === 'report') {
+        this.openReportSheet();
       } else {
         void this.reveal();
       }

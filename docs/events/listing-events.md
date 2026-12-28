@@ -66,12 +66,13 @@ The order of the members of a JSON object is not significant. Java classes of th
 | Type | When | Consumed by |
 | --- | --- | --- |
 | `listing.published` | a draft is published (`POST /listings/{id}/publish`) | `social-publisher` (SOC-04); `messaging-service` (CHAT-05) for a listing that already has conversations |
-| `listing.renewed` | an expired or deactivated listing, or one that expires soon, is put back online for 60 days (`POST /listings/{id}/renew`) | `messaging-service` (CHAT-05): opens its conversations again; `social-publisher` ignores it, a renewal is never posted again on the social networks |
+| `listing.renewed` | an expired or deactivated listing, or one that expires soon, is put back online for 60 days (`POST /listings/{id}/renew`); also a listing restored by an owner of Soukly after a removal by mistake, with its former expiry date (ADM-01) | `messaging-service` (CHAT-05): opens its conversations again; `social-publisher` ignores it, a renewal is never posted again on the social networks |
 | `listing.updated` | the seller changed a `PUBLISHED` listing (`PATCH /listings/{id}` or its photos); visible at once | `messaging-service` (CHAT-05): copies the title, price and cover again into its conversations; `social-publisher` ignores it, a change is never posted again |
 | `listing.deactivated` | the seller deactivated a published listing (`POST /listings/{id}/deactivate`): hidden until a renewal | `messaging-service` (CHAT-05): closes its conversations |
 | `listing.deleted` | the seller deleted a listing that was published (`DELETE /listings/{id}`), or deleted their account (`user.deleted`, [`user-events.md`](user-events.md)); a draft is erased without event | `social-publisher` (SOC-04, SOC-05): removes the posts of the listing; `messaging-service` (CHAT-05): closes its conversations |
 | `listing.expiring-soon` | a published listing expires in less than 3 days, once per publication or renewal | `user-service` (reminder email) |
 | `listing.expired` | a published listing reached its expiry date and is no longer visible | `messaging-service` (CHAT-05): closes its conversations |
+| `listing.removed` | an owner of Soukly removed a reported listing (`POST /listings/admin/listings/{id}/remove`, ADM-01); written after `listing.deactivated` when the listing was online, so the consumers of `listing.deactivated` need nothing more | `user-service` (ADM-01): email to the seller with the reason and the note |
 
 ### `listing.published`
 
@@ -178,6 +179,21 @@ event: the listing is not visible, and `listing.renewed` comes before it is agai
 `data` is an empty object: `{}`. The envelope says which listing and which seller. A deleted listing is erased for
 good 30 days later (photos and data); its events already sent are not changed.
 
+### `listing.removed`
+
+```json
+{ "title": "Peugeot 208 Allure", "reason": "FORBIDDEN", "note": "Weapons are not allowed on Soukly." }
+```
+
+| Member | Type | Meaning |
+| --- | --- | --- |
+| `title` | string | title of the listing when it was removed |
+| `reason` | string | `SCAM`, `FORBIDDEN`, `WRONG_CATEGORY`, `DUPLICATE`, `SOLD` or `OTHER`; a consumer shows an unknown value like `OTHER` |
+| `note` | string or null | what the owner wrote to the seller, 500 characters at most |
+
+The event never says who reported the listing. The listing stays `INACTIVE`; a restore writes `listing.renewed` when
+it is online again, nothing when it is past its expiry date (it is `EXPIRED` then).
+
 ## Personal data
 
 No event carries personal data of the seller: no name, email address or phone number. A consumer that needs them
@@ -204,3 +220,4 @@ written by the seller and may be shown publicly; they are not considered persona
 | SOC-05 | `listing.published`: new member `shortRef` (added, `schemaVersion` still 1) |
 | SOC-07 | `listing.published`: new member `houseShare` (added, `schemaVersion` still 1); `shareLanguage` is now also set when `shareTo` is empty but `houseShare` is true |
 | CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `listing.published`, `listing.updated`, `listing.renewed`, `listing.deactivated`, `listing.expired` and `listing.deleted`; for a listing with conversations it reads `GET /internal/listings/{id}/summary` again rather than the `data` |
+| ADM-01 | new type `listing.removed` (`schemaVersion` 1), after `listing.deactivated`; `listing.renewed` also when an owner restores a removed listing |

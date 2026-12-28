@@ -259,5 +259,47 @@
       "title": "{{name}} · Boutique pro · Soukly",
       "description": "Les annonces de {{name}} sur Soukly, le site d'annonces de Tunisie."
     }
+  },
+  "report": {
+    "open": "Signaler l'annonce",
+    "title": "Signaler cette annonce",
+    "reason": "Quel est le problème ?",
+    "reasons": {
+      "SCAM": {
+        "label": "Arnaque",
+        "hint": "Demande un paiement à l'avance, un code reçu par SMS…"
+      },
+      "FORBIDDEN": {
+        "label": "Article interdit",
+        "hint": "Armes, drogues, médicaments, contrefaçons…"
+      },
+      "WRONG_CATEGORY": {
+        "label": "Mauvaise catégorie",
+        "hint": "L'annonce n'est pas au bon endroit."
+      },
+      "DUPLICATE": {
+        "label": "Annonce en double",
+        "hint": "La même annonce est publiée plusieurs fois."
+      },
+      "SOLD": {
+        "label": "Plus disponible",
+        "hint": "L'article est vendu ou le service n'existe plus."
+      },
+      "OTHER": {
+        "label": "Autre",
+        "hint": "Expliquez-nous en quelques mots."
+      }
+    },
+    "comment": "Commentaire (facultatif)",
+    "privacy": "Le vendeur ne saura pas qui a signalé l'annonce.",
+    "send": "Envoyer le signalement",
+    "thanks": "Merci, nous allons regarder.",
+    "under-review": "Cette annonce a été signalée et est en cours de vérification par Soukly. Restez prudent : ne payez jamais à l'avance.",
+    "errors": {
+      "limit": "Vous avez envoyé beaucoup de signalements aujourd'hui. Réessayez demain.",
+      "own-listing": "C'est votre annonce.",
+      "listing-not-online": "Cette annonce n'est plus en ligne.",
+      "unexpected": "Le signalement n'est pas parti. Réessayez."
+    }
   }
 }

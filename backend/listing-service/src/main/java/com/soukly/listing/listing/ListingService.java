@@ -47,11 +47,13 @@ public class ListingService {
     private final SellerPros pros;
     private final ListingTransitions transitions;
     private final ListingPhotos photos;
+    private final ListingModerationStates moderation;
     private final Clock clock;
 
     ListingService(ListingRepository repository, DraftEditor editor, ListingViews views, ListingEventFactory events,
             Outbox outbox, DraftProperties properties, PublicationProperties publication, SellerDirectory sellers,
-            SellerPros pros, ListingTransitions transitions, ListingPhotos photos, Clock clock) {
+            SellerPros pros, ListingTransitions transitions, ListingPhotos photos, ListingModerationStates moderation,
+            Clock clock) {
         this.repository = repository;
         this.editor = editor;
         this.views = views;
@@ -63,6 +65,7 @@ public class ListingService {
         this.pros = pros;
         this.transitions = transitions;
         this.photos = photos;
+        this.moderation = moderation;
         this.clock = clock;
     }
 
@@ -112,6 +115,7 @@ public class ListingService {
         Listing listing = lockOwned(ownerId, id);
         Instant now = now();
         transitions.target(listing, ListingAction.EDIT, now);
+        requireNotRemoved(listing);
         if (!Versions.matches(ifMatch, listing.version())) {
             throw new VersionConflictException();
         }
@@ -167,12 +171,14 @@ public class ListingService {
      *
      * @throws ListingNotFoundException  unknown or deleted listing, or a listing of another account
      * @throws RenewNotAllowedException  any other listing
+     * @throws ListingRemovedException   a listing removed by Soukly (ADM-01)
      */
     @Transactional
     public ListingView renew(UUID ownerId, UUID id) {
         Listing listing = lockOwned(ownerId, id);
         Instant now = now();
         transitions.target(listing, ListingAction.RENEW, now);
+        requireNotRemoved(listing);
         Listing renewed = listing.renewed(now, publication.ttl());
         repository.updateStatus(renewed);
         repository.markRenewed(id, now);
@@ -243,8 +249,11 @@ public class ListingService {
         List<String> missing = listing.status() == ListingStatus.DRAFT
                 ? views.view(listing, List.of()).missingFields()
                 : null;
+        OwnListingCard.RemovedBySoukly removed = row.removal() == null ? null
+                : new OwnListingCard.RemovedBySoukly(row.removal().at(), row.removal().reason(), row.removal().note());
         return OwnListingCard.of(listing, row.coverId() == null ? null
-                : photos.thumbnailUrl(listing.id(), row.coverId()), missing, row.contactReveals(), row.views());
+                : photos.thumbnailUrl(listing.id(), row.coverId()), missing, row.contactReveals(), row.views(),
+                removed);
     }
 
     /**
@@ -273,8 +282,9 @@ public class ListingService {
         }
         requireOnline(listing);
         SellerProfile seller = sellers.profile(listing.ownerId()).orElseThrow(() -> new ListingGoneException(listing));
+        boolean underReview = moderation.find(id).map(ListingModerationState::hiddenUntilReview).orElse(false);
         return new ListingReading(view, false, seller, repository.viewCount(id),
-                pros.badge(listing.ownerId()).orElse(null));
+                pros.badge(listing.ownerId()).orElse(null), underReview);
     }
 
     /**
@@ -318,7 +328,15 @@ public class ListingService {
     public Listing lockForPhotos(UUID ownerId, UUID id) {
         Listing listing = lockOwned(ownerId, id);
         transitions.target(listing, ListingAction.EDIT, now());
+        requireNotRemoved(listing);
         return listing;
+    }
+
+    /** A listing removed by Soukly (ADM-01) can only be deleted by its seller. */
+    private void requireNotRemoved(Listing listing) {
+        if (listing.status() == ListingStatus.INACTIVE && moderation.removed(listing.id())) {
+            throw new ListingRemovedException();
+        }
     }
 
     /**

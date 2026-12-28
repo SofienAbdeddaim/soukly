@@ -2,12 +2,13 @@ import { Lang, localizePath } from '@soukly/i18n';
 
 /**
  * Query parameter that asks the listing page, once signed in, to show the number (`contact=1`,
- * CATA-03) or to open the message sheet (`contact=message`, CHAT-04).
+ * CATA-03), to open the message sheet (`contact=message`, CHAT-04) or the report sheet
+ * (`contact=report`, ADM-01).
  */
 export const CONTACT_PARAM = 'contact';
 
 /** What a visitor asked for before the login. */
-export type ContactIntent = 'number' | 'message';
+export type ContactIntent = 'number' | 'message' | 'report';
 
 /**
  * A phone number in the national format of Tunisia, readable at a glance: `+21620123456` ->
@@ -40,6 +41,6 @@ export function listingPath(lang: Lang, id: string): string {
  * or `contact=message` so that the message sheet opens.
  */
 export function contactLoginUrl(lang: Lang, id: string, intent: ContactIntent = 'number'): string {
-  const back = `${listingPath(lang, id)}?${CONTACT_PARAM}=${intent === 'message' ? 'message' : '1'}`;
+  const back = `${listingPath(lang, id)}?${CONTACT_PARAM}=${intent === 'number' ? '1' : intent}`;
   return `${localizePath('/account/login', lang)}?returnUrl=${encodeURIComponent(back)}`;
 }

@@ -225,15 +225,25 @@ class ListingRepository {
                 SELECT page.*, cover.id AS cover_id,
                        (SELECT count(DISTINCT c.viewer_id) FROM contact_reveals c
                         WHERE c.listing_id = page.id) AS contact_reveals,
-                       coalesce(views.total, 0) AS views
+                       coalesce(views.total, 0) AS views,
+                       moderation.removed_at, moderation.removed_reason, moderation.removed_note
                 FROM page
                 LEFT JOIN listing_photos cover
                        ON cover.listing_id = page.id AND cover.status = 'READY' AND cover.position = 0
                 LEFT JOIN listing_view_counts views ON views.listing_id = page.id
+                LEFT JOIN listing_moderation moderation
+                       ON moderation.listing_id = page.id AND moderation.removed_at IS NOT NULL
                 ORDER BY page.updated_at DESC, page.id DESC""".formatted(qualified(), keyset);
         return jdbc.sql(sql).params(params)
-                .query((rs, row) -> new OwnListingRow(listing(rs, row), rs.getObject("cover_id", UUID.class),
-                        rs.getLong("contact_reveals"), rs.getLong("views")))
+                .query((rs, row) -> {
+                    Timestamp removedAt = rs.getTimestamp("removed_at");
+                    OwnListingRow.Removal removal = removedAt == null ? null
+                            : new OwnListingRow.Removal(removedAt.toInstant(),
+                                    ModerationReason.valueOf(rs.getString("removed_reason")),
+                                    rs.getString("removed_note"));
+                    return new OwnListingRow(listing(rs, row), rs.getObject("cover_id", UUID.class),
+                            rs.getLong("contact_reveals"), rs.getLong("views"), removal);
+                })
                 .list();
     }
 

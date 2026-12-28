@@ -3,6 +3,7 @@ import { authGuard, guestGuard, ownerGuard } from '@soukly/auth';
 import { provideI18nScope, translatedTitle } from '@soukly/i18n';
 import { CheckEmailPage } from './check-email/check-email-page';
 import { ConfirmEmailPage } from './confirm-email/confirm-email-page';
+import { AdminPage } from './admin/admin-page';
 import { DashboardPage } from './dashboard/dashboard-page';
 import { AccountComingSoon } from './coming-soon/account-coming-soon';
 import { ForgotPasswordPage } from './forgot-password/forgot-password-page';
@@ -143,6 +144,8 @@ export const accountRoutes: Routes = [
         canActivate: [ownerGuard],
         title: t('dashboard.title'),
       },
+      // Admin area of the owners: the moderation queue of the reported listings (ADM-01).
+      { path: 'admin', component: AdminPage, canActivate: [ownerGuard], title: t('admin.title') },
       // Former waiting pages of the welcome screen (AUTH-03).
       { path: 'networks/:network', redirectTo: 'social' },
       { path: '**', component: AccountComingSoon },

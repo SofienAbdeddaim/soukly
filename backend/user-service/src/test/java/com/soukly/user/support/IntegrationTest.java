@@ -77,6 +77,7 @@ public abstract class IntegrationTest {
         // Owner dashboard: written in another case, as OWNER_EMAILS may be
         registry.add("soukly.user.owner.emails", () -> " Owner@Soukly.test ,other-owner@soukly.test");
         registry.add("soukly.user.traffic.purge-cron", () -> "-");
+        registry.add("soukly.user.owner.moderation-digest-cron", () -> "-");
         // Run by the tests only
         registry.add("soukly.user.outbox.relay-initial-delay", () -> "P1D");
         registry.add("soukly.user.outbox.purge-interval", () -> "P1D");
