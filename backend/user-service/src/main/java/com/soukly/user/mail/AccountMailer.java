@@ -65,6 +65,9 @@ class AccountMailer {
             case AccountMail.ProProfileApproved a -> "pro-profile-approved";
             case AccountMail.ProProfileDeclined d -> "pro-profile-declined";
             case AccountMail.ProRequestReceived r -> "pro-request";
+            case AccountMail.AccountSuspended a -> "account-suspended";
+            case AccountMail.MessagesReported r -> "messages-reported";
+            case AccountMail.ContactMessage c -> "contact-message";
         };
         try {
             Context context = context(mail);
@@ -72,6 +75,9 @@ class AccountMailer {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(properties.mailFrom());
             helper.setTo(mail.to());
+            if (mail instanceof AccountMail.ContactMessage contact) {
+                helper.setReplyTo(contact.senderEmail());
+            }
             helper.setSubject(messages.getMessage(template + ".subject", null, mail.language().locale()));
             helper.setText(templates.process(template + ".txt", context),
                     templates.process(template + ".html", context));
@@ -153,6 +159,18 @@ class AccountMailer {
                 context.setVariable("businessName", r.businessName());
                 context.setVariable("prosUrl", properties.frontUrl("/" + lang + "/account/pros"));
             }
+            case AccountMail.AccountSuspended a ->
+                context.setVariable("until", a.until() == null ? null : date(a.until(), mail.language()));
+            case AccountMail.MessagesReported r ->
+                context.setVariable("rulesUrl", properties.frontUrl("/" + lang + "/legal/posting-rules"));
+            case AccountMail.ContactMessage c -> {
+                context.setVariable("senderName", c.senderName());
+                context.setVariable("senderEmail", c.senderEmail());
+                context.setVariable("topic", c.topic().name().toLowerCase(java.util.Locale.ROOT));
+                context.setVariable("pageLanguage", c.pageLanguage().code());
+                context.setVariable("message", c.message());
+                context.setVariable("sentAt", dateTime(c.sentAt(), mail.language()));
+            }
         }
         return context;
     }
@@ -162,6 +180,12 @@ class AccountMailer {
         Locale locale = Locale.forLanguageTag(language.code() + "-TN");
         return DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT).withLocale(locale)
                 .format(instant.atZone(TUNIS));
+    }
+
+    /** Date in Tunis, with Western digits in Arabic as written in Tunisia (locale {@code ar-TN}). */
+    static String date(Instant instant, Language language) {
+        Locale locale = Locale.forLanguageTag(language.code() + "-TN");
+        return DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(instant.atZone(TUNIS));
     }
 
     private static Throwable rootCause(Throwable e) {

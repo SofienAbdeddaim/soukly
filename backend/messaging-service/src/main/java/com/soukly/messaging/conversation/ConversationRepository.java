@@ -31,7 +31,9 @@ class ConversationRepository {
             EXISTS (SELECT 1 FROM blocks b WHERE b.blocker_id = c.seller_id AND b.blocked_id = c.buyer_id)
                 AS seller_blocks_buyer,
             EXISTS (SELECT 1 FROM deleted_members d WHERE d.user_id IN (c.buyer_id, c.seller_id))
-                AS member_deleted""";
+                AS member_deleted,
+            EXISTS (SELECT 1 FROM suspended_members s WHERE s.user_id IN (c.buyer_id, c.seller_id))
+                AS member_suspended""";
 
     private final JdbcClient jdbc;
 
@@ -238,13 +240,19 @@ class ConversationRepository {
                 .single();
     }
 
-    /** One report per reporter and conversation: a new one replaces the reason. */
+    /** Whether the account of {@code userId} is suspended (ADM-02). */
+    boolean suspended(UUID userId) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM suspended_members WHERE user_id = :user)")
+                .param("user", userId).query(Boolean.class).single();
+    }
+
+    /** One report per reporter and conversation: a new one replaces the reason and opens it again (ADM-02). */
     void report(UUID conversationId, UUID reporterId, UUID reportedId, String reason, Instant now) {
         jdbc.sql("""
                 INSERT INTO reports (conversation_id, reporter_id, reported_id, reason, created_at)
                 VALUES (:conversation, :reporter, :reported, :reason, :now)
                 ON CONFLICT (conversation_id, reporter_id) DO UPDATE SET reason = EXCLUDED.reason,
-                    created_at = EXCLUDED.created_at""")
+                    created_at = EXCLUDED.created_at, status = 'OPEN', decided_at = NULL""")
                 .param("conversation", conversationId)
                 .param("reporter", reporterId)
                 .param("reported", reportedId)
@@ -287,6 +295,6 @@ class ConversationRepository {
                 rs.getString("last_message_preview"), rs.getLong("buyer_last_read_seq"),
                 rs.getLong("seller_last_read_seq"), rs.getBoolean("buyer_archived"), rs.getBoolean("seller_archived"),
                 rs.getBoolean("buyer_blocks_seller"), rs.getBoolean("seller_blocks_buyer"),
-                rs.getBoolean("member_deleted"));
+                rs.getBoolean("member_deleted"), rs.getBoolean("member_suspended"));
     }
 }

@@ -4,6 +4,8 @@ import { provideI18nScope, translatedTitle } from '@soukly/i18n';
 import { CheckEmailPage } from './check-email/check-email-page';
 import { ConfirmEmailPage } from './confirm-email/confirm-email-page';
 import { AdminPage } from './admin/admin-page';
+import { ChatReportsPage } from './admin/chat-reports-page';
+import { MemberPage } from './admin/member-page';
 import { DashboardPage } from './dashboard/dashboard-page';
 import { AccountComingSoon } from './coming-soon/account-coming-soon';
 import { ForgotPasswordPage } from './forgot-password/forgot-password-page';
@@ -154,6 +156,19 @@ export const accountRoutes: Routes = [
       },
       // Admin area of the owners: the moderation queue of the reported listings (ADM-01).
       { path: 'admin', component: AdminPage, canActivate: [ownerGuard], title: t('admin.title') },
+      // Reported conversations and accounts of the members (ADM-02).
+      {
+        path: 'admin/conversations',
+        component: ChatReportsPage,
+        canActivate: [ownerGuard],
+        title: t('admin.title'),
+      },
+      {
+        path: 'admin/members/:id',
+        component: MemberPage,
+        canActivate: [ownerGuard],
+        title: t('admin.member.title'),
+      },
       // Former waiting pages of the welcome screen (AUTH-03).
       { path: 'networks/:network', redirectTo: 'social' },
       { path: '**', component: AccountComingSoon },

@@ -25,6 +25,9 @@ import com.soukly.user.internal.UserNotFoundException;
 import com.soukly.user.password.InvalidResetTokenException;
 import com.soukly.user.password.PasswordHashingBusyException;
 import com.soukly.user.phone.PhoneVerificationException;
+import com.soukly.user.contact.ContactThrottledException;
+import com.soukly.user.contact.ContactUnavailableException;
+import com.soukly.user.moderation.ModerationException;
 import com.soukly.user.pro.ProException;
 import com.soukly.user.profile.EmailTakenException;
 import com.soukly.user.profile.InvalidEmailChangeTokenException;
@@ -111,6 +114,14 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case SessionException.EmailNotVerified n -> problem(ProblemDetails.create(
                     ProblemDetails.type("email-not-verified"), HttpStatus.FORBIDDEN, "Email not verified",
                     "The email of this account is not verified yet.", instance, requestId));
+            case SessionException.AccountSuspended a -> {
+                ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("account-suspended"),
+                        HttpStatus.FORBIDDEN, "Account suspended",
+                        a.until() == null ? "This account is suspended." : "This account is suspended until "
+                                + a.until() + ".", instance, requestId);
+                problem.setProperty("suspendedUntil", a.until() == null ? null : a.until().toString());
+                yield problem(problem);
+            }
             case SessionException.LoginThrottled t -> ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, Long.toString(seconds(t)))
                     .contentType(MediaType.APPLICATION_PROBLEM_JSON)
@@ -169,6 +180,38 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case ProException.ListingsUnavailable u -> HttpStatus.SERVICE_UNAVAILABLE;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type(e.code()), status, e.getMessage(),
+                e.getMessage() + ".", instance(request), requestId(request));
+        problem.setProperty("code", e.code());
+        return problem(problem);
+    }
+
+    /** Contact form: too many messages from this address or from everybody. */
+    @ExceptionHandler
+    ResponseEntity<Object> contactThrottled(ContactThrottledException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("contact-throttled"),
+                HttpStatus.TOO_MANY_REQUESTS, "Too many messages", "Too many messages. Please try again later.",
+                instance(request), requestId(request));
+        problem.setProperty("code", "contact-throttled");
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header(HttpHeaders.RETRY_AFTER, "3600")
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON).body(problem);
+    }
+
+    /** Contact form: nobody receives the messages ({@code OWNER_EMAILS} is empty). */
+    @ExceptionHandler
+    ResponseEntity<Object> contactUnavailable(ContactUnavailableException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("contact-unavailable"),
+                HttpStatus.SERVICE_UNAVAILABLE, "Contact unavailable", "The contact form is not available.",
+                instance(request), requestId(request));
+        problem.setProperty("code", "contact-unavailable");
+        return problem(problem);
+    }
+
+    /** Account moderation by the owners (ADM-02). */
+    @ExceptionHandler
+    ResponseEntity<Object> moderation(ModerationException e, NativeWebRequest request) {
+        HttpStatus status = e instanceof ModerationException.MemberNotFound ? HttpStatus.NOT_FOUND
+                : HttpStatus.CONFLICT;
         ProblemDetail problem = ProblemDetails.create(ProblemDetails.type(e.code()), status, e.getMessage(),
                 e.getMessage() + ".", instance(request), requestId(request));
         problem.setProperty("code", e.code());

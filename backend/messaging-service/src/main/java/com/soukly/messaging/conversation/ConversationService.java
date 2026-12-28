@@ -64,6 +64,10 @@ public class ConversationService {
         if (listing.sellerId().equals(buyerId)) {
             throw new ConversationRefusedException(Reason.OWN_LISTING);
         }
+        if (repository.suspended(buyerId)) {
+            // An access token issued before the suspension (ADM-02)
+            throw new ConversationRefusedException(Reason.CONVERSATION_CLOSED);
+        }
         repository.lockMember(buyerId);
         Conversation conversation = repository.findForUpdate(listingId, buyerId).orElse(null);
         boolean created = conversation == null;

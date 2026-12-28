@@ -1,4 +1,3 @@
-import { HttpClient } from '@angular/common/http';
 import {
   computed,
   DestroyRef,
@@ -13,9 +12,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { TRAFFIC_PLATFORM } from '../traffic-pings';
 import { ConsentStore } from './consent';
-
-/** Written by the front-end image at startup from META_PIXEL_ID; missing in local dev. */
-export const RUNTIME_CONFIG_URL = '/runtime-config.json';
+import { RuntimeConfigStore } from './runtime-config';
 
 export const META_PIXEL_SCRIPT_URL = 'https://connect.facebook.net/en_US/fbevents.js';
 
@@ -44,10 +41,6 @@ type Fbq = ((...args: unknown[]) => void) & {
   push: Fbq;
 };
 
-interface RuntimeConfig {
-  metaPixelId?: string;
-}
-
 /**
  * The Meta Pixel (TRK-01), only on the web site, only when the image has a Pixel id and only after
  * the visitor accepted advertising cookies: before that, nothing is requested from Meta at all.
@@ -56,7 +49,7 @@ interface RuntimeConfig {
  */
 @Injectable({ providedIn: 'root' })
 export class MetaPixel {
-  private readonly http = inject(HttpClient);
+  private readonly runtimeConfig = inject(RuntimeConfigStore);
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly consent = inject(ConsentStore);
@@ -101,13 +94,10 @@ export class MetaPixel {
       return;
     }
     this.started = true;
-    const subscription = this.http.get<RuntimeConfig>(RUNTIME_CONFIG_URL).subscribe({
-      next: (config) => {
-        const id = typeof config?.metaPixelId === 'string' ? config.metaPixelId.trim() : '';
-        this.pixelId.set(PIXEL_ID.test(id) ? id : '');
-      },
-      // Local dev, or the file is missing: no Pixel and no banner.
-      error: () => this.pixelId.set(''),
+    // Local dev, or the file is missing: no Pixel and no banner.
+    const subscription = this.runtimeConfig.load().subscribe((config) => {
+      const id = typeof config?.metaPixelId === 'string' ? config.metaPixelId.trim() : '';
+      this.pixelId.set(PIXEL_ID.test(id) ? id : '');
     });
     const navigations = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))

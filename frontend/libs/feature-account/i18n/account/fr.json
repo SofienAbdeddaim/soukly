@@ -141,7 +141,11 @@
     "email-not-verified": "Votre adresse email n'est pas encore vérifiée. Ouvrez le lien reçu par email, ou demandez-en un nouveau.",
     "resend-verification": "Renvoyer l'email de vérification",
     "throttled-seconds": "Trop de tentatives. Réessayez dans {{count}} s.",
-    "throttled-minutes": "Trop de tentatives. Réessayez dans {{count}} min."
+    "throttled-minutes": "Trop de tentatives. Réessayez dans {{count}} min.",
+    "suspended-until": "Votre compte est suspendu jusqu’au {{date}}.",
+    "suspended-permanent": "Votre compte est suspendu définitivement.",
+    "suspended-help": "Vous avez reçu un e-mail avec les détails. Une question ?",
+    "suspended-contact": "Contactez-nous"
   },
   "welcome": {
     "later": "Plus tard",
@@ -704,7 +708,8 @@
       "account-deleted": "Ce membre a supprimé son compte : la conversation est fermée.",
       "blocked": "Vous ne pouvez plus écrire à ce membre.",
       "blocked-by-me": "Vous avez bloqué ce membre : aucun message ne passe entre vous.",
-      "listing-removed": "Cette annonce n'est plus en ligne : la conversation est fermée."
+      "listing-removed": "Cette annonce n'est plus en ligne : la conversation est fermée.",
+      "member-unavailable": "Ce membre n’est plus disponible : la conversation est fermée."
     },
     "report": {
       "title": "Signaler {{name}}",
@@ -716,7 +721,7 @@
         "OTHER": "Autre chose"
       },
       "block": "Bloquer aussi ce membre",
-      "hint": "Le membre n'est pas prévenu. Notre équipe pourra lire cette conversation.",
+      "hint": "Le membre n'est pas prévenu. Notre équipe pourra lire les 30 derniers messages de cette conversation.",
       "confirm": "Signaler",
       "cancel": "Annuler"
     }
@@ -1113,7 +1118,7 @@
     "tabs": {
       "label": "Rubriques de l'administration",
       "listings": "Annonces",
-      "conversations": "Conversations (bientôt)",
+      "conversations": "Conversations",
       "pros": "Pros"
     },
     "lists": "Listes d'annonces",
@@ -1174,6 +1179,69 @@
     "errors": {
       "reason-required": "Choisissez un motif.",
       "stale": "L'annonce a changé entre-temps. Rechargez la file."
+    },
+    "chat": {
+      "empty": "Aucune conversation signalée en attente.",
+      "pick": "Choisissez une conversation pour lire ses derniers messages.",
+      "reported-by": "signalé par {{count}} membre(s)",
+      "about": "Annonce « {{title}} »",
+      "member-page": "Voir le compte du membre",
+      "scope": "{{shown}} derniers messages de cette conversation seulement (sur {{count}}). Votre lecture est enregistrée.",
+      "roles": {
+        "buyer": "Acheteur",
+        "seller": "Vendeur"
+      },
+      "reported": "signalé",
+      "reporting": "a signalé",
+      "suspended-badge": "Suspendu",
+      "already-suspended": "Ce membre est déjà suspendu. Vous pouvez classer les signalements.",
+      "suspend": "Suspendre le compte",
+      "warn": "Avertir",
+      "dismiss": "Classer sans suite",
+      "suspend-title": "Suspendre {{name}}",
+      "suspend-effects": "Déconnecté partout, ses annonces quittent la recherche, il ne peut plus écrire. Il reçoit un e-mail avec la date de fin.",
+      "duration": "Durée",
+      "durations": {
+        "DAYS_7": "7 jours",
+        "DAYS_30": "30 jours",
+        "PERMANENT": "Définitive"
+      },
+      "reason": "Motif",
+      "reason-hint": "Pour l’équipe seulement : le membre ne le voit pas.",
+      "reason-required": "Écrivez le motif de la suspension.",
+      "confirm": {
+        "DAYS_7": "Suspendre 7 jours",
+        "DAYS_30": "Suspendre 30 jours",
+        "PERMANENT": "Suspendre définitivement"
+      },
+      "suspended": "Compte suspendu, le membre est prévenu par e-mail.",
+      "warned": "Avertissement envoyé par e-mail.",
+      "dismissed": "Signalements classés sans suite."
+    },
+    "member": {
+      "title": "Compte du membre",
+      "not-found": "Ce compte n’existe pas ou a été supprimé.",
+      "owner": "Propriétaire",
+      "phone": "Téléphone",
+      "phone-verified": "vérifié",
+      "since": "Inscrit le",
+      "status": "État",
+      "active": "Actif",
+      "suspended-until": "Suspendu jusqu’au {{date}}",
+      "suspended-permanent": "Suspendu définitivement",
+      "lift": "Lever la suspension",
+      "lifted": "Suspension levée.",
+      "no-history": "Aucune décision pour ce compte.",
+      "actions": {
+        "SUSPEND": "Suspension",
+        "LIFT": "Suspension levée",
+        "REINSTATE": "Fin de suspension",
+        "WARN": "Avertissement"
+      },
+      "errors": {
+        "cannot-moderate-owner": "Le compte d’un propriétaire ne peut pas être modéré.",
+        "not-suspended": "Ce compte n’est plus suspendu."
+      }
     }
   },
   "phone": {

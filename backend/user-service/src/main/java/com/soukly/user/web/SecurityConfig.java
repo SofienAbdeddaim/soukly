@@ -50,6 +50,8 @@ class SecurityConfig {
             post("/users/password/forgot"),
             post("/users/password/reset"),
             post("/users/email/confirm"),
+            // Contact form of the site
+            post("/users/contact"),
             // Anonymous visit pings of the owner dashboard
             post("/traffic/pings"),
             // Shop pages and invite links of the pros (PRO-01)

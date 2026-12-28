@@ -104,6 +104,32 @@ describe('LoginPage', () => {
     );
   });
 
+  it('says until when a suspended account is suspended, and how to ask about it', async () => {
+    const { element, logIn, answer } = await setup();
+    await logIn();
+    await answer(
+      { type: 'urn:soukly:problem:account-suspended', suspendedUntil: '2027-01-24T10:00:00Z' },
+      403,
+    );
+
+    expect(element.querySelector('ui-alert')?.textContent?.trim()).toBe(
+      'Votre compte est suspendu jusqu’au 24 janvier 2027.',
+    );
+    expect(element.querySelector('[data-testid=login-contact]')?.getAttribute('href')).toBe(
+      '/fr/contact',
+    );
+  });
+
+  it('says when a suspension has no end', async () => {
+    const { element, logIn, answer } = await setup();
+    await logIn();
+    await answer({ type: 'urn:soukly:problem:account-suspended', suspendedUntil: null }, 403);
+
+    expect(element.querySelector('ui-alert')?.textContent?.trim()).toBe(
+      'Votre compte est suspendu définitivement.',
+    );
+  });
+
   it.each([
     ['30', 'Trop de tentatives. Réessayez dans 30 s.'],
     ['150', 'Trop de tentatives. Réessayez dans 3 min.'],

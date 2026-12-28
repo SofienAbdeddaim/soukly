@@ -19,6 +19,7 @@ import com.soukly.listing.seller.SellerDirectory;
 import com.soukly.listing.seller.SellerProfile;
 import com.soukly.listing.seller.SellerPros;
 import com.soukly.listing.seller.SellerUnavailableException;
+import com.soukly.listing.seller.SuspendedSellers;
 
 import tools.jackson.databind.JsonNode;
 
@@ -48,12 +49,13 @@ public class ListingService {
     private final ListingTransitions transitions;
     private final ListingPhotos photos;
     private final ListingModerationStates moderation;
+    private final SuspendedSellers suspendedSellers;
     private final Clock clock;
 
     ListingService(ListingRepository repository, DraftEditor editor, ListingViews views, ListingEventFactory events,
             Outbox outbox, DraftProperties properties, PublicationProperties publication, SellerDirectory sellers,
             SellerPros pros, ListingTransitions transitions, ListingPhotos photos, ListingModerationStates moderation,
-            Clock clock) {
+            SuspendedSellers suspendedSellers, Clock clock) {
         this.repository = repository;
         this.editor = editor;
         this.views = views;
@@ -66,6 +68,7 @@ public class ListingService {
         this.transitions = transitions;
         this.photos = photos;
         this.moderation = moderation;
+        this.suspendedSellers = suspendedSellers;
         this.clock = clock;
     }
 
@@ -304,8 +307,14 @@ public class ListingService {
         return listing;
     }
 
-    /** Hides a draft ({@code 404}) and a listing that is not online any more ({@code 410}). */
+    /**
+     * Hides a draft ({@code 404}) and a listing that is not online any more ({@code 410}), a listing of a suspended
+     * seller included (ADM-02).
+     */
     private void requireOnline(Listing listing) {
+        if (listing.status() == ListingStatus.PUBLISHED && suspendedSellers.isSuspended(listing.ownerId())) {
+            throw new ListingGoneException(listing);
+        }
         switch (listing.status()) {
             case DRAFT -> throw new ListingNotFoundException();
             case EXPIRED, INACTIVE, DELETED -> throw new ListingGoneException(listing);

@@ -1,0 +1,11 @@
+[(#{common.greeting(${displayName})})]
+
+[# th:if="${until != null}"][(#{account-suspended.intro-until(${until})})][/][# th:if="${until == null}"][(#{account-suspended.intro-permanent})][/]
+
+[(#{account-suspended.effects})]
+[# th:if="${until != null}"]
+[(#{account-suspended.after})]
+[/]
+[(#{account-suspended.mistake})]
+
+[(#{common.signature})]

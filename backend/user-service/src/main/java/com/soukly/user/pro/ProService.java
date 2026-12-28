@@ -211,7 +211,7 @@ public class ProService {
             // Never public yet
             throw new ProException.NotFound();
         }
-        if (!pro.open() || account.status() != AccountStatus.ACTIVE) {
+        if (!pro.open() || account.status() != AccountStatus.ACTIVE || account.suspendedAt(clock.instant())) {
             throw new ProException.Gone();
         }
         return ProResponses.Public.of(pro, account.createdAt(), account.phoneVerified(), properties);

@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-version: 2026-12-27
+version: 2026-12-28
 effectiveDate: 2026-12-27
 draft: true
 ---
@@ -28,7 +28,8 @@ This data is used to run your account, publish your listings, let buyers contact
 
 - The messages you exchange with another member about a listing are kept so that you can read the conversation again. Your email address and phone number are never shown in them; only your display name is.
 - A conversation without a new message for 12 months is erased with its messages. The conversations of a deleted account are closed at once and erased 30 days later.
-- If you report a member, our team may read the conversation concerned to handle the report. A block or a report is not shown to the other member.
+- If you report a member, our team may read the last 30 messages of the conversation concerned, and only that one, to handle the report; each reading is recorded. A block or a report is not shown to the other member.
+- A member who breaks the rules may get a warning or have their account suspended (7 days, 30 days or permanently): they are signed out, their listings are no longer shown and they can no longer write. They are told by email with the end date and can contest by replying to that email.
 - A notification on your phone or an email may tell you about a new message, with its beginning; you can turn them off in your notifications.
 
 ## Sharing with Facebook and Instagram {#social-networks}
@@ -56,3 +57,5 @@ To count its visits, Soukly keeps a random visitor id in your browser or in the 
 ## Contact {#contact}
 
 {{contactEmail}}
+
+You can also write to us with the [contact form](/en/contact): your message is sent to us by email and is not kept on the site.

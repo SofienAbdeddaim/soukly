@@ -56,6 +56,22 @@ public class ConversationLifecycle {
         }
     }
 
+    /** {@code user.suspended} (ADM-02): no message from or to the member until {@code user.reinstated}. */
+    @Transactional
+    public void memberSuspended(UUID eventId, UUID userId, Instant until, Instant at) {
+        if (repository.markProcessed(eventId, clock.instant())) {
+            repository.memberSuspended(userId, until, at == null ? clock.instant() : at);
+        }
+    }
+
+    /** {@code user.reinstated} (ADM-02): the conversations of the member take messages again. */
+    @Transactional
+    public void memberReinstated(UUID eventId, UUID userId) {
+        if (repository.markProcessed(eventId, clock.instant())) {
+            repository.memberReinstated(userId);
+        }
+    }
+
     /** Counts of one purge, for the log. */
     public record Purged(int inactive, int ofDeletedMembers, int processedEvents) {
     }

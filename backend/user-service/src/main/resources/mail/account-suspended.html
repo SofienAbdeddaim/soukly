@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout.html :: email(#{account-suspended.subject}, ~{:: #content})}">
+<body>
+<div id="content">
+  <p style="margin:0 0 16px;" th:text="#{common.greeting(${displayName})}">Hello Sami,</p>
+  <p style="margin:0 0 16px;" th:if="${until != null}" th:text="#{account-suspended.intro-until(${until})}">Your
+    Soukly account is suspended until 24 January 2027.</p>
+  <p style="margin:0 0 16px;" th:if="${until == null}" th:text="#{account-suspended.intro-permanent}">Your Soukly
+    account is suspended.</p>
+  <p style="margin:0 0 16px;" th:text="#{account-suspended.effects}">You are signed out, your listings are hidden and
+    you cannot send messages.</p>
+  <p style="margin:0 0 24px;" th:if="${until != null}" th:text="#{account-suspended.after}">At the end of the
+    suspension, you can sign in again and your listings that have not expired come back.</p>
+  <p style="margin:0;color:#6a5f7e;font-size:14px;" th:text="#{account-suspended.mistake}">A mistake? Reply to this
+    email.</p>
+</div>
+</body>
+</html>

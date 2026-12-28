@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.soukly.user.account.Language;
+import com.soukly.user.contact.ContactTopic;
 
 /**
  * Email to send once the transaction that requested it commits. Published as an application event.
@@ -145,6 +146,44 @@ public sealed interface AccountMail {
         @Override
         public String toString() {
             return "ProRequestReceived[userId=" + userId + ", kind=" + kind + "]";
+        }
+    }
+
+    /**
+     * The owners suspended the account (ADM-02) until {@code until}, or for good when it is {@code null}. Never says
+     * who reported nor the reason written by the owner: the member answers this email to ask.
+     */
+    record AccountSuspended(UUID userId, String to, String displayName, Language language, Instant until)
+            implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "AccountSuspended[userId=" + userId + "]";
+        }
+    }
+
+    /** Messages of the member were reported and read by the owners, who warn them (ADM-02). */
+    record MessagesReported(UUID userId, String to, String displayName, Language language) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "MessagesReported[userId=" + userId + "]";
+        }
+    }
+
+    /**
+     * A visitor wrote through the contact form: sent to one owner ({@code userId} is {@code null} when no account has
+     * this owner address), with the visitor's address as Reply-To. The message is never logged.
+     *
+     * @param pageLanguage language of the page the visitor wrote from
+     */
+    record ContactMessage(UUID userId, String to, String displayName, Language language, String senderName,
+            String senderEmail, ContactTopic topic, Language pageLanguage, String message, Instant sentAt)
+            implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ContactMessage[topic=" + topic + "]";
         }
     }
 }

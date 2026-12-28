@@ -20,7 +20,7 @@ public final class EmailAddresses {
     }
 
     /** @param email normalized address */
-    static boolean isValid(String email) {
+    public static boolean isValid(String email) {
         return email.length() <= MAX_LENGTH && FORMAT.matcher(email).matches();
     }
 }

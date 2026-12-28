@@ -5,13 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { TRAFFIC_PLATFORM } from '../traffic-pings';
 import { ConsentStore } from './consent';
-import {
-  listingParams,
-  META_PIXEL_SCRIPT_URL,
-  MetaPixel,
-  RUNTIME_CONFIG_URL,
-  searchParams,
-} from './meta-pixel';
+import { listingParams, META_PIXEL_SCRIPT_URL, MetaPixel, searchParams } from './meta-pixel';
+import { RUNTIME_CONFIG_URL } from './runtime-config';
 
 type FbqWindow = Window & { fbq?: { queue: unknown[][] }; _fbq?: unknown };
 

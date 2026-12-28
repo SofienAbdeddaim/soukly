@@ -1,6 +1,6 @@
 ---
 title: Politique de confidentialité
-version: 2026-12-27
+version: 2026-12-28
 effectiveDate: 2026-12-27
 draft: true
 ---
@@ -28,7 +28,8 @@ Ces données servent à faire fonctionner votre compte, à publier vos annonces,
 
 - Les messages que vous échangez avec un autre membre au sujet d'une annonce sont conservés pour que vous puissiez relire la conversation. Votre adresse email et votre numéro de téléphone n'y sont jamais montrés ; seul votre nom affiché l'est.
 - Une conversation sans nouveau message pendant 12 mois est effacée avec ses messages. Les conversations d'un compte supprimé sont fermées tout de suite et effacées 30 jours plus tard.
-- Si vous signalez un membre, notre équipe peut lire la conversation concernée pour traiter le signalement. Un blocage ou un signalement n'est pas montré à l'autre membre.
+- Si vous signalez un membre, notre équipe peut lire les 30 derniers messages de la conversation concernée, et elle seule, pour traiter le signalement ; chaque lecture est enregistrée. Un blocage ou un signalement n'est pas montré à l'autre membre.
+- Un membre qui ne respecte pas les règles peut recevoir un avertissement ou voir son compte suspendu (7 jours, 30 jours ou définitivement) : il est déconnecté, ses annonces ne sont plus visibles et il ne peut plus écrire. Il est prévenu par email avec la date de fin et peut contester en répondant à cet email.
 - Une notification sur votre téléphone ou un email peut vous prévenir d'un nouveau message, avec son début ; vous pouvez les désactiver dans vos notifications.
 
 ## Partage avec Facebook et Instagram {#social-networks}
@@ -56,3 +57,5 @@ Pour compter ses visites, Soukly garde un identifiant de visiteur aléatoire dan
 ## Contact {#contact}
 
 {{contactEmail}}
+
+Vous pouvez aussi nous écrire avec le [formulaire de contact](/fr/contact) : votre message nous est envoyé par email et n'est pas conservé sur le site.

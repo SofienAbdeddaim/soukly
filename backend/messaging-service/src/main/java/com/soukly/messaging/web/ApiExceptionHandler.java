@@ -25,6 +25,7 @@ import com.soukly.messaging.conversation.ConversationNotFoundException;
 import com.soukly.messaging.conversation.ConversationRefusedException;
 import com.soukly.messaging.conversation.LimitReachedException;
 import com.soukly.messaging.directory.DependencyUnavailableException;
+import com.soukly.messaging.moderation.NoOpenReportException;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -54,6 +55,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(ProblemDetails.create(ProblemDetails.type("conversation-not-found"), HttpStatus.NOT_FOUND,
                 "Conversation not found", "This conversation does not exist.", instance(request),
                 requestId(request)));
+    }
+
+    /** ADM-02: the owner decided a conversation whose reports were decided already. */
+    @ExceptionHandler
+    ResponseEntity<Object> noOpenReport(NoOpenReportException e, NativeWebRequest request) {
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type("no-open-report"), HttpStatus.CONFLICT,
+                "No open report", "The reports of this conversation were decided already.", instance(request),
+                requestId(request));
+        problem.setProperty("code", "no-open-report");
+        return problem(problem);
     }
 
     /** Type {@code listing-not-found}, {@code own-listing} or {@code listing-not-online}. */

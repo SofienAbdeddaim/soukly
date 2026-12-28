@@ -63,6 +63,7 @@ describe('AdminPage', () => {
     http
       .expectOne('/api/listings/admin/reports?status=open')
       .flush({ items: [item()], openCount: 1 });
+    http.expectOne('/api/conversations/admin/reports').flush({ members: [] });
     await settle();
     harness.detectChanges();
     return { harness, http, element: harness.routeNativeElement as HTMLElement };

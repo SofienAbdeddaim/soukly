@@ -18,6 +18,8 @@ import {
 import { LucideFlag, LucideImage, UiAlert, UiBadge, UiButton, UiSkeleton } from '@soukly/ui';
 import { AccountToasts } from '../shared/account-toasts';
 import { PageHeader } from '../shared/page-header';
+import { AdminTabs } from './admin-tabs';
+import { ChatModerationApi } from './chat-moderation-api';
 import { ModerationApi, ModerationDetail, QueueItem } from './moderation-api';
 
 type List = 'open' | 'removed';
@@ -32,7 +34,8 @@ interface Removing {
  * Admin area of the owners of Soukly (`/{lang}/account/admin`, ADM-01). Its "Listings" tab is the
  * moderation queue: reported listings, most reporters first, then the oldest report; each one
  * opens its reports and history, and the owner keeps, removes (reason and note to the seller)
- * or restores it. The "Pros" tab is the pros page of PRO-01; chat reports come with ADM-02.
+ * or restores it. The "Conversations" tab holds the reported conversations (ADM-02), the "Pros"
+ * tab is the pros page of PRO-01.
  * Two columns on a large screen, the list then the detail on a phone.
  */
 @Component({
@@ -49,6 +52,7 @@ interface Removing {
     UiButton,
     UiSkeleton,
     PageHeader,
+    AdminTabs,
   ],
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
@@ -56,6 +60,7 @@ interface Removing {
 })
 export class AdminPage implements OnInit {
   private readonly api = inject(ModerationApi);
+  private readonly chat = inject(ChatModerationApi);
   private readonly locale = inject(LocaleService);
   private readonly toasts = inject(AccountToasts);
 
@@ -65,6 +70,8 @@ export class AdminPage implements OnInit {
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly items = signal<QueueItem[]>([]);
   protected readonly openCount = signal(0);
+  /** Reported conversations waiting (ADM-02), for the tab; null while unknown. */
+  protected readonly chatCount = signal<number | null>(null);
   protected readonly selected = signal<string | null>(null);
   protected readonly detail = signal<ModerationDetail | null>(null);
   protected readonly detailState = signal<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -84,6 +91,12 @@ export class AdminPage implements OnInit {
 
   ngOnInit(): void {
     void this.load();
+    this.chat
+      .queue()
+      .then((queue) =>
+        this.chatCount.set(queue.members.reduce((sum, m) => sum + m.conversations.length, 0)),
+      )
+      .catch(() => this.chatCount.set(null));
   }
 
   protected show(list: List): void {

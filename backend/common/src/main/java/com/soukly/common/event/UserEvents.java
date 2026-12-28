@@ -20,6 +20,15 @@ public final class UserEvents {
      */
     public static final String PRO_UPDATED = "user.pro-updated";
 
+    /**
+     * Data: {@link UserSuspendedData}. An owner of Soukly suspended the account (ADM-02): listing-service hides its
+     * listings, messaging-service refuses its messages, until {@code user.reinstated}.
+     */
+    public static final String SUSPENDED = "user.suspended";
+
+    /** Data: empty object. The suspension of the account ended (its end date, or lifted by an owner) (ADM-02). */
+    public static final String REINSTATED = "user.reinstated";
+
     /** {@code schemaVersion} of every type today. */
     public static final int SCHEMA_VERSION = 1;
 

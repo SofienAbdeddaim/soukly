@@ -63,11 +63,13 @@ and `UserEventEnvelope` (module `common`).
 
 ## Types
 
-| Type           | When                                                  | Consumed by                                                                                                                                       |
-| -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type           | When                                                  | Consumed by                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user.deleted` | the member deleted their account (`DELETE /users/me`) | `listing-service`: deletes every listing of the account with the rules of ANN-05 (drafts erased, other listings `DELETED` with `listing.deleted`); `social-publisher` (SOC-01): deletes the social network connections of the account and revokes the Facebook permissions at best effort; `messaging-service` (CHAT-05): closes the conversations of the account, erased 30 days later |
 
 | `user.pro-updated` | the pro profile of the account changed (PRO-01): created, edited, approved by the owners, badge approved or withdrawn, shop closed | `listing-service`: keeps the public face of the shop (`seller_pros`) for the cards, the listing pages, the shop filter of the search and the 300 drafts of a pro |
+| `user.suspended` | an owner of Soukly suspended the account (ADM-02), for 7 days, 30 days or for good; sent again when a new suspension replaces the current one | `listing-service`: its listings leave the search and answer `410` (`suspended_sellers`), their status unchanged; `messaging-service`: no message from or to the member, its conversations show "no longer available", its open reports are decided |
+| `user.reinstated` | the suspension ended: its end date passed (job every 5 minutes), or an owner lifted it (ADM-02) | `listing-service`: the listings that did not expire are back in the search; `messaging-service`: the conversations take messages again |
 
 ### `user.deleted`
 
@@ -88,17 +90,36 @@ erased for good 30 days later (`ACCOUNT_PURGE_AFTER`), its listings by the purge
 }
 ```
 
-| Member         | Type           | Meaning                                                                                              |
-| -------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
+| Member         | Type           | Meaning                                                                                                                                     |
+| -------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `active`       | boolean        | `false` once the pro went back to a private account, and while the owners have not approved the profile: the listings show the display name |
-| `slug`         | string         | address of the shop page, `/{lang}/pro/{slug}`                                                        |
-| `businessName` | string         | 2 to 60 characters                                                                                    |
-| `businessType` | string         | `CAR_DEALER`, `REAL_ESTATE_AGENCY`, `SHOP`, `SERVICE` or `OTHER`                                      |
-| `verified`     | boolean        | the "Verified pro" badge shows                                                                        |
-| `logoKey`      | string or null | object key of the 512 px WebP logo in the photo bucket (public prefix `listings/`), `null` without logo |
+| `slug`         | string         | address of the shop page, `/{lang}/pro/{slug}`                                                                                              |
+| `businessName` | string         | 2 to 60 characters                                                                                                                          |
+| `businessType` | string         | `CAR_DEALER`, `REAL_ESTATE_AGENCY`, `SHOP`, `SERVICE` or `OTHER`                                                                            |
+| `verified`     | boolean        | the "Verified pro" badge shows                                                                                                              |
+| `logoKey`      | string or null | object key of the 512 px WebP logo in the photo bucket (public prefix `listings/`), `null` without logo                                     |
 
 Each event carries the whole state: a consumer keeps the one with the latest `occurredAt` and ignores an older one
 delivered late. The registration number of the business (RNE or tax id) never leaves `user-service`.
+
+### `user.suspended`
+
+```json
+{ "until": "2027-01-27T10:15:00Z" }
+```
+
+| Member  | Type                     | Meaning                                                                                   |
+| ------- | ------------------------ | ----------------------------------------------------------------------------------------- |
+| `until` | ISO-8601 instant or null | end of the suspension, `null` for a permanent one; informative, `user.reinstated` ends it |
+
+Never the reason written by the owner, who reported the member, or who decided. The account keeps the status
+`ACTIVE` in `user-service`; it cannot sign in and its sessions are revoked. Its access tokens already issued (15 min
+at most) are refused by the consumers once they applied the event.
+
+### `user.reinstated`
+
+`data` is an empty object: `{}`. Consumers drop what `user.suspended` set. A login of the account works again from
+the end date of the suspension, even before the event.
 
 ## Personal data
 
@@ -113,9 +134,10 @@ new `schemaVersion` of that type. Every change is documented here, in the same p
 
 ## History
 
-| Ticket  | Change                                                           |
-| ------- | ---------------------------------------------------------------- |
-| AUTH-05 | topics, envelope and the type `user.deleted` (`schemaVersion` 1) |
-| CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `user.deleted` |
-| PRO-01  | the type `user.pro-updated` (`schemaVersion` 1), consumed by `listing-service` |
-| PRO-01 approval | no new member: `active` is also `false` while the owners have not approved a new pro profile |
+| Ticket          | Change                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| AUTH-05         | topics, envelope and the type `user.deleted` (`schemaVersion` 1)                                                            |
+| CHAT-05         | no change of the events: `messaging-service` (group `messaging-service`) consumes `user.deleted`                            |
+| PRO-01          | the type `user.pro-updated` (`schemaVersion` 1), consumed by `listing-service`                                              |
+| PRO-01 approval | no new member: `active` is also `false` while the owners have not approved a new pro profile                                |
+| ADM-02          | the types `user.suspended` and `user.reinstated` (`schemaVersion` 1), consumed by `listing-service` and `messaging-service` |

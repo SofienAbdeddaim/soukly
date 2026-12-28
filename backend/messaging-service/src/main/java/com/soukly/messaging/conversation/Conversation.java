@@ -20,7 +20,8 @@ record Conversation(UUID id, UUID listingId, UUID buyerId, UUID sellerId, String
         String listingPriceMode, Long listingPrice, URI listingThumbnailUrl, String listingStatus, Instant createdAt,
         long lastMessageSeq, Instant lastMessageAt, UUID lastSenderId, String lastMessagePreview,
         long buyerLastReadSeq, long sellerLastReadSeq, boolean buyerArchived, boolean sellerArchived,
-        boolean buyerBlocksSeller, boolean sellerBlocksBuyer, boolean memberDeleted) {
+        boolean buyerBlocksSeller, boolean sellerBlocksBuyer, boolean memberDeleted,
+        boolean memberSuspended) {
 
     /** Status of listing-service in which the listing can be written about. */
     static final String ONLINE_STATUS = "PUBLISHED";
@@ -54,6 +55,9 @@ record Conversation(UUID id, UUID listingId, UUID buyerId, UUID sellerId, String
     Closure closure() {
         if (memberDeleted) {
             return Closure.ACCOUNT_DELETED;
+        }
+        if (memberSuspended) {
+            return Closure.MEMBER_UNAVAILABLE;
         }
         if (buyerBlocksSeller || sellerBlocksBuyer) {
             return Closure.BLOCKED;

@@ -31,6 +31,26 @@ class LifecycleRepository {
                 .update() == 1;
     }
 
+    /** The member is suspended (ADM-02); their open reports are decided "suspended". */
+    void memberSuspended(UUID userId, Instant until, Instant at) {
+        jdbc.sql("""
+                INSERT INTO suspended_members (user_id, suspended_until, suspended_at) VALUES (:user, :until, :at)
+                ON CONFLICT (user_id) DO UPDATE SET suspended_until = EXCLUDED.suspended_until,
+                    suspended_at = EXCLUDED.suspended_at""")
+                .param("user", userId)
+                .param("until", until == null ? null : Timestamp.from(until))
+                .param("at", Timestamp.from(at))
+                .update();
+        jdbc.sql("UPDATE reports SET status = 'SUSPENDED', decided_at = :at WHERE reported_id = :user AND status = 'OPEN'")
+                .param("user", userId)
+                .param("at", Timestamp.from(at))
+                .update();
+    }
+
+    void memberReinstated(UUID userId) {
+        jdbc.sql("DELETE FROM suspended_members WHERE user_id = :user").param("user", userId).update();
+    }
+
     boolean hasConversations(UUID listingId) {
         return jdbc.sql("SELECT EXISTS (SELECT 1 FROM conversations WHERE listing_id = :listing)")
                 .param("listing", listingId)

@@ -45,9 +45,15 @@ export type InboxBox = 'all' | 'buying' | 'selling' | 'archived';
 
 /**
  * Why a conversation takes no more messages (CHAT-05): an account was deleted, one member blocked
- * the other, the listing is no longer online. It stays readable.
+ * the other, the listing is no longer online, the other member is suspended (ADM-02). It stays
+ * readable.
  */
-export type ConversationClosure = 'account-deleted' | 'blocked' | 'listing-removed';
+export type ConversationClosure =
+  | 'account-deleted'
+  | 'blocked'
+  | 'listing-removed'
+  // ADM-02: the other member is suspended
+  | 'member-unavailable';
 
 /** What a member reports about a conversation (CHAT-05). */
 export type ReportReason = 'SPAM' | 'SCAM' | 'ABUSE' | 'OTHER';
