@@ -102,8 +102,43 @@ describe('MyListingsPage', () => {
     http
       .match((request) => request.url === '/api/social/posts')
       .forEach((request) => request.flush({ listings: [] }));
+    // Phone verification (VER-01) is read once; not offered unless a test says otherwise.
+    http
+      .match((request) => request.url === '/api/users/me/phone/verification')
+      .forEach((request) =>
+        request.flush({ available: false, channels: [], phone: '+21620123456', verified: false }),
+      );
     http.verify();
     document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.remove());
+  });
+
+  it('asks to verify the number once a listing is online (VER-01)', async () => {
+    const { render, byTestId } = await setup();
+    http.expectOne('/api/users/me/phone/verification').flush({
+      available: true,
+      channels: ['WHATSAPP', 'SMS'],
+      phone: '+21620123456',
+      verified: false,
+    });
+    flushMine('PUBLISHED', [ONLINE]);
+    await render();
+
+    expect(byTestId('listings-phone-banner')?.textContent).toContain('Votre annonce est en ligne');
+    expect(byTestId('listings-phone-verify').getAttribute('href')).toBe('/fr/account/phone');
+  });
+
+  it('does not ask to verify the number before any listing is online (VER-01)', async () => {
+    const { render, byTestId } = await setup();
+    http.expectOne('/api/users/me/phone/verification').flush({
+      available: true,
+      channels: ['WHATSAPP'],
+      phone: '+21620123456',
+      verified: false,
+    });
+    flushMine('PUBLISHED', [], { DRAFT: 1 });
+    await render();
+
+    expect(byTestId('listings-phone-banner')).toBeNull();
   });
 
   it('shows the tabs with their counts and the listings online', async () => {

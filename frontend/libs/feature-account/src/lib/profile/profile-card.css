@@ -93,3 +93,21 @@
   cursor: progress;
   opacity: 0.6;
 }
+
+/* State of the phone number (VER-01) under the field */
+.phone-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-block-start: -4px;
+  font-size: 0.8125rem;
+}
+
+.phone-state__hint {
+  color: var(--color-text-muted);
+}
+
+.phone-state__link {
+  font-weight: 600;
+}

@@ -99,6 +99,10 @@ class ProfileService {
         if (number != null) {
             if (isStringOrNull(number)) {
                 phone = validator.phone(stringValue(number), errors).orElse(phone);
+                if (account.phoneVerified() && !phone.equals(account.phoneE164())) {
+                    // VER-01: a verified number is replaced only once the new one's code is typed
+                    errors.add(new FieldError(PHONE, "phone.verification-required"));
+                }
             } else {
                 errors.add(new FieldError(PHONE, "phone.invalid"));
             }

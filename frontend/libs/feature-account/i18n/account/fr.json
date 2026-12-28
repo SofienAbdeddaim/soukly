@@ -22,7 +22,8 @@
     },
     "phone": {
       "required": "Indiquez votre numéro de téléphone.",
-      "invalid": "Numéro tunisien à 8 chiffres attendu."
+      "invalid": "Numéro tunisien à 8 chiffres attendu.",
+      "verification-required": "Numéro vérifié : utilisez « Vérifier mon numéro » pour en changer."
     },
     "password": {
       "required": "Indiquez votre mot de passe.",
@@ -1173,6 +1174,53 @@
     "errors": {
       "reason-required": "Choisissez un motif.",
       "stale": "L'annonce a changé entre-temps. Rechargez la file."
+    }
+  },
+  "phone": {
+    "title": "Vérifier mon numéro",
+    "intro": "Nous allons envoyer un code à 6 chiffres au",
+    "intro-new": "Pour changer de numéro, nous envoyons un code à 6 chiffres au nouveau numéro",
+    "why": "Les acheteurs voient « Téléphone vérifié » sur vos annonces. C'est aussi obligatoire pour le badge Pro vérifié.",
+    "send": {
+      "WHATSAPP": "Recevoir le code par WhatsApp",
+      "SMS": "Recevoir le code par SMS"
+    },
+    "sent": {
+      "WHATSAPP": "Code envoyé par WhatsApp au",
+      "SMS": "Code envoyé par SMS au"
+    },
+    "code": "Code à 6 chiffres",
+    "confirm": "Vérifier",
+    "resend-in": "Renvoyer le code dans {{seconds}} s",
+    "resend": "Renvoyer le code",
+    "instead": {
+      "WHATSAPP": "Recevoir plutôt par WhatsApp",
+      "SMS": "Recevoir plutôt par SMS"
+    },
+    "expires": "Le code expire dans 10 minutes. Ne le partagez jamais, Soukly ne vous le demandera jamais.",
+    "verified-toast": "Numéro vérifié.",
+    "already-verified": "Votre numéro est déjà vérifié :",
+    "unavailable": "La vérification du numéro n'est pas encore disponible. Revenez bientôt.",
+    "verify": "Vérifier mon numéro",
+    "state": {
+      "verified": "Vérifié",
+      "unverified": "Non vérifié"
+    },
+    "change-hint": "Pour changer de numéro, un code sera envoyé au nouveau.",
+    "banner": {
+      "title": "Vérifiez votre numéro",
+      "text": "Les acheteurs font plus confiance à un numéro vérifié. Obligatoire pour le badge Pro vérifié."
+    },
+    "listings-banner": "Votre annonce est en ligne. Vérifiez votre numéro pour afficher « Téléphone vérifié » aux acheteurs.",
+    "errors": {
+      "code-format": "Saisissez les 6 chiffres du code.",
+      "too-soon": "Patientez {{seconds}} s avant de demander un nouveau code.",
+      "limit": "Trop de codes demandés. Réessayez dans {{minutes}} min.",
+      "taken": "Ce numéro est déjà utilisé par un autre compte.",
+      "delivery": "Le code n'a pas pu être envoyé. Réessayez ou choisissez l'autre moyen.",
+      "code-invalid": "Code incorrect. Encore {{count}} essai(s).",
+      "code-dead": "Code incorrect trop de fois. Demandez un nouveau code.",
+      "code-expired": "Ce code a expiré. Demandez un nouveau code."
     }
   }
 }

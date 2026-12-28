@@ -17,6 +17,7 @@ import {
 import { AuthService } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
 import { PageHeader } from '../shared/page-header';
+import { PhoneVerificationApi, PhoneVerificationStatus } from './phone-verification-api';
 import { Profile, ProfileApi } from './profile-api';
 import { ProfileIdentity } from './profile-identity';
 import { ProfileInfoForm } from './profile-info-form';
@@ -24,7 +25,8 @@ import { SecuritySection } from './security-section';
 
 /**
  * "My profile" (`/{lang}/account/profile`, AUTH-05): who the member is, their details, the email
- * and password, and a discreet link to delete the account. In the mobile app, a link to the
+ * and password, and a discreet link to delete the account. A banner asks to verify the phone
+ * number (VER-01) while it is not, where codes can be sent. In the mobile app, a link to the
  * Notifications settings (MOB-06).
  */
 @Component({
@@ -62,9 +64,16 @@ export class ProfilePage implements OnInit {
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
   protected readonly profile = signal<Profile | null>(null);
   protected readonly loggingOut = signal(false);
+  /** Phone verification (VER-01); null until read, or when it could not be. */
+  protected readonly verification = signal<PhoneVerificationStatus | null>(null);
+  private readonly phones = inject(PhoneVerificationApi);
 
   ngOnInit(): void {
     void this.load();
+    this.phones
+      .status()
+      .then((status) => this.verification.set(status))
+      .catch(() => this.verification.set(null));
   }
 
   protected async load(): Promise<void> {

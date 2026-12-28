@@ -21,6 +21,20 @@
     </a>
   </header>
 
+  @if (verifyBanner()) {
+  <div class="listings__verify" data-testid="listings-phone-banner">
+    <p class="listings__verify-text">{{ 'account.phone.listings-banner' | transloco }}</p>
+    <a
+      ui-button
+      variant="secondary"
+      [routerLink]="'/account/phone' | localePath"
+      data-testid="listings-phone-verify"
+    >
+      {{ 'account.phone.verify' | transloco }}
+    </a>
+  </div>
+  }
+
   <app-listing-tabs
     [active]="tab()"
     [counts]="store.counts()"

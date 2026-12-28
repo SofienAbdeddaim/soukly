@@ -15,6 +15,7 @@ import { LoginPage } from './login/login-page';
 import { ChangeEmailPage } from './profile/change-email-page';
 import { ChangePasswordPage } from './profile/change-password-page';
 import { DeleteAccountPage } from './profile/delete-account-page';
+import { PhoneVerifyPage } from './profile/phone-verify-page';
 import { ProfilePage } from './profile/profile-page';
 import { RegisterPage } from './register/register-page';
 import { ResetPasswordPage } from './reset-password/reset-password-page';
@@ -61,6 +62,13 @@ export const accountRoutes: Routes = [
         component: ChangePasswordPage,
         canActivate: [authGuard],
         title: t('password-change.title'),
+      },
+      // Verification of the phone number by a one-time code (VER-01).
+      {
+        path: 'phone',
+        component: PhoneVerifyPage,
+        canActivate: [authGuard],
+        title: t('phone.title'),
       },
       {
         path: 'profile/delete',

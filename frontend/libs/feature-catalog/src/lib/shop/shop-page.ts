@@ -19,6 +19,7 @@ import {
   LucidePhone,
   UiAlert,
   UiButton,
+  UiPhoneVerified,
   UiProBadge,
   UiSkeleton,
 } from '@soukly/ui';
@@ -66,6 +67,7 @@ const SHOP_SORTS = ['recent', 'price-asc', 'price-desc'] as const;
     LucidePhone,
     UiAlert,
     UiButton,
+    UiPhoneVerified,
     UiProBadge,
     UiSkeleton,
     ListingList,

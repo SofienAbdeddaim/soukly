@@ -40,6 +40,26 @@
         [formField]="form.phone"
       />
     </ui-field>
+    @if (verificationAvailable()) {
+    <div class="phone-state" data-testid="phone-state">
+      @if (profile().phoneVerified) {
+      <ui-badge tone="success" data-testid="phone-verified"
+        >{{ 'account.phone.state.verified' | transloco }}</ui-badge
+      >
+      <span class="phone-state__hint">{{ 'account.phone.change-hint' | transloco }}</span>
+      } @else {
+      <ui-badge data-testid="phone-unverified"
+        >{{ 'account.phone.state.unverified' | transloco }}</ui-badge
+      >
+      <a
+        class="phone-state__link"
+        [routerLink]="'/account/phone' | localePath"
+        data-testid="phone-verify-link"
+        >{{ 'account.phone.verify' | transloco }}</a
+      >
+      }
+    </div>
+    }
 
     <ui-field
       [label]="'account.profile.info.email-language' | transloco"

@@ -34,10 +34,18 @@
         <h1 class="shop__name" data-testid="shop-name">
           <bdi>{{ shop.businessName }}</bdi>
         </h1>
-        @if (shop.verified) {
-        <ui-pro-badge data-testid="shop-verified"
-          >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
-        >
+        @if (shop.verified || shop.phoneVerified) {
+        <p class="shop__marks">
+          @if (shop.verified) {
+          <ui-pro-badge data-testid="shop-verified"
+            >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
+          >
+          } @if (shop.phoneVerified) {
+          <ui-phone-verified data-testid="shop-phone-verified"
+            >{{ 'catalog.detail.phone-verified' | transloco }}</ui-phone-verified
+          >
+          }
+        </p>
         }
         <p class="shop__meta">
           <span>{{ shop.typeKey | transloco }}</span>

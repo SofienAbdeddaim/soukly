@@ -169,6 +169,15 @@ services:
       FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
       # Owner dashboard: sign-in addresses (comma-separated) of the accounts that see it. Empty: nobody.
       OWNER_EMAILS: ${OWNER_EMAILS:-}
+      # Phone verification by one-time code (VER-01): WhatsApp Cloud API first, SMS (Twilio) as the fallback.
+      # Neither set: the feature is hidden and the Verified pro badge does not ask for a verified number.
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_OTP_TEMPLATE: ${WHATSAPP_OTP_TEMPLATE:-soukly_code}
+      SMS_ACCOUNT_SID: ${SMS_ACCOUNT_SID:-}
+      SMS_AUTH_TOKEN: ${SMS_AUTH_TOKEN:-}
+      SMS_API_KEY_SID: ${SMS_API_KEY_SID:-}
+      SMS_FROM: ${SMS_FROM:-}
       # Pro profiles (PRO-01): published listings of a pro before a badge request, and public URL of their logos
       LISTING_SERVICE_URL: http://listing-service:8082
       PHOTO_PUBLIC_BASE_URL: ${PHOTO_PUBLIC_BASE_URL:?PHOTO_PUBLIC_BASE_URL is not set}

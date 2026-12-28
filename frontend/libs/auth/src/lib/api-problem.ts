@@ -47,6 +47,12 @@ export function retryAfterSeconds(error: unknown): number | null {
   return Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : null;
 }
 
+/** A numeric member of a problem, for example `attemptsLeft` of `code-invalid` (VER-01); or null. */
+export function problemNumber(error: unknown, member: string): number | null {
+  const value = problemBody(error)?.[member];
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
 function problemBody(error: unknown): Record<string, unknown> | null {
   if (!(error instanceof HttpErrorResponse)) {
     return null;

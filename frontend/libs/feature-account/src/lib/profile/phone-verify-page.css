@@ -1,0 +1,84 @@
+/* "Verify my number" (VER-01): tokens of libs/ui, logical properties only (RTL). */
+.phone__number {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.phone__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.phone__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.phone__label {
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* One input for the 6 digits, so that the keyboard and the OS can fill the code in */
+.phone__code {
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding-inline: 16px;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.phone__code:focus-visible {
+  outline: none;
+  border-color: var(--color-text);
+  box-shadow: var(--focus-ring-field);
+}
+
+.phone__code[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.phone__resend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.phone__link {
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.phone__link:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.phone__link:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.phone__footer {
+  text-align: center;
+}

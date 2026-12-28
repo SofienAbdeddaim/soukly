@@ -98,7 +98,28 @@ soukly:
       logo-base-url: ${PHOTO_PUBLIC_BASE_URL:http://soukly-listings.web.localhost:3902}
       slug-change-interval: 30d
       invite-ttl: 30d
-      require-verified-phone: false
+      # VER-01: the badge needs a verified number once WhatsApp or SMS is configured below
+      require-verified-phone: ${PRO_REQUIRE_VERIFIED_PHONE:true}
+    # Phone verification by one-time code (VER-01): WhatsApp Cloud API authentication template first, SMS (Twilio) as
+    # the fallback. Off while neither is set; keys in the VM .env only
+    otp:
+      code-ttl: 10m
+      max-attempts: 5
+      resend-after: 60s
+      max-per-hour: 3
+      max-per-day: 10
+      # Codes sent are erased after two days
+      purge-cron: "0 45 3 * * *"
+      whatsapp:
+        access-token: ${WHATSAPP_ACCESS_TOKEN:}
+        phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+        template-name: ${WHATSAPP_OTP_TEMPLATE:soukly_code}
+        graph-version: ${META_GRAPH_VERSION:v26.0}
+      sms:
+        account-sid: ${SMS_ACCOUNT_SID:}
+        auth-token: ${SMS_AUTH_TOKEN:}
+        api-key-sid: ${SMS_API_KEY_SID:}
+        from: ${SMS_FROM:}
     # Internal endpoints of listing-service (PRO-01: published listings of a pro), with the shared X-Internal-Token
     listing-service:
       base-url: ${LISTING_SERVICE_URL:http://localhost:8082}

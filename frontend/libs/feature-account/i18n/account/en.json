@@ -22,7 +22,8 @@
     },
     "phone": {
       "required": "Enter your phone number.",
-      "invalid": "An 8-digit Tunisian number is expected."
+      "invalid": "An 8-digit Tunisian number is expected.",
+      "verification-required": "Verified number: use \"Verify my number\" to change it."
     },
     "password": {
       "required": "Enter your password.",
@@ -1173,6 +1174,53 @@
     "errors": {
       "reason-required": "Choose a reason.",
       "stale": "The listing changed in the meantime. Reload the queue."
+    }
+  },
+  "phone": {
+    "title": "Verify my number",
+    "intro": "We will send a 6-digit code to",
+    "intro-new": "To change your number, we send a 6-digit code to the new number",
+    "why": "Buyers see \"Phone verified\" on your listings. It is also required for the Verified pro badge.",
+    "send": {
+      "WHATSAPP": "Get the code on WhatsApp",
+      "SMS": "Get the code by SMS"
+    },
+    "sent": {
+      "WHATSAPP": "Code sent on WhatsApp to",
+      "SMS": "Code sent by SMS to"
+    },
+    "code": "6-digit code",
+    "confirm": "Verify",
+    "resend-in": "Send the code again in {{seconds}} s",
+    "resend": "Send the code again",
+    "instead": {
+      "WHATSAPP": "Get it on WhatsApp instead",
+      "SMS": "Get it by SMS instead"
+    },
+    "expires": "The code expires in 10 minutes. Never share it: Soukly will never ask you for it.",
+    "verified-toast": "Number verified.",
+    "already-verified": "Your number is already verified:",
+    "unavailable": "Phone verification is not available yet. Come back soon.",
+    "verify": "Verify my number",
+    "state": {
+      "verified": "Verified",
+      "unverified": "Not verified"
+    },
+    "change-hint": "To change your number, a code will be sent to the new one.",
+    "banner": {
+      "title": "Verify your number",
+      "text": "Buyers trust a verified number more. Required for the Verified pro badge."
+    },
+    "listings-banner": "Your listing is online. Verify your number to show \"Phone verified\" to buyers.",
+    "errors": {
+      "code-format": "Type the 6 digits of the code.",
+      "too-soon": "Wait {{seconds}} s before asking for a new code.",
+      "limit": "Too many codes asked for. Try again in {{minutes}} min.",
+      "taken": "This number is already used by another account.",
+      "delivery": "The code could not be sent. Try again or choose the other way.",
+      "code-invalid": "Wrong code. {{count}} attempt(s) left.",
+      "code-dead": "Wrong code too many times. Ask for a new code.",
+      "code-expired": "This code has expired. Ask for a new code."
     }
   }
 }

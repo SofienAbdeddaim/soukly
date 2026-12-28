@@ -1,0 +1,31 @@
+package com.soukly.user.phone;
+
+import java.time.Instant;
+import java.util.List;
+
+/** Answers of the phone verification endpoints (VER-01). The code is never part of them. */
+public final class PhoneVerificationResponses {
+
+    private PhoneVerificationResponses() {
+    }
+
+    /**
+     * @param available  phone verification is offered in this environment
+     * @param channels   channels that can send a code, WhatsApp first
+     * @param phone      current number of the account, E.164
+     * @param verified   the current number is verified
+     * @param verifiedAt when it was, {@code null} when it is not
+     * @param pending    the code waiting to be typed, {@code null} when none
+     */
+    public record Status(boolean available, List<OtpChannel> channels, String phone, boolean verified,
+            Instant verifiedAt, Pending pending) {
+    }
+
+    /**
+     * @param phone     masked number the code went to, {@code +216 •• ••• 456}
+     * @param newNumber the code went to another number than the current one (a change of number)
+     * @param resendAt  when another code may be asked for
+     */
+    public record Pending(String phone, boolean newNumber, OtpChannel channel, Instant expiresAt, Instant resendAt) {
+    }
+}

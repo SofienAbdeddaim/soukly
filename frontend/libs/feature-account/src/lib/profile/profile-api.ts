@@ -13,6 +13,8 @@ export interface Profile {
   displayName: string;
   /** E.164 Tunisian number, for example +21620123456. */
   phone: string;
+  /** The number was confirmed with a one-time code (VER-01); missing before VER-01. */
+  phoneVerified?: boolean;
   /** Language of the emails; the interface follows the language of the URL. */
   preferredLanguage: Lang;
   createdAt: string;

@@ -24,6 +24,7 @@ import com.soukly.common.web.SouklyHeaders;
 import com.soukly.user.internal.UserNotFoundException;
 import com.soukly.user.password.InvalidResetTokenException;
 import com.soukly.user.password.PasswordHashingBusyException;
+import com.soukly.user.phone.PhoneVerificationException;
 import com.soukly.user.pro.ProException;
 import com.soukly.user.profile.EmailTakenException;
 import com.soukly.user.profile.InvalidEmailChangeTokenException;
@@ -172,6 +173,35 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 e.getMessage() + ".", instance(request), requestId(request));
         problem.setProperty("code", e.code());
         return problem(problem);
+    }
+
+    /** Phone verification (VER-01): the {@code code} member repeats the slug of the type for the clients. */
+    @ExceptionHandler
+    ResponseEntity<Object> phoneVerification(PhoneVerificationException e, NativeWebRequest request) {
+        HttpStatus status = switch (e) {
+            case PhoneVerificationException.Unavailable u -> HttpStatus.NOT_FOUND;
+            case PhoneVerificationException.AlreadyVerified a -> HttpStatus.CONFLICT;
+            case PhoneVerificationException.Taken t -> HttpStatus.CONFLICT;
+            case PhoneVerificationException.Limited l -> HttpStatus.TOO_MANY_REQUESTS;
+            case PhoneVerificationException.CodeExpired x -> HttpStatus.BAD_REQUEST;
+            case PhoneVerificationException.CodeInvalid i -> HttpStatus.BAD_REQUEST;
+            case PhoneVerificationException.DeliveryFailed d -> HttpStatus.BAD_GATEWAY;
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
+        ProblemDetail problem = ProblemDetails.create(ProblemDetails.type(e.code()), status, e.getMessage(),
+                e.getMessage() + ".", instance(request), requestId(request));
+        problem.setProperty("code", e.code());
+        ResponseEntity.BodyBuilder response = ResponseEntity.status(status)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON);
+        if (e instanceof PhoneVerificationException.CodeInvalid invalid) {
+            problem.setProperty("attemptsLeft", invalid.attemptsLeft());
+        }
+        if (e instanceof PhoneVerificationException.Limited limited) {
+            long seconds = Math.max(1, (limited.retryAfter().toMillis() + 999) / 1000);
+            problem.setProperty("retryAfterSeconds", seconds);
+            response.header(HttpHeaders.RETRY_AFTER, Long.toString(seconds));
+        }
+        return response.body(problem);
     }
 
     @ExceptionHandler

@@ -1,0 +1,129 @@
+<app-page-header
+  titleId="phone-verify-title"
+  [title]="'account.phone.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.back' | transloco"
+/>
+
+<section
+  class="page"
+  aria-labelledby="phone-verify-title"
+  [attr.aria-busy]="step() === 'loading' ? 'true' : null"
+  data-testid="phone-verify-page"
+>
+  @if (error(); as current) {
+  <ui-alert type="error" data-testid="phone-error">
+    {{ current.key | transloco: current.params ?? {} }}
+  </ui-alert>
+  } @switch (step()) { @case ('loading') {
+  <ui-skeleton variant="line" inlineSize="80%" />
+  <ui-skeleton variant="card" blockSize="160px" />
+  } @case ('error') {
+  <ui-alert type="error">{{ 'account.errors.unexpected' | transloco }}</ui-alert>
+  <button ui-button variant="secondary" type="button" (click)="load()">
+    {{ 'account.listings.retry' | transloco }}
+  </button>
+  } @case ('unavailable') {
+  <p class="page__text" data-testid="phone-unavailable">
+    {{ 'account.phone.unavailable' | transloco }}
+  </p>
+  <a class="page__link" [routerLink]="'/account/profile' | localePath">
+    {{ 'account.profile.back' | transloco }}
+  </a>
+  } @case ('verified') {
+  <p class="page__text" data-testid="phone-already-verified">
+    {{ 'account.phone.already-verified' | transloco }}
+    <bdi class="phone__number" dir="ltr">+216 {{ target() }}</bdi>
+  </p>
+  <a class="page__link" [routerLink]="'/account/profile' | localePath">
+    {{ 'account.profile.back' | transloco }}
+  </a>
+  } @case ('send') {
+  <p class="page__text" data-testid="phone-send-intro">
+    {{ (newNumber() ? 'account.phone.intro-new' : 'account.phone.intro') | transloco }}
+    <bdi class="phone__number" dir="ltr">+216 {{ target() }}</bdi>
+  </p>
+  <p class="page__muted">{{ 'account.phone.why' | transloco }}</p>
+  <div class="phone__actions">
+    @for (channel of status()?.channels ?? []; track channel; let first = $first) {
+    <button
+      ui-button
+      type="button"
+      size="lg"
+      [variant]="first ? 'primary' : 'secondary'"
+      [loading]="sending() === channel"
+      [disabled]="sending() !== null"
+      (click)="send(channel)"
+      [attr.data-testid]="'phone-send-' + channel"
+    >
+      @if (channel === 'WHATSAPP') {
+      <svg lucideMessageCircle [size]="18" aria-hidden="true"></svg>
+      } @else {
+      <svg lucideSmartphone [size]="18" aria-hidden="true"></svg>
+      } {{ 'account.phone.send.' + channel | transloco }}
+    </button>
+    }
+  </div>
+  } @case ('code') { @if (pending(); as sent) {
+  <p class="page__text" data-testid="phone-code-intro">
+    {{ 'account.phone.sent.' + sent.channel | transloco }}
+    <bdi class="phone__number" dir="ltr">{{ sent.phone }}</bdi>.
+  </p>
+  <form class="form" novalidate (submit)="confirm($event)" data-testid="phone-code-form">
+    <div class="phone__field">
+      <label class="phone__label" for="phone-code">{{ 'account.phone.code' | transloco }}</label>
+      <input
+        #codeInput
+        id="phone-code"
+        class="phone__code"
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        dir="ltr"
+        [value]="code()"
+        [attr.aria-invalid]="codeError() ? 'true' : null"
+        [attr.aria-describedby]="codeError() ? 'phone-code-error' : null"
+        (input)="onCodeInput($event)"
+        data-testid="phone-code"
+      />
+      @if (codeError(); as current) {
+      <p id="phone-code-error" class="error" role="alert" data-testid="phone-code-error">
+        {{ current.key | transloco: current.params ?? {} }}
+      </p>
+      }
+    </div>
+    <button ui-button type="submit" size="lg" [loading]="confirming()" data-testid="phone-confirm">
+      {{ 'account.phone.confirm' | transloco }}
+    </button>
+  </form>
+  <div class="phone__resend" aria-live="polite">
+    @if (secondsLeft() > 0) {
+    <p class="page__muted" data-testid="phone-resend-wait">
+      {{ 'account.phone.resend-in' | transloco: { seconds: secondsLeft() } }}
+    </p>
+    } @else {
+    <button
+      type="button"
+      class="phone__link"
+      [disabled]="sending() !== null"
+      (click)="send(sent.channel)"
+      data-testid="phone-resend"
+    >
+      {{ 'account.phone.resend' | transloco }}
+    </button>
+    @if (otherChannel(); as other) {
+    <button
+      type="button"
+      class="phone__link"
+      [disabled]="sending() !== null"
+      (click)="send(other)"
+      data-testid="phone-other-channel"
+    >
+      {{ 'account.phone.instead.' + other | transloco }}
+    </button>
+    } }
+  </div>
+  <p class="page__muted phone__footer">{{ 'account.phone.expires' | transloco }}</p>
+  } } }
+</section>

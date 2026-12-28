@@ -62,12 +62,14 @@ public record ListingResponse(UUID id, ListingStatus status, long version, Listi
      * The seller as the listing page shows them (CATA-03).
      *
      * @param memberSince month of the registration, {@code 2026-03}
-     * @param pro         shop of a pro seller (PRO-01), null for a private seller
+     * @param pro           shop of a pro seller (PRO-01), null for a private seller
+     * @param phoneVerified the seller verified their number by a one-time code (VER-01): "Phone verified"
      */
-    public record Seller(UUID id, String displayName, String memberSince, ProBadge pro) {
+    public record Seller(UUID id, String displayName, String memberSince, ProBadge pro, boolean phoneVerified) {
 
         static Seller of(UUID id, SellerProfile profile, ProBadge pro) {
-            return profile == null ? null : new Seller(id, profile.displayName(), profile.memberSince(), pro);
+            return profile == null ? null
+                    : new Seller(id, profile.displayName(), profile.memberSince(), pro, profile.verifiedPhone());
         }
     }
 

@@ -51,6 +51,12 @@ public class UserAccount implements Persistable<UUID> {
     /** New address waiting for its confirmation (AUTH-05); the login still uses {@link #email} until then. */
     private String pendingEmail;
 
+    /** Number verified by a one-time code (VER-01); verified only while it is still {@link #phoneE164}. */
+    @Column(name = "phone_verified_e164")
+    private String phoneVerifiedE164;
+
+    private Instant phoneVerifiedAt;
+
     private Instant deletedAt;
 
     /** Address of a deleted account, kept until the purge; {@link #email} is then {@code null}. */
@@ -113,6 +119,27 @@ public class UserAccount implements Persistable<UUID> {
         this.phoneE164 = phoneE164;
         this.preferredLanguage = language;
         this.updatedAt = now;
+    }
+
+    /**
+     * The member typed the code sent to {@code phoneE164} (VER-01): it becomes their number, verified. A new number
+     * replaces the old one only here, once its code is typed.
+     */
+    public void verifyPhone(String phoneE164, Instant now) {
+        this.phoneE164 = phoneE164;
+        this.phoneVerifiedE164 = phoneE164;
+        this.phoneVerifiedAt = now;
+        this.updatedAt = now;
+    }
+
+    /** The current number was verified by a one-time code (VER-01). */
+    public boolean phoneVerified() {
+        return phoneVerifiedE164 != null && phoneVerifiedE164.equals(phoneE164);
+    }
+
+    /** When the current number was verified, {@code null} when it is not. */
+    public Instant phoneVerifiedAt() {
+        return phoneVerified() ? phoneVerifiedAt : null;
     }
 
     /** Shows {@code newEmail} as waiting for its confirmation; a newer request replaces it. */

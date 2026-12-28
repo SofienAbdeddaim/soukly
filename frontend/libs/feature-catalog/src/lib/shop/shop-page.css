@@ -61,6 +61,13 @@
   overflow-wrap: anywhere;
 }
 
+.shop__marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
 .shop__meta {
   display: flex;
   flex-wrap: wrap;

@@ -44,7 +44,7 @@ class InternalUserController {
         return ResponseEntity.ok().cacheControl(CacheControl.noCache())
                 .body(new PublicProfile(account.displayName(),
                         YearMonth.from(account.createdAt().atZone(TUNIS)).toString(),
-                        pros.shopLogoUrl(account.id()).orElse(null)));
+                        pros.shopLogoUrl(account.id()).orElse(null), account.phoneVerified()));
     }
 
     /** The phone number, for {@code POST /listings/{id}/contact} only; never stored by a cache. */
@@ -67,9 +67,10 @@ class InternalUserController {
 
     /**
      * @param memberSince month of the registration, {@code 2026-03}
-     * @param photoUrl    logo of the open shop of a pro, null otherwise (members have no profile photo)
+     * @param photoUrl      logo of the open shop of a pro, null otherwise (members have no profile photo)
+     * @param phoneVerified the number is verified by a one-time code (VER-01), shown as "Phone verified"
      */
-    record PublicProfile(String displayName, String memberSince, String photoUrl) {
+    record PublicProfile(String displayName, String memberSince, String photoUrl, boolean phoneVerified) {
     }
 
     /** @param phone E.164, {@code +21620123456} */

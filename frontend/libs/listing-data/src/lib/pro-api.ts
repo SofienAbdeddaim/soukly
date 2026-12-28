@@ -19,6 +19,8 @@ export interface ProShop {
   verified: boolean;
   /** Month of the registration of the account, `2026-03`. */
   memberSince: string;
+  /** The pro confirmed their number with a one-time code (VER-01). */
+  phoneVerified?: boolean;
 }
 
 /** `POST /listings/pro-logos`: the logo re-encoded as a 512 px square WebP. */

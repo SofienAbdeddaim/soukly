@@ -30,6 +30,7 @@ function shop(overrides: Partial<ProShop> = {}): ProShop {
     facebookUrl: null,
     verified: true,
     memberSince: '2026-03',
+    phoneVerified: true,
     ...overrides,
   };
 }
@@ -86,6 +87,9 @@ describe('ShopPage', () => {
 
     expect(text(element.querySelector('[data-testid="shop-name"]'))).toBe('Auto Sfax');
     expect(text(element.querySelector('[data-testid="shop-verified"]'))).toBe('Pro vérifié');
+    expect(text(element.querySelector('[data-testid="shop-phone-verified"]'))).toBe(
+      'Téléphone vérifié',
+    );
     const header = text(element.querySelector('[data-testid="shop-header"]'));
     expect(header).toContain('Concessionnaire auto');
     expect(header).toContain('Sfax, Sakiet Ezzit');
@@ -100,11 +104,12 @@ describe('ShopPage', () => {
 
   it('has no badge before the check, and writes through the newest listing', async () => {
     const { harness, element } = await open('/fr/pro/auto-sfax', {
-      answer: () => of(shop({ verified: false })),
+      answer: () => of(shop({ verified: false, phoneVerified: false })),
     });
     await answerSearches(harness, 2);
 
     expect(element.querySelector('[data-testid="shop-verified"]')).toBeNull();
+    expect(element.querySelector('[data-testid="shop-phone-verified"]')).toBeNull();
     const write = element.querySelector<HTMLAnchorElement>('[data-testid="shop-write"]');
     expect(write?.getAttribute('href')).toContain('/fr/account/login');
     expect(decodeURIComponent(write?.getAttribute('href') ?? '')).toContain(

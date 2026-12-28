@@ -3,19 +3,29 @@ package com.soukly.user.pro;
 import org.springframework.stereotype.Component;
 
 import com.soukly.user.account.UserAccount;
+import com.soukly.user.phone.OtpSender;
 
 /**
- * Whether the phone number of an account is verified, for the "Verified pro" badge (PRO-01).
- *
- * <p><b>Hook for VER-01.</b> Phone verification by one-time code does not exist yet: this answers {@code false} and
- * the badge does not require it ({@code soukly.user.pro.require-verified-phone=false}, the owner calls the pro instead).
- * VER-01 replaces the body with its own check (a verified-at date on the account) and turns the setting on: nothing
- * else changes, {@link ProService#requestBadge} and the answer of {@code GET /users/me/pro} already read both.
+ * Whether the phone number of an account is verified, for the "Verified pro" badge (PRO-01, VER-01). The badge asks
+ * for it only when {@code soukly.user.pro.require-verified-phone} is on and a channel can send codes in this
+ * environment: without WhatsApp nor SMS, nobody could get the badge.
  */
 @Component
 class PhoneVerification {
 
+    private final ProProperties properties;
+    private final OtpSender sender;
+
+    PhoneVerification(ProProperties properties, OtpSender sender) {
+        this.properties = properties;
+        this.sender = sender;
+    }
+
+    boolean required() {
+        return properties.requireVerifiedPhone() && sender.enabled();
+    }
+
     boolean isVerified(UserAccount account) {
-        return false;
+        return account.phoneVerified();
     }
 }

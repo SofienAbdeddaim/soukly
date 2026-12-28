@@ -20,8 +20,9 @@ import {
 } from '@angular/forms/signals';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AuthService } from '@soukly/auth';
-import { Lang, LANG_NAMES, SUPPORTED_LANGS } from '@soukly/i18n';
-import { UiAlert, UiButton, UiField, UiFieldControl, UiFieldPrefix } from '@soukly/ui';
+import { Router, RouterLink } from '@angular/router';
+import { Lang, LANG_NAMES, LocalePathPipe, LocaleService, SUPPORTED_LANGS } from '@soukly/i18n';
+import { UiAlert, UiBadge, UiButton, UiField, UiFieldControl, UiFieldPrefix } from '@soukly/ui';
 import { AccountToasts } from '../shared/account-toasts';
 import { apiFieldErrors, generalErrorKey } from '../shared/api-errors';
 import {
@@ -43,11 +44,24 @@ interface InfoModel {
 /**
  * "My details": display name, phone (+216) and language of the emails, with the rules of the
  * registration (AUTH-01). The new phone shows at once on every listing (CATA-03 reads it when a
- * number is revealed); the interface keeps the language of the URL.
+ * number is revealed); the interface keeps the language of the URL. A verified number (VER-01) is
+ * changed through its code instead: the other details are saved, then the code screen opens for
+ * the new number, which replaces the old one only once its code is typed.
  */
 @Component({
   selector: 'app-profile-info-form',
-  imports: [FormField, TranslocoPipe, UiAlert, UiButton, UiField, UiFieldControl, UiFieldPrefix],
+  imports: [
+    FormField,
+    RouterLink,
+    TranslocoPipe,
+    LocalePathPipe,
+    UiAlert,
+    UiBadge,
+    UiButton,
+    UiField,
+    UiFieldControl,
+    UiFieldPrefix,
+  ],
   templateUrl: './profile-info-form.html',
   styleUrl: './profile-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -59,7 +73,12 @@ export class ProfileInfoForm implements OnInit {
   private readonly injector = inject(Injector);
   private readonly generalAlert = viewChild(UiAlert);
 
+  private readonly router = inject(Router);
+  private readonly locale = inject(LocaleService);
+
   readonly profile = input.required<Profile>();
+  /** Phone verification is offered here (VER-01): the state of the number is shown. */
+  readonly verificationAvailable = input(false);
   readonly saved = output<Profile>();
 
   protected readonly languages = SUPPORTED_LANGS.map((code) => ({ code, name: LANG_NAMES[code] }));
@@ -108,13 +127,16 @@ export class ProfileInfoForm implements OnInit {
     }
     this.submitting.set(true);
     let updated = null as Profile | null;
+    let verifyNewNumber = false;
     await submit(this.form, {
       action: async () => {
         const value = this.model();
+        const phone = `+216${tunisianDigits(value.phone)}`;
+        verifyNewNumber = this.profile().phoneVerified === true && phone !== this.profile().phone;
         try {
           updated = await this.api.update({
             displayName: value.displayName.trim(),
-            phone: `+216${tunisianDigits(value.phone)}`,
+            ...(verifyNewNumber ? {} : { phone }),
             preferredLanguage: value.preferredLanguage,
           });
           return undefined;
@@ -132,6 +154,14 @@ export class ProfileInfoForm implements OnInit {
       },
     });
     this.submitting.set(false);
+    if (updated && verifyNewNumber) {
+      const number = `+216${tunisianDigits(this.model().phone)}`;
+      this.onSaved(updated, false);
+      await this.router.navigate([`/${this.locale.lang()}/account/phone`], {
+        queryParams: { number },
+      });
+      return;
+    }
     if (updated) {
       this.onSaved(updated);
       return;
@@ -148,7 +178,7 @@ export class ProfileInfoForm implements OnInit {
     );
   }
 
-  private onSaved(profile: Profile): void {
+  private onSaved(profile: Profile, toast = true): void {
     this.model.set({
       displayName: profile.displayName,
       phone: nationalPhone(profile.phone),
@@ -159,6 +189,8 @@ export class ProfileInfoForm implements OnInit {
       preferredLanguage: profile.preferredLanguage,
     });
     this.saved.emit(profile);
-    this.toasts.success('profile.saved');
+    if (toast) {
+      this.toasts.success('profile.saved');
+    }
   }
 }
