@@ -15,3 +15,4 @@ export * from './lib/testing';
 export * from './lib/traffic-pings';
 export * from './lib/tracking/consent';
 export * from './lib/tracking/meta-pixel';
+export * from './lib/tracking/runtime-config';

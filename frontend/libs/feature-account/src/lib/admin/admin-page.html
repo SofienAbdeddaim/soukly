@@ -6,19 +6,7 @@
 />
 
 <section class="admin" aria-labelledby="admin-title" data-testid="admin-page">
-  <nav class="admin__tabs" [attr.aria-label]="'account.admin.tabs.label' | transloco">
-    <span class="admin__tab admin__tab--current" aria-current="page"
-      >{{ 'account.admin.tabs.listings' | transloco }} @if (openCount()) {
-      <span class="admin__count" data-testid="admin-open-count">{{ openCount() }}</span>
-      }</span
-    >
-    <span class="admin__tab admin__tab--soon" aria-disabled="true"
-      >{{ 'account.admin.tabs.conversations' | transloco }}</span
-    >
-    <a class="admin__tab" [routerLink]="'/account/pros' | localePath" data-testid="admin-tab-pros"
-      >{{ 'account.admin.tabs.pros' | transloco }}</a
-    >
-  </nav>
+  <app-admin-tabs current="listings" [listings]="openCount()" [conversations]="chatCount()" />
 
   <div class="admin__body" [class.admin__body--selected]="selected()">
     <div class="admin__list">

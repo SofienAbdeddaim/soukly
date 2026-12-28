@@ -41,6 +41,7 @@ public final class PublicPaths {
                     "/api/users/verify-email/resend",
                     "/api/users/password/**",
                     "/api/users/email/confirm",
+                    "/api/users/contact",
                     "/api/listings/*/views",
                     "/api/traffic/pings"),
             ServerWebExchangeMatchers.pathMatchers(HttpMethod.GET,

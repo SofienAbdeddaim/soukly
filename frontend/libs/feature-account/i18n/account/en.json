@@ -141,7 +141,11 @@
     "email-not-verified": "Your email address is not verified yet. Open the link we emailed you, or ask for a new one.",
     "resend-verification": "Resend the verification email",
     "throttled-seconds": "Too many attempts. Try again in {{count}} s.",
-    "throttled-minutes": "Too many attempts. Try again in {{count}} min."
+    "throttled-minutes": "Too many attempts. Try again in {{count}} min.",
+    "suspended-until": "Your account is suspended until {{date}}.",
+    "suspended-permanent": "Your account is suspended permanently.",
+    "suspended-help": "We sent you an email with the details. A question?",
+    "suspended-contact": "Contact us"
   },
   "welcome": {
     "later": "Later",
@@ -704,7 +708,8 @@
       "account-deleted": "This member deleted their account: the conversation is closed.",
       "blocked": "You can no longer write to this member.",
       "blocked-by-me": "You blocked this member: no messages go between you.",
-      "listing-removed": "This listing is no longer online: the conversation is closed."
+      "listing-removed": "This listing is no longer online: the conversation is closed.",
+      "member-unavailable": "This member is no longer available: the conversation is closed."
     },
     "report": {
       "title": "Report {{name}}",
@@ -716,7 +721,7 @@
         "OTHER": "Something else"
       },
       "block": "Also block this member",
-      "hint": "The member is not told. Our team will be able to read this conversation.",
+      "hint": "The member is not told. Our team will be able to read the last 30 messages of this conversation.",
       "confirm": "Report",
       "cancel": "Cancel"
     }
@@ -1113,7 +1118,7 @@
     "tabs": {
       "label": "Admin sections",
       "listings": "Listings",
-      "conversations": "Conversations (soon)",
+      "conversations": "Conversations",
       "pros": "Pros"
     },
     "lists": "Lists of listings",
@@ -1174,6 +1179,69 @@
     "errors": {
       "reason-required": "Choose a reason.",
       "stale": "The listing changed in the meantime. Reload the queue."
+    },
+    "chat": {
+      "empty": "No reported conversation waiting.",
+      "pick": "Choose a conversation to read its last messages.",
+      "reported-by": "reported by {{count}} member(s)",
+      "about": "Listing “{{title}}”",
+      "member-page": "See the member’s account",
+      "scope": "Last {{shown}} messages of this conversation only (out of {{count}}). Your reading is recorded.",
+      "roles": {
+        "buyer": "Buyer",
+        "seller": "Seller"
+      },
+      "reported": "reported",
+      "reporting": "reporter",
+      "suspended-badge": "Suspended",
+      "already-suspended": "This member is already suspended. You can dismiss the reports.",
+      "suspend": "Suspend the account",
+      "warn": "Warn",
+      "dismiss": "Dismiss",
+      "suspend-title": "Suspend {{name}}",
+      "suspend-effects": "Signed out everywhere, their listings leave the search, they can no longer write. They get an email with the end date.",
+      "duration": "Duration",
+      "durations": {
+        "DAYS_7": "7 days",
+        "DAYS_30": "30 days",
+        "PERMANENT": "Permanent"
+      },
+      "reason": "Reason",
+      "reason-hint": "For the team only: the member does not see it.",
+      "reason-required": "Write the reason of the suspension.",
+      "confirm": {
+        "DAYS_7": "Suspend 7 days",
+        "DAYS_30": "Suspend 30 days",
+        "PERMANENT": "Suspend permanently"
+      },
+      "suspended": "Account suspended, the member is told by email.",
+      "warned": "Warning sent by email.",
+      "dismissed": "Reports dismissed."
+    },
+    "member": {
+      "title": "Member account",
+      "not-found": "This account does not exist or was deleted.",
+      "owner": "Owner",
+      "phone": "Phone",
+      "phone-verified": "verified",
+      "since": "Signed up on",
+      "status": "Status",
+      "active": "Active",
+      "suspended-until": "Suspended until {{date}}",
+      "suspended-permanent": "Suspended permanently",
+      "lift": "Lift the suspension",
+      "lifted": "Suspension lifted.",
+      "no-history": "No decision about this account.",
+      "actions": {
+        "SUSPEND": "Suspension",
+        "LIFT": "Suspension lifted",
+        "REINSTATE": "End of suspension",
+        "WARN": "Warning"
+      },
+      "errors": {
+        "cannot-moderate-owner": "An owner’s account cannot be moderated.",
+        "not-suspended": "This account is no longer suspended."
+      }
     }
   },
   "phone": {

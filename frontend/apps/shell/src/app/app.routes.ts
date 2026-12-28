@@ -26,7 +26,7 @@ export function createShellRoutes(): Routes {
 }
 
 /** First segments of the pages of mfe-catalog (CATA-02, CATA-03), after the language prefix. */
-export const CATALOG_SEGMENTS = ['search', 'c', 'listings', 'pro'];
+export const CATALOG_SEGMENTS = ['search', 'c', 'listings', 'pro', 'contact'];
 
 /**
  * Pages served by mfe-catalog: the home page (`/{lang}`), the results (`/{lang}/search`,

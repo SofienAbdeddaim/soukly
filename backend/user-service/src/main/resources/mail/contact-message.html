@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout.html :: email(#{contact-message.subject}, ~{:: #content})}">
+<body>
+<div id="content">
+  <p style="margin:0 0 16px;" th:text="#{contact-message.intro}">A visitor wrote through the contact form of
+    Soukly.</p>
+  <table role="presentation" style="margin:0 0 16px;border-collapse:collapse;font-size:15px;">
+    <tr>
+      <td style="padding:4px 12px 4px 0;color:#6a5f7e;" th:text="#{contact-message.from}">From</td>
+      <td style="padding:4px 0;"><span th:text="${senderName}" dir="auto">Sami</span>
+        &lt;<span th:text="${senderEmail}" dir="ltr">sami@example.com</span>&gt;</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;color:#6a5f7e;" th:text="#{contact-message.topic}">Topic</td>
+      <td style="padding:4px 0;" th:text="#{'contact-message.topics.' + ${topic}}">Question</td>
+    </tr>
+    <tr>
+      <td style="padding:4px 12px 4px 0;color:#6a5f7e;" th:text="#{contact-message.sent}">Sent</td>
+      <td style="padding:4px 0;"><span th:text="${sentAt}">28 December 2026</span> ·
+        <span th:text="${pageLanguage}">fr</span></td>
+    </tr>
+  </table>
+  <div style="margin:0 0 24px;padding:16px;background:#fff8ec;border-radius:8px;white-space:pre-wrap;"
+       dir="auto" th:text="${message}">Hello, ...</div>
+  <p style="margin:0;color:#6a5f7e;font-size:14px;" th:text="#{contact-message.reply}">Reply to this email to
+    answer the visitor.</p>
+</div>
+</body>
+</html>

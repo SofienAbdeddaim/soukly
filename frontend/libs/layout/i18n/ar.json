@@ -28,7 +28,9 @@
     "posting-rules": "قواعد النشر",
     "notice": "البيانات القانونية",
     "data-deletion": "حذف بياناتي",
-    "cookies": "إعدادات ملفات تعريف الارتباط"
+    "cookies": "إعدادات ملفات تعريف الارتباط",
+    "contact": "اتصل بنا",
+    "version": "الإصدار {{version}}"
   },
   "errors": {
     "not-found": {

@@ -87,6 +87,8 @@ public abstract class IntegrationTest {
         registry.add("soukly.user.account-purge-cron", () -> "-");
         registry.add("soukly.user.session.purge-cron", () -> "-");
         registry.add("soukly.user.otp.purge-cron", () -> "-");
+        registry.add("soukly.user.moderation.reinstate-cron", () -> "-");
+        registry.add("soukly.user.contact.purge-cron", () -> "-");
         // The tests run the job of the unread message emails themselves
         registry.add("soukly.user.message-emails.check-interval", () -> "P1D");
     }
@@ -98,7 +100,7 @@ public abstract class IntegrationTest {
         clock.reset();
         push.reset();
         otp.reset();
-        jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events, traffic_devices, traffic_visits CASCADE");
+        jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events, traffic_devices, traffic_visits, contact_requests CASCADE");
     }
 
     /** Email of an owner of Soukly in the tests, who sees the owner dashboard. */

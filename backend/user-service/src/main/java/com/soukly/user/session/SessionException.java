@@ -1,6 +1,7 @@
 package com.soukly.user.session;
 
 import java.time.Duration;
+import java.time.Instant;
 
 /**
  * A login, refresh or logout that cannot open or keep a session. The transaction still commits (failure counters,
@@ -25,6 +26,24 @@ public abstract sealed class SessionException extends RuntimeException {
 
         EmailNotVerified() {
             super("Email not verified");
+        }
+    }
+
+    /**
+     * Right credentials, account suspended by an owner (ADM-02). Says until when, never why nor who reported.
+     */
+    public static final class AccountSuspended extends SessionException {
+
+        private final Instant until;
+
+        public AccountSuspended(Instant until) {
+            super("Account suspended");
+            this.until = until;
+        }
+
+        /** @return end of the suspension, {@code null} for a permanent one */
+        public Instant until() {
+            return until;
         }
     }
 

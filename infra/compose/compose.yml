@@ -313,6 +313,8 @@ services:
       IOS_APP_IDS: ${IOS_APP_IDS:-}
       # Meta Pixel of the environment (TRK-01), loaded only after the visitor's consent; empty: none
       META_PIXEL_ID: ${META_PIXEL_ID:-}
+      # Version shown in the footer of the site
+      APP_VERSION: ${IMAGE_TAG:?IMAGE_TAG is not set}
     networks:
       default:
       edge:

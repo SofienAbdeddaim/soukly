@@ -10,7 +10,8 @@
 # index.html whose <title> becomes the template share/meta.html), the sitemap template and a
 # robots.txt that points to the sitemap of PUBLIC_BASE_URL.
 # The runtime configuration of the shell (/srv/runtime/runtime-config.json) holds META_PIXEL_ID, the
-# Meta Pixel of this environment (TRK-01); empty: no Pixel and no cookie banner.
+# Meta Pixel of this environment (TRK-01); empty: no Pixel and no cookie banner. It also holds
+# APP_VERSION, the version shown in the footer.
 set -eu
 
 if [ -z "${PUBLIC_BASE_URL:-}" ]; then
@@ -53,7 +54,14 @@ if [ -n "${pixel_id}" ] && ! printf '%s' "${pixel_id}" | grep -Eq '^[0-9]{5,20}$
   echo "soukly-frontend: META_PIXEL_ID must be the numeric id of a Meta Pixel (got '${pixel_id}')." >&2
   exit 1
 fi
-printf '{\n  "metaPixelId": "%s"\n}\n' "${pixel_id}" > /srv/runtime/runtime-config.json
+# Version shown in the footer: the commit of the images (IMAGE_TAG, see compose.yml); empty: hidden.
+app_version="${APP_VERSION:-}"
+if ! printf '%s' "${app_version}" | grep -Eq '^[0-9A-Za-z._+-]{0,64}$'; then
+  echo "soukly-frontend: APP_VERSION is not a version or a commit SHA: no version in the footer." >&2
+  app_version=''
+fi
+printf '{\n  "metaPixelId": "%s",\n  "appVersion": "%s"\n}\n' "${pixel_id}" "${app_version}" \
+  > /srv/runtime/runtime-config.json
 if [ -n "${pixel_id}" ]; then
   echo "soukly-frontend: Meta Pixel ${pixel_id}, loaded only after the visitor's consent"
 else

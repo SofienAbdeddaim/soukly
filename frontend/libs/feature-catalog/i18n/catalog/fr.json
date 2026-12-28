@@ -177,6 +177,48 @@
     "error": "Le numéro n'a pas pu être affiché. Vérifiez votre réseau, puis réessayez.",
     "write": "Envoyer un message"
   },
+  "contact-form": {
+    "seo": {
+      "title": "Contacter Soukly",
+      "description": "Une question, un souci avec un compte ou une annonce ? Écrivez à l’équipe de Soukly, nous répondons par e-mail."
+    },
+    "title": "Nous contacter",
+    "subtitle": "Une question, un souci avec votre compte ou une annonce ? Écrivez-nous, nous répondons par e-mail.",
+    "name": "Votre nom",
+    "email": "Votre e-mail",
+    "email-hint": "Nous vous répondons à cette adresse.",
+    "topic": "Sujet",
+    "topic-pick": "Choisissez un sujet",
+    "topics": {
+      "QUESTION": "Une question",
+      "ACCOUNT": "Mon compte",
+      "LISTING": "Une annonce",
+      "PRO": "Compte pro",
+      "PRIVACY": "Données personnelles",
+      "OTHER": "Autre"
+    },
+    "message": "Votre message",
+    "message-hint": "{{count}} / {{max}} caractères",
+    "privacy": "Votre message est envoyé par e-mail à l’équipe de Soukly ; il n’est pas conservé sur le site. Ne mettez pas de mot de passe ni de code reçu par SMS.",
+    "submit": "Envoyer",
+    "sent": "Message envoyé. Nous vous répondrons à {{email}}.",
+    "another": "Écrire un autre message",
+    "home": "Retour à l’accueil",
+    "send-errors": {
+      "throttled": "Vous avez envoyé beaucoup de messages. Réessayez dans une heure.",
+      "unavailable": "Le formulaire n’est pas disponible pour le moment. Réessayez plus tard.",
+      "unexpected": "Le message n’est pas parti. Vérifiez votre connexion et réessayez."
+    },
+    "errors": {
+      "name.required": "Indiquez votre nom.",
+      "name.length": "80 caractères au maximum.",
+      "email.required": "Indiquez votre e-mail.",
+      "email.format": "Cette adresse e-mail n’est pas valide.",
+      "topic.required": "Choisissez un sujet.",
+      "message.required": "Écrivez votre message.",
+      "message.length": "Entre 10 et 3000 caractères."
+    }
+  },
   "owner": {
     "title": "C'est votre annonce",
     "expired": "Elle a expiré : elle n'est plus visible dans les résultats.",

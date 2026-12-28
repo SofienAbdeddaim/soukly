@@ -8,12 +8,22 @@
   <ui-alert type="error" data-testid="login-error">
     @switch (failure.kind) { @case ('invalid-credentials') { {{ 'account.login.invalid-credentials'
     | transloco }} } @case ('email-not-verified') { {{ 'account.login.email-not-verified' |
-    transloco }} } @case ('throttled') { @if (failure.kind === 'throttled' && failure.seconds >= 60)
-    { {{ 'account.login.throttled-minutes' | transloco: { count: ceilMinutes(failure.seconds) } }} }
-    @else if (failure.kind === 'throttled') { {{ 'account.login.throttled-seconds' | transloco: {
-    count: failure.seconds } }} } } @default { {{ 'account.errors.unexpected' | transloco }} } }
+    transloco }} } @case ('account-suspended') { @if (failure.kind === 'account-suspended' &&
+    failure.until) { {{ 'account.login.suspended-until' | transloco: { date: day(failure.until) } }}
+    } @else { {{ 'account.login.suspended-permanent' | transloco }} } } @case ('throttled') { @if
+    (failure.kind === 'throttled' && failure.seconds >= 60) { {{ 'account.login.throttled-minutes' |
+    transloco: { count: ceilMinutes(failure.seconds) } }} } @else if (failure.kind === 'throttled')
+    { {{ 'account.login.throttled-seconds' | transloco: { count: failure.seconds } }} } } @default {
+    {{ 'account.errors.unexpected' | transloco }} } }
   </ui-alert>
-  @if (failure.kind === 'email-not-verified') {
+  @if (failure.kind === 'account-suspended') {
+  <p class="login__suspended" data-testid="login-suspended">
+    {{ 'account.login.suspended-help' | transloco }}
+    <a [routerLink]="'/contact' | localePath" data-testid="login-contact"
+      >{{ 'account.login.suspended-contact' | transloco }}</a
+    >
+  </p>
+  } @if (failure.kind === 'email-not-verified') {
   <app-resend-email [email]="failure.email" label="account.login.resend-verification" />
   } }
 

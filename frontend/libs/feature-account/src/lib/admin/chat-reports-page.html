@@ -1,0 +1,185 @@
+<app-page-header
+  titleId="admin-title"
+  [title]="'account.admin.title' | transloco"
+  back="/account/profile"
+  [backLabel]="'account.profile.title' | transloco"
+/>
+
+<section class="admin" aria-labelledby="admin-title" data-testid="chat-reports-page">
+  <app-admin-tabs
+    current="conversations"
+    [listings]="listingCount()"
+    [conversations]="rows().length"
+  />
+
+  <div class="admin__body" [class.admin__body--selected]="selected()">
+    <div class="admin__list">
+      @switch (state()) { @case ('loading') {
+      <ui-skeleton variant="card" blockSize="160px" />
+      } @case ('error') {
+      <ui-alert type="error">{{ 'account.admin.load-error' | transloco }}</ui-alert>
+      <button ui-button variant="secondary" type="button" (click)="load()">
+        {{ 'account.listings.retry' | transloco }}
+      </button>
+      } @case ('ready') { @if (!rows().length) {
+      <p class="admin__muted admin__empty" data-testid="chat-empty">
+        {{ 'account.admin.chat.empty' | transloco }}
+      </p>
+      } @else {
+      <ul class="admin__items" data-testid="chat-queue">
+        @for (row of rows(); track row.conversationId) {
+        <li>
+          <button
+            type="button"
+            class="row"
+            [class.row--selected]="selected()?.conversationId === row.conversationId"
+            [attr.aria-pressed]="selected()?.conversationId === row.conversationId"
+            data-testid="chat-row"
+            (click)="open(row)"
+          >
+            @if (row.thumbnailUrl; as src) {
+            <img class="row__image" [src]="src" alt="" loading="lazy" width="64" height="64" />
+            } @else {
+            <span class="row__image row__image--empty"
+              ><svg lucideImage [size]="20" aria-hidden="true"></svg
+            ></span>
+            }
+            <span class="row__text">
+              <span class="row__title"
+                ><bdi
+                  >{{ row.member.displayName ?? ('account.admin.unknown-seller' | transloco) }}</bdi
+                >
+                · {{ 'account.admin.chat.reported-by' | transloco: { count: row.member.reporters }
+                }}</span
+              >
+              <span class="row__meta" dir="auto"
+                >{{ row.listingTitle ?? ('account.listings.untitled' | transloco) }}</span
+              >
+              <span class="row__chips">
+                @for (entry of row.reasons; track entry.reason) {
+                <ui-badge [tone]="entry.reason === 'SCAM' ? 'danger' : 'neutral'"
+                  >{{ 'account.messages.report.reasons.' + entry.reason | transloco }} ×{{
+                  entry.count }}</ui-badge
+                >
+                } @if (row.member.suspended) {
+                <ui-badge tone="warning"
+                  >{{ 'account.admin.chat.suspended-badge' | transloco }}</ui-badge
+                >
+                }
+              </span>
+            </span>
+            <span class="row__count"
+              ><svg lucideFlag [size]="14" aria-hidden="true"></svg>{{ row.member.reporters }}</span
+            >
+          </button>
+        </li>
+        }
+      </ul>
+      } } }
+    </div>
+
+    <div class="admin__detail" aria-live="polite">
+      @switch (detailState()) { @case ('idle') {
+      <p class="admin__muted admin__placeholder">{{ 'account.admin.chat.pick' | transloco }}</p>
+      } @case ('loading') {
+      <ui-skeleton variant="card" blockSize="320px" />
+      } @case ('error') {
+      <ui-alert type="error">{{ 'account.admin.load-error' | transloco }}</ui-alert>
+      } @case ('ready') { @if (detail(); as current) {
+      <article class="card detail" data-testid="chat-detail">
+        <button type="button" class="detail__back" (click)="close()" data-testid="admin-back">
+          {{ 'account.admin.back' | transloco }}
+        </button>
+        <div class="detail__identity">
+          <h2 class="card__title">
+            <bdi>{{ reportedName() || ('account.admin.unknown-seller' | transloco) }}</bdi> · {{
+            'account.admin.chat.reported-by' | transloco: { count: selected()?.member?.reporters ??
+            1 } }}
+          </h2>
+          <p class="admin__muted" dir="auto">
+            {{ 'account.admin.chat.about' | transloco: { title: current.listing.title ?? '' } }}
+          </p>
+          <a
+            class="detail__link"
+            [routerLink]="'/account/admin/members/' + current.reportedId | localePath"
+            data-testid="chat-member-link"
+            >{{ 'account.admin.chat.member-page' | transloco }}</a
+          >
+        </div>
+
+        <p class="chat__scope" data-testid="chat-scope">
+          {{ 'account.admin.chat.scope' | transloco: { shown: current.messages.length, count:
+          current.messageCount } }}
+        </p>
+        <ol class="chat__messages" data-testid="chat-messages">
+          @for (message of current.messages; track message.id) { @let side =
+          sideOf(message.senderId);
+          <li
+            class="chat__message"
+            [class.chat__message--reported]="side.reported"
+            data-testid="chat-message"
+          >
+            <span class="chat__who">
+              {{ 'account.admin.chat.roles.' + side.role | transloco }} @if (side.reported) { ({{
+              'account.admin.chat.reported' | transloco }}) } @else { ({{
+              'account.admin.chat.reporting' | transloco }}) }
+              <span class="admin__muted">{{ date(message.sentAt) }}</span>
+            </span>
+            <span class="chat__body" dir="auto">{{ message.body }}</span>
+          </li>
+          }
+        </ol>
+
+        @if (actionError(); as key) {
+        <ui-alert type="error" data-testid="chat-error">{{ key | transloco }}</ui-alert>
+        } @if (current.reportedSuspended) {
+        <ui-alert type="info" data-testid="chat-already-suspended">
+          {{ 'account.admin.chat.already-suspended' | transloco }}
+        </ui-alert>
+        } @if (suspending()) {
+        <app-suspend-form
+          [name]="reportedName()"
+          [busy]="busy()"
+          (confirmed)="suspend($event)"
+          (cancelled)="suspending.set(false)"
+        />
+        } @else {
+        <div class="detail__actions">
+          @if (!current.reportedSuspended) {
+          <button
+            ui-button
+            type="button"
+            [disabled]="busy()"
+            (click)="suspending.set(true)"
+            data-testid="chat-suspend"
+          >
+            {{ 'account.admin.chat.suspend' | transloco }}
+          </button>
+          <button
+            ui-button
+            variant="secondary"
+            type="button"
+            [loading]="busy()"
+            (click)="warn()"
+            data-testid="chat-warn"
+          >
+            {{ 'account.admin.chat.warn' | transloco }}
+          </button>
+          }
+          <button
+            ui-button
+            variant="ghost"
+            type="button"
+            [loading]="busy()"
+            (click)="dismiss()"
+            data-testid="chat-dismiss"
+          >
+            {{ 'account.admin.chat.dismiss' | transloco }}
+          </button>
+        </div>
+        }
+      </article>
+      } } }
+    </div>
+  </div>
+</section>

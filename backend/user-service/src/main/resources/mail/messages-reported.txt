@@ -1,0 +1,11 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{messages-reported.intro})]
+
+[(#{messages-reported.warning})]
+
+[(#{messages-reported.button})]: [(${rulesUrl})]
+
+[(#{messages-reported.mistake})]
+
+[(#{common.signature})]

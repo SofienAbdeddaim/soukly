@@ -132,7 +132,7 @@ test.describe('legal pages', () => {
     await expect(toc).not.toHaveAttribute('open');
   });
 
-  test('the footer of the shell links to the 5 legal pages in the current language', async ({
+  test('the footer of the shell links to the contact form and the 5 legal pages in the current language', async ({
     page,
   }) => {
     await page.goto('/fr');
@@ -140,6 +140,7 @@ test.describe('legal pages', () => {
     const footer = page.getByRole('contentinfo');
 
     await expect(footer.getByRole('link')).toHaveText([
+      'Contact',
       'Conditions',
       'Confidentialité',
       'Règles de publication',
@@ -151,6 +152,7 @@ test.describe('legal pages', () => {
         .getByRole('link')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
     ).toEqual([
+      '/fr/contact',
       '/fr/legal/terms',
       '/fr/legal/privacy',
       '/fr/legal/posting-rules',

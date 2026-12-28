@@ -1,5 +1,6 @@
 package com.soukly.user.internal;
 
+import java.time.Clock;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -31,7 +32,10 @@ class InternalUserController {
     private final UserAccountRepository accounts;
     private final ProService pros;
 
-    InternalUserController(UserAccountRepository accounts, ProService pros) {
+    private final Clock clock;
+
+    InternalUserController(UserAccountRepository accounts, ProService pros, Clock clock) {
+        this.clock = clock;
         this.accounts = accounts;
         this.pros = pros;
     }
@@ -61,7 +65,10 @@ class InternalUserController {
         } catch (IllegalArgumentException e) {
             throw new UserNotFoundException();
         }
+        // A suspended account (ADM-02) is not active for the other services: its listings answer 410, its name is
+        // "no longer available" in the chat and its number is never revealed.
         return accounts.findById(userId).filter(account -> account.status() == AccountStatus.ACTIVE)
+                .filter(account -> !account.suspendedAt(clock.instant()))
                 .orElseThrow(UserNotFoundException::new);
     }
 

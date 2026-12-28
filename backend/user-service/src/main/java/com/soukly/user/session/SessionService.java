@@ -98,6 +98,10 @@ class SessionService {
             log.info("Login refused for user {}: email not verified", user.id());
             throw new SessionException.EmailNotVerified();
         }
+        if (user.suspendedAt(now)) {
+            log.info("Login refused for user {}: account suspended", user.id());
+            throw new SessionException.AccountSuspended(user.suspendedUntil());
+        }
         boolean firstLogin = user.recordLogin(now);
         String refreshToken = issueRefreshToken(user.id(), UUID.randomUUID(), userAgent, now);
         log.info("User {} signed in", user.id());
@@ -127,6 +131,11 @@ class SessionService {
         UserAccount user = users.findById(token.userId())
                 .filter(found -> found.status() == AccountStatus.ACTIVE)
                 .orElseThrow(SessionException.SessionExpired::new);
+        if (user.suspendedAt(now)) {
+            // Its sessions were revoked at the suspension; a token issued just before is refused too (ADM-02)
+            refreshTokens.revokeFamily(token.familyId(), now);
+            throw new SessionException.SessionRevoked();
+        }
 
         token.markUsed(now);
         String refreshToken = issueRefreshToken(user.id(), token.familyId(), userAgent, now);
@@ -154,6 +163,10 @@ class SessionService {
     public Session resetPassword(String token, String newPassword, String userAgent) {
         UserAccount user = passwordResets.reset(token, newPassword);
         Instant now = clock.instant();
+        if (user.suspendedAt(now)) {
+            // Rolled back: the link stays unused and the password unchanged (ADM-02)
+            throw new SessionException.AccountSuspended(user.suspendedUntil());
+        }
         int revoked = refreshTokens.revokeAllOfUser(user.id(), now);
         throttle.reset(OpaqueTokens.sha256Hex(user.email()));
         boolean firstLogin = user.recordLogin(now);

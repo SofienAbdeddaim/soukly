@@ -1,0 +1,109 @@
+<app-page-header
+  titleId="member-title"
+  [title]="'account.admin.member.title' | transloco"
+  back="/account/admin/conversations"
+  [backLabel]="'account.admin.tabs.conversations' | transloco"
+/>
+
+<section class="admin member" aria-labelledby="member-title" data-testid="member-page">
+  @switch (state()) { @case ('loading') {
+  <ui-skeleton variant="card" blockSize="240px" />
+  } @case ('not-found') {
+  <ui-alert type="error">{{ 'account.admin.member.not-found' | transloco }}</ui-alert>
+  } @case ('error') {
+  <ui-alert type="error">{{ 'account.admin.load-error' | transloco }}</ui-alert>
+  <button ui-button variant="secondary" type="button" (click)="load()">
+    {{ 'account.listings.retry' | transloco }}
+  </button>
+  } @case ('ready') { @if (member(); as current) {
+  <article class="card detail">
+    <h2 class="card__title" data-testid="member-name">
+      <bdi>{{ current.displayName ?? ('account.admin.unknown-seller' | transloco) }}</bdi>
+      @if (current.owner) { <ui-badge>{{ 'account.admin.member.owner' | transloco }}</ui-badge> }
+    </h2>
+    <dl class="detail__facts">
+      <div>
+        <dt>{{ 'account.common.email' | transloco }}</dt>
+        <dd><bdi dir="ltr">{{ current.email }}</bdi></dd>
+      </div>
+      @if (current.phone) {
+      <div>
+        <dt>{{ 'account.admin.member.phone' | transloco }}</dt>
+        <dd>
+          <bdi dir="ltr">{{ current.phone }}</bdi> @if (current.phoneVerified) { · {{
+          'account.admin.member.phone-verified' | transloco }} }
+        </dd>
+      </div>
+      }
+      <div>
+        <dt>{{ 'account.admin.member.since' | transloco }}</dt>
+        <dd>{{ date(current.memberSince) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'account.admin.member.status' | transloco }}</dt>
+        <dd data-testid="member-status">
+          @if (current.suspension; as suspension) { @if (suspension.until) { {{
+          'account.admin.member.suspended-until' | transloco: { date: date(suspension.until) } }} }
+          @else { {{ 'account.admin.member.suspended-permanent' | transloco }} }
+          <br /><span dir="auto">{{ suspension.reason }}</span>
+          } @else { {{ 'account.admin.member.active' | transloco }} }
+        </dd>
+      </div>
+    </dl>
+
+    @if (actionError(); as key) {
+    <ui-alert type="error" data-testid="member-error">{{ key | transloco }}</ui-alert>
+    } @if (!current.owner) { @if (current.suspension) {
+    <div class="detail__actions">
+      <button
+        ui-button
+        variant="secondary"
+        type="button"
+        [loading]="busy()"
+        (click)="lift()"
+        data-testid="member-lift"
+      >
+        {{ 'account.admin.member.lift' | transloco }}
+      </button>
+    </div>
+    } @else if (suspending()) {
+    <app-suspend-form
+      [name]="current.displayName ?? ''"
+      [busy]="busy()"
+      (confirmed)="suspend($event)"
+      (cancelled)="suspending.set(false)"
+    />
+    } @else {
+    <div class="detail__actions">
+      <button ui-button type="button" (click)="suspending.set(true)" data-testid="member-suspend">
+        {{ 'account.admin.chat.suspend' | transloco }}
+      </button>
+    </div>
+    } }
+
+    <h3 class="detail__heading">{{ 'account.admin.history' | transloco }}</h3>
+    @if (!current.history.length) {
+    <p class="admin__muted">{{ 'account.admin.member.no-history' | transloco }}</p>
+    } @else {
+    <ul class="detail__entries" data-testid="member-history">
+      @for (entry of current.history; track $index) {
+      <li class="entry">
+        <span class="entry__top">
+          <strong>{{ 'account.admin.member.actions.' + entry.action | transloco }}</strong>
+          <span class="admin__muted">{{ date(entry.at) }}</span>
+        </span>
+        @if (entry.action === 'SUSPEND') {
+        <span class="entry__text"
+          >{{ entry.until ? ('account.admin.member.suspended-until' | transloco: { date:
+          date(entry.until) }) : ('account.admin.member.suspended-permanent' | transloco) }}</span
+        >
+        } @if (entry.reason) {
+        <span class="entry__text" dir="auto">{{ entry.reason }}</span>
+        }
+      </li>
+      }
+    </ul>
+    }
+  </article>
+  } } }
+</section>

@@ -29,6 +29,8 @@ import { codeError, errorKey, focusFirstInvalid, isEmailFormat } from '../shared
 type LoginError =
   | { kind: 'invalid-credentials' }
   | { kind: 'email-not-verified'; email: string }
+  /** ADM-02: `until` is an ISO instant, `null` for a permanent suspension. */
+  | { kind: 'account-suspended'; until: string | null }
   | { kind: 'throttled'; seconds: number }
   | { kind: 'unexpected' };
 
@@ -57,6 +59,9 @@ type LoginError =
   templateUrl: './login-page.html',
   styleUrl: '../account-page.css',
   styles: `
+    .login__suspended {
+      margin: 0;
+    }
     .login__forgot {
       align-self: flex-start;
       font-size: 0.875rem;
@@ -93,6 +98,14 @@ export class LoginPage {
   protected forgotPasswordState(): { email: string } | undefined {
     const email = this.model().email.trim();
     return isEmailFormat(email) ? { email } : undefined;
+  }
+
+  /** "24 janvier 2027", in Tunis time, Western digits in every language. */
+  protected day(value: string): string {
+    return new Intl.DateTimeFormat(`${this.locale.intlLocale()}-u-nu-latn`, {
+      dateStyle: 'long',
+      timeZone: 'Africa/Tunis',
+    }).format(new Date(value));
   }
 
   protected ceilMinutes(seconds: number): number {
@@ -143,7 +156,17 @@ function loginError(error: unknown, email: string): LoginError {
       return { kind: 'invalid-credentials' };
     case 'email-not-verified':
       return { kind: 'email-not-verified', email };
+    case 'account-suspended':
+      return { kind: 'account-suspended', until: suspendedUntil(error) };
     default:
       return { kind: 'unexpected' };
   }
+}
+
+/** `suspendedUntil` of the problem: an ISO instant, or `null` when the suspension has no end. */
+function suspendedUntil(error: unknown): string | null {
+  const body = error instanceof HttpErrorResponse ? (error.error as unknown) : null;
+  const until =
+    body && typeof body === 'object' ? (body as { suspendedUntil?: unknown }).suspendedUntil : null;
+  return typeof until === 'string' && !Number.isNaN(Date.parse(until)) ? until : null;
 }

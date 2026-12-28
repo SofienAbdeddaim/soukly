@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.soukly.listing.photo.ListingPhotos;
 import com.soukly.listing.photo.PhotoView;
+import com.soukly.listing.seller.SuspendedSellers;
 
 /**
  * What messaging-service keeps of a listing when a buyer writes to its seller (CHAT-01): the seller and the card shown
@@ -21,11 +22,13 @@ public class ListingSummaries {
 
     private final ListingRepository repository;
     private final ListingPhotos photos;
+    private final SuspendedSellers suspended;
     private final Clock clock;
 
-    ListingSummaries(ListingRepository repository, ListingPhotos photos, Clock clock) {
+    ListingSummaries(ListingRepository repository, ListingPhotos photos, SuspendedSellers suspended, Clock clock) {
         this.repository = repository;
         this.photos = photos;
+        this.suspended = suspended;
         this.clock = clock;
     }
 
@@ -34,7 +37,7 @@ public class ListingSummaries {
      * @param title        null for a draft without a title
      * @param price        whole dinars, null "on quote"
      * @param thumbnailUrl 400 px WebP version of the cover, null without a READY photo
-     * @param online       {@code PUBLISHED} and not past its expiry
+     * @param online       {@code PUBLISHED}, not past its expiry, and its seller is not suspended (ADM-02)
      */
     public record Summary(UUID id, UUID sellerId, ListingStatus status, String title, PriceMode priceMode, Long price,
             URI thumbnailUrl, boolean online) {
@@ -56,6 +59,6 @@ public class ListingSummaries {
         ListingContent content = listing.content();
         return new Summary(listing.id(), listing.ownerId(), status, content.title(), content.priceMode(),
                 content.price(), ready.isEmpty() ? null : ready.getFirst().thumbnailUrl(),
-                status == ListingStatus.PUBLISHED);
+                status == ListingStatus.PUBLISHED && !suspended.isSuspended(listing.ownerId()));
     }
 }

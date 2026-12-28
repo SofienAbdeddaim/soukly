@@ -2,6 +2,7 @@ package com.soukly.user.support;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -54,6 +55,23 @@ public final class TestSmtpServer {
     /** Waits until {@code count} emails have arrived since the start of the test (emails are sent asynchronously). */
     public List<MimeMessage> awaitEmails(int count) {
         return awaitEmails(count, 10_000);
+    }
+
+    /**
+     * Waits for an email that matches, at most 10 seconds. Emails are sent after the transaction, on another thread:
+     * one of the previous test may still arrive after the mailbox was purged, so a test looks for its own.
+     */
+    public MimeMessage awaitEmail(Predicate<MimeMessage> matching) {
+        long end = System.currentTimeMillis() + 10_000;
+        do {
+            for (MimeMessage email : received()) {
+                if (matching.test(email)) {
+                    return email;
+                }
+            }
+            greenMail.waitForIncomingEmail(200, received().size() + 1);
+        } while (System.currentTimeMillis() < end);
+        throw new AssertionError("No matching email among " + received().size() + " received");
     }
 
     /** Same, waiting at most {@code timeoutMillis}. */

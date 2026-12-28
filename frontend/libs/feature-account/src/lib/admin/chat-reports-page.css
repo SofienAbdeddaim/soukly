@@ -1,0 +1,49 @@
+/* The last messages of a reported conversation, as the owner reads them (ADM-02). */
+.chat__scope {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.chat__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-block-size: 28rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.chat__message {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-inline-size: 85%;
+  padding: 8px 12px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+}
+
+.chat__message--reported {
+  align-self: flex-end;
+  border: 1px solid var(--color-danger);
+  background-color: var(--color-danger-surface);
+}
+
+.chat__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chat__body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

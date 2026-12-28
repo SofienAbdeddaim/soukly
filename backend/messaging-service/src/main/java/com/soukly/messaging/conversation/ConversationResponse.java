@@ -15,8 +15,8 @@ import com.soukly.messaging.directory.MemberDirectory;
  * @param counterpart the other member
  * @param unreadCount messages of the other member the caller has not read
  * @param archived    the caller archived it (CHAT-05)
- * @param closed      why no message can be sent any more ({@code account-deleted}, {@code blocked},
- *                    {@code listing-removed}), null while open (CHAT-05)
+ * @param closed      why no message can be sent any more ({@code account-deleted}, {@code member-unavailable},
+ *                    {@code blocked}, {@code listing-removed}), null while open (CHAT-05, ADM-02)
  * @param blockedByMe the caller blocked the other member, who is never told the opposite (CHAT-05)
  */
 public record ConversationResponse(UUID id, Role role, ListingCard listing, Counterpart counterpart,

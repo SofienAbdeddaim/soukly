@@ -59,6 +59,14 @@ public class UserAccount implements Persistable<UUID> {
 
     private Instant deletedAt;
 
+    /** Start of the current suspension by an owner (ADM-02), {@code null} when not suspended. */
+    private Instant suspendedAt;
+
+    /** End of the current suspension, {@code null} for a permanent one. */
+    private Instant suspendedUntil;
+
+    private String suspensionReason;
+
     /** Address of a deleted account, kept until the purge; {@link #email} is then {@code null}. */
     private String deletedEmail;
 
@@ -171,6 +179,48 @@ public class UserAccount implements Persistable<UUID> {
         this.status = AccountStatus.DELETED;
         this.deletedAt = now;
         this.updatedAt = now;
+    }
+
+    /**
+     * Suspends the account (ADM-02) until {@code until}, or for good when it is {@code null}; a new suspension
+     * replaces the current one.
+     */
+    public void suspend(Instant until, String reason, Instant now) {
+        this.suspendedAt = now;
+        this.suspendedUntil = until;
+        this.suspensionReason = reason;
+        this.updatedAt = now;
+    }
+
+    /** Ends the suspension: lifted by an owner, or its end date passed. */
+    public void reinstate(Instant now) {
+        this.suspendedAt = null;
+        this.suspendedUntil = null;
+        this.suspensionReason = null;
+        this.updatedAt = now;
+    }
+
+    /** Suspended at {@code now}: a timed suspension whose end passed no longer counts, even before the job. */
+    public boolean suspendedAt(Instant now) {
+        return suspendedAt != null && (suspendedUntil == null || suspendedUntil.isAfter(now));
+    }
+
+    /** A suspension is recorded, even one whose end passed and that the job did not end yet. */
+    public boolean hasSuspension() {
+        return suspendedAt != null;
+    }
+
+    public Instant suspensionStart() {
+        return suspendedAt;
+    }
+
+    /** End of the suspension, {@code null} for a permanent one or without suspension. */
+    public Instant suspendedUntil() {
+        return suspendedUntil;
+    }
+
+    public String suspensionReason() {
+        return suspensionReason;
     }
 
     /** Replaces the password hash (AUTH-04 reset, AUTH-05 change). */

@@ -1,0 +1,11 @@
+[(#{contact-message.intro})]
+
+[(#{contact-message.from})]: [(${senderName})] <[(${senderEmail})]>
+[(#{contact-message.topic})]: [(#{'contact-message.topics.' + ${topic}})]
+[(#{contact-message.sent})]: [(${sentAt})] · [(${pageLanguage})]
+
+[(${message})]
+
+[(#{contact-message.reply})]
+
+[(#{common.signature})]

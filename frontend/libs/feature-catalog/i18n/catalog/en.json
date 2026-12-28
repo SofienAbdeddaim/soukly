@@ -177,6 +177,48 @@
     "error": "The number could not be shown. Check your connection, then try again.",
     "write": "Send a message"
   },
+  "contact-form": {
+    "seo": {
+      "title": "Contact Soukly",
+      "description": "A question, a problem with an account or a listing? Write to the Soukly team, we answer by email."
+    },
+    "title": "Contact us",
+    "subtitle": "A question, a problem with your account or a listing? Write to us, we answer by email.",
+    "name": "Your name",
+    "email": "Your email",
+    "email-hint": "We answer at this address.",
+    "topic": "Topic",
+    "topic-pick": "Choose a topic",
+    "topics": {
+      "QUESTION": "A question",
+      "ACCOUNT": "My account",
+      "LISTING": "A listing",
+      "PRO": "Pro account",
+      "PRIVACY": "Personal data",
+      "OTHER": "Other"
+    },
+    "message": "Your message",
+    "message-hint": "{{count}} / {{max}} characters",
+    "privacy": "Your message is sent by email to the Soukly team; it is not kept on the site. Never include a password or a code received by text message.",
+    "submit": "Send",
+    "sent": "Message sent. We will answer at {{email}}.",
+    "another": "Write another message",
+    "home": "Back to the home page",
+    "send-errors": {
+      "throttled": "You sent many messages. Please try again in an hour.",
+      "unavailable": "The form is not available right now. Please try again later.",
+      "unexpected": "The message was not sent. Check your connection and try again."
+    },
+    "errors": {
+      "name.required": "Enter your name.",
+      "name.length": "80 characters at most.",
+      "email.required": "Enter your email.",
+      "email.format": "This email address is not valid.",
+      "topic.required": "Choose a topic.",
+      "message.required": "Write your message.",
+      "message.length": "Between 10 and 3000 characters."
+    }
+  },
   "owner": {
     "title": "This is your listing",
     "expired": "It has expired: it no longer appears in the results.",

@@ -28,7 +28,9 @@
     "posting-rules": "Posting rules",
     "notice": "Legal notice",
     "data-deletion": "Delete my data",
-    "cookies": "Cookie settings"
+    "cookies": "Cookie settings",
+    "contact": "Contact",
+    "version": "Version {{version}}"
   },
   "errors": {
     "not-found": {
