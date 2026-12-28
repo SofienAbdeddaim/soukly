@@ -77,9 +77,9 @@ class AccountModerationTests extends IntegrationTest {
         assertThat(Instant.parse(event.get("data").get("until").asString())).isEqualTo(now.plus(Duration.ofDays(30)));
         assertThat(event.toString()).doesNotContain("Scam");
 
-        MimeMessage email = SMTP.awaitEmails(1).getFirst();
+        MimeMessage email = SMTP.awaitEmail(found -> TestSmtpServer.part(found, "text/plain").contains("حتى"));
         assertThat(email.getAllRecipients()[0].toString()).isEqualTo(MEMBER_EMAIL);
-        assertThat(TestSmtpServer.part(email, "text/plain")).contains("حتى").doesNotContain("Scam");
+        assertThat(TestSmtpServer.part(email, "text/plain")).doesNotContain("Scam");
     }
 
     @Test
@@ -138,8 +138,7 @@ class AccountModerationTests extends IntegrationTest {
                 .andExpect(jsonPath("$.suspension").isEmpty())
                 .andExpect(jsonPath("$.history[0].action").value("WARN"))
                 .andExpect(jsonPath("$.history[0].conversationId").value(conversation.toString()));
-        MimeMessage email = SMTP.awaitEmails(1).getFirst();
-        assertThat(email.getSubject()).isEqualTo("تمّ الإبلاغ عن رسائلك");
+        SMTP.awaitEmail(found -> subject(found).equals("تمّ الإبلاغ عن رسائلك"));
         new SessionCalls(mockMvc).login(MEMBER_EMAIL, PASSWORD).andExpect(status().isOk());
     }
 
@@ -165,11 +164,10 @@ class AccountModerationTests extends IntegrationTest {
     @Test
     void aPasswordResetDoesNotOpenASessionOfASuspendedAccount() throws Exception {
         suspend(bearer(OWNER_EMAIL), memberId, "DAYS_30", "Scam").andExpect(status().isOk());
-        SMTP.awaitEmails(1);
-        SMTP.purge();
         mockMvc.perform(post("/users/password/forgot").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + MEMBER_EMAIL + "\"}")).andExpect(status().isAccepted());
-        String token = TestSmtpServer.token(SMTP.awaitEmails(1).getFirst());
+        String token = TestSmtpServer.token(SMTP.awaitEmail(found -> TestSmtpServer.part(found, "text/plain")
+                .contains("reset-password")));
         mockMvc.perform(post("/users/password/reset").header(HttpHeaders.ORIGIN, FRONT_ORIGIN)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"token\":\"" + token + "\",\"newPassword\":\"Another-Jasmin-2027\"}"))
@@ -203,5 +201,13 @@ class AccountModerationTests extends IntegrationTest {
         String body = new SessionCalls(mockMvc).login(email, PASSWORD).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         return "Bearer " + JSON.readTree(body).get("accessToken").asString();
+    }
+
+    private static String subject(MimeMessage email) {
+        try {
+            return email.getSubject();
+        } catch (jakarta.mail.MessagingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

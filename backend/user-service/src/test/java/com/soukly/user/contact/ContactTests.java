@@ -5,8 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.util.List;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
@@ -26,10 +24,11 @@ class ContactTests extends IntegrationTest {
     void theMessageGoesToEveryOwnerWithTheVisitorAsReplyTo() throws Exception {
         contact("Sami Ben Ali", "Sami@Example.tn", "PRO", MESSAGE, "").andExpect(status().isNoContent());
 
-        List<MimeMessage> emails = SMTP.awaitEmails(2);
-        assertThat(emails).extracting(email -> email.getAllRecipients()[0].toString())
-                .containsExactlyInAnyOrder("owner@soukly.test", "other-owner@soukly.test");
-        MimeMessage email = emails.getFirst();
+        // Emails of other tests may still arrive: this test looks for its own
+        MimeMessage email = SMTP.awaitEmail(found -> recipient(found).equals("owner@soukly.test")
+                && TestSmtpServer.part(found, "text/plain").contains("Sami Ben Ali"));
+        SMTP.awaitEmail(found -> recipient(found).equals("other-owner@soukly.test")
+                && TestSmtpServer.part(found, "text/plain").contains("Sami Ben Ali"));
         assertThat(email.getSubject()).isEqualTo("Nouveau message du formulaire de contact Soukly");
         Address[] replyTo = email.getReplyTo();
         assertThat(replyTo).hasSize(1);
@@ -76,6 +75,14 @@ class ContactTests extends IntegrationTest {
 
         clock.advance(java.time.Duration.ofMinutes(61));
         contact("Sami", "sami@example.tn", "QUESTION", MESSAGE, null).andExpect(status().isNoContent());
+    }
+
+    private static String recipient(MimeMessage email) {
+        try {
+            return email.getAllRecipients()[0].toString();
+        } catch (jakarta.mail.MessagingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private ResultActions contact(String name, String email, String topic, String message, String website)
