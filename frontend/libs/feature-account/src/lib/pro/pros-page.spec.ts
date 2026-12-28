@@ -30,12 +30,17 @@ function adminPro(overrides: Partial<AdminPro> = {}): AdminPro {
     decidedAt: null,
     refuseReason: null,
     createdAt: '2026-03-14T10:00:00Z',
+    approval: 'APPROVED',
+    approvalRequestedAt: '2026-03-14T10:00:00Z',
+    approvalDecidedAt: '2026-03-15T10:00:00Z',
+    declineReason: null,
     ...overrides,
   };
 }
 
 describe('ProsPage', () => {
-  async function setup() {
+  /** Opens the page on the badge requests, or on the default new pro profiles. */
+  async function setup(filter: 'REQUESTED' | null = 'REQUESTED') {
     TestBed.configureTestingModule({
       imports: [accountI18nTesting('fr')],
       providers: [
@@ -46,13 +51,56 @@ describe('ProsPage', () => {
     TestBed.inject(LocaleService).use('fr');
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/fr/account/pros');
+    await harness.navigateByUrl(`/fr/account/pros${filter ? `?filter=${filter}` : ''}`);
     http.expectOne('/api/locations/governorates').flush(TEST_GOVERNORATES);
-    http.expectOne('/api/users/admin/pros?status=REQUESTED').flush({ items: [adminPro()] });
+    if (filter) {
+      http.expectOne('/api/users/admin/pros?status=REQUESTED').flush({ items: [adminPro()] });
+    } else {
+      http.expectOne('/api/users/admin/pros?approval=PENDING').flush({
+        items: [adminPro({ approval: 'PENDING', badgeStatus: 'NONE', badgeRequestedAt: null })],
+      });
+    }
     await settle();
     harness.detectChanges();
     return { harness, http, element: harness.routeNativeElement as HTMLElement };
   }
+
+  it('opens on the new pro profiles, and approving one opens its shop', async () => {
+    const { harness, http, element } = await setup(null);
+
+    expect(element.querySelector('[data-testid="pros-approval"]')?.textContent).toContain(
+      'À valider',
+    );
+    expect(element.querySelector('[data-testid="pros-list"]')?.textContent).toContain('1234567/A');
+    element.querySelector<HTMLButtonElement>('[data-testid="pros-profile-approve"]')!.click();
+    http
+      .expectOne('/api/users/admin/pros/11111111-2222-4333-8444-555555555555/profile/approve')
+      .flush(adminPro({ badgeStatus: 'NONE' }));
+    await settle();
+    harness.detectChanges();
+
+    expect(element.querySelector('[data-testid="pros-empty"]')).not.toBeNull();
+  });
+
+  it('declines a new pro profile with a reason', async () => {
+    const { harness, http, element } = await setup(null);
+
+    element.querySelector<HTMLButtonElement>('[data-testid="pros-profile-decline"]')!.click();
+    harness.detectChanges();
+    const reason = element.querySelector<HTMLTextAreaElement>('[data-testid="pros-reason"]')!;
+    reason.value = 'Entreprise introuvable';
+    reason.dispatchEvent(new Event('input'));
+    element.querySelector<HTMLFormElement>('[data-testid="pros-reason-form"]')!.requestSubmit();
+    const request = http.expectOne(
+      '/api/users/admin/pros/11111111-2222-4333-8444-555555555555/profile/decline',
+    );
+    expect(request.request.body).toEqual({ reason: 'Entreprise introuvable' });
+    request.flush(adminPro({ approval: 'DECLINED', declineReason: 'Entreprise introuvable' }));
+    await settle();
+    harness.detectChanges();
+
+    expect(element.querySelector('[data-testid="pros-empty"]')).not.toBeNull();
+  });
 
   it('lists the badge requests with what the owner needs to check them', async () => {
     const { element } = await setup();

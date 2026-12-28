@@ -12,8 +12,9 @@ import com.soukly.user.outbox.Outbox;
 
 /**
  * Writes {@code user.pro-updated} (docs/events/user-events.md) in the transaction of every change listing-service
- * shows: business name, address, type, logo, badge, closing. Only what the shop page shows publicly, never the
- * registration number.
+ * shows: business name, address, type, logo, badge, approval, closing. Only what the shop page shows publicly, never
+ * the registration number. A profile the owners have not approved is sent as closed ({@code active: false}), so
+ * listing-service shows nothing of it.
  */
 @Component
 class ProEvents {
@@ -26,7 +27,7 @@ class ProEvents {
 
     void updated(ProProfile pro, Instant now) {
         outbox.write(new UserEventEnvelope<>(UUID.randomUUID(), UserEvents.PRO_UPDATED, UserEvents.SCHEMA_VERSION, now,
-                pro.userId(), new UserProUpdatedData(pro.active(), pro.slug(), pro.businessName(),
+                pro.userId(), new UserProUpdatedData(pro.open(), pro.slug(), pro.businessName(),
                         pro.businessType().name(), pro.verified(), pro.logoKey())));
     }
 }

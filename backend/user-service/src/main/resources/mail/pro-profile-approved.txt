@@ -1,0 +1,11 @@
+[(#{common.greeting(${displayName})})]
+
+[(#{pro-profile-approved.intro})] [(${businessName})].
+
+[(#{pro-profile-approved.where})]
+
+[(#{pro-profile-approved.button})]: [(${shopUrl})]
+
+[(#{pro-profile-approved.thanks})]
+
+[(#{common.signature})]

@@ -114,4 +114,37 @@ public sealed interface AccountMail {
             return "ProBadgeWithdrawn[userId=" + userId + "]";
         }
     }
+
+    /** The owners approved a new pro profile: the shop page at {@code slug} is open. */
+    record ProProfileApproved(UUID userId, String to, String displayName, Language language, String businessName,
+            String slug) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProProfileApproved[userId=" + userId + "]";
+        }
+    }
+
+    /** The owners declined a pro profile, with {@code reason}; the pro may fix it and send it again. */
+    record ProProfileDeclined(UUID userId, String to, String displayName, Language language, String businessName,
+            String reason) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProProfileDeclined[userId=" + userId + "]";
+        }
+    }
+
+    /**
+     * To an owner of Soukly ({@code userId} is the owner's account): a pro asked for a review, {@code kind}
+     * {@code profile} (a new or corrected pro profile) or {@code badge} (the "Verified pro" badge).
+     */
+    record ProRequestReceived(UUID userId, String to, String displayName, Language language, String kind,
+            String businessName) implements AccountMail {
+
+        @Override
+        public String toString() {
+            return "ProRequestReceived[userId=" + userId + ", kind=" + kind + "]";
+        }
+    }
 }

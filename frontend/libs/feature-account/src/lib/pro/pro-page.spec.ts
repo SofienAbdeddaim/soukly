@@ -28,6 +28,9 @@ export function ownPro(overrides: Partial<OwnPro> = {}): OwnPro {
     refuseReason: null,
     slugChangeAllowedFrom: null,
     checks: { registrationNumber: true, publishedListing: true, phoneVerified: null },
+    approval: 'APPROVED',
+    approvalRequestedAt: '2026-12-20T10:00:00Z',
+    declineReason: null,
     ...overrides,
   };
 }
@@ -129,6 +132,35 @@ describe('ProPage', () => {
     ).toBe(true);
   });
 
+  it('sends a request without invite, and waits for the owners', async () => {
+    const { harness, element } = await setup(
+      ownPro({
+        approval: 'PENDING',
+        checks: { registrationNumber: true, publishedListing: false, phoneVerified: null },
+      }),
+    );
+    harness.detectChanges();
+
+    expect(element.querySelector('[data-testid="pro-pending"]')?.textContent).toContain(
+      'Demande en cours de vérification',
+    );
+    expect(element.querySelector('[data-testid="pro-shop-link"]')).toBeNull();
+    expect(element.querySelector('[data-testid="pro-imports-link"]')).toBeNull();
+    expect(element.querySelector('[data-testid="badge-card"]')).toBeNull();
+  });
+
+  it('shows why the owners declined the profile, in Arabic too', async () => {
+    const { element } = await setup(
+      ownPro({ approval: 'DECLINED', declineReason: 'Entreprise introuvable' }),
+      'ar',
+    );
+
+    const declined = element.querySelector('[data-testid="pro-declined"]')?.textContent ?? '';
+    expect(declined).toContain('تمّ رفض الطلب');
+    expect(declined).toContain('Entreprise introuvable');
+    expect(element.querySelector('[data-testid="pro-shop-link"]')).toBeNull();
+  });
+
   it('shows the errors of the API under the fields', async () => {
     const { harness, http, element } = await setup(ownPro());
 
@@ -191,7 +223,7 @@ describe('ProPage', () => {
 
     expect(element.querySelector('[data-testid="pro-shop-link"]')).toBeNull();
     expect(element.querySelector('[data-testid="pro-save"]')?.textContent).toContain(
-      'Ouvrir ma boutique',
+      'Envoyer ma demande',
     );
   });
 });

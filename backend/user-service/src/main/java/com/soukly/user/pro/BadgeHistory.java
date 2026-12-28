@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 class BadgeHistory {
 
     enum Action {
-        REQUESTED, APPROVED, REFUSED, WITHDRAWN, RESET
+        REQUESTED, APPROVED, REFUSED, WITHDRAWN, RESET, PROFILE_REQUESTED, PROFILE_APPROVED, PROFILE_DECLINED
     }
 
     private final JdbcClient jdbc;

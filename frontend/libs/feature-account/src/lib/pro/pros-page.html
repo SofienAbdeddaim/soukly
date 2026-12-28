@@ -81,7 +81,11 @@
             {{ 'account.pro.types.' + pro.businessType | transloco }} · {{ pro.governorate }}
           </p>
         </div>
-        @if (pro.badgeStatus === 'VERIFIED') {
+        @if (pro.approval !== 'APPROVED') {
+        <span class="pros__status" data-testid="pros-approval"
+          >{{ 'account.pros.approval.' + pro.approval | transloco }}</span
+        >
+        } @else if (pro.badgeStatus === 'VERIFIED') {
         <ui-pro-badge>{{ 'account.pro.badge.verified-chip' | transloco }}</ui-pro-badge>
         } @else {
         <span class="pros__status">{{ 'account.pros.status.' + pro.badgeStatus | transloco }}</span>
@@ -106,17 +110,18 @@
           <dt>{{ 'account.pros.requested' | transloco }}</dt>
           <dd>{{ pro.requested }}</dd>
         </div>
-        } @if (pro.refuseReason) {
+        } @if (pro.approval === 'DECLINED' ? pro.declineReason : pro.refuseReason; as reason) {
         <div>
           <dt>{{ 'account.pros.reason' | transloco }}</dt>
-          <dd>{{ pro.refuseReason }}</dd>
+          <dd>{{ reason }}</dd>
         </div>
         }
       </dl>
 
       <p class="pros__links">
+        @if (pro.approval === 'APPROVED') {
         <a [routerLink]="'/pro/' + pro.slug | localePath">{{ 'account.pros.shop' | transloco }}</a>
-        @if (pro.websiteUrl) {
+        } @if (pro.websiteUrl) {
         <a [href]="pro.websiteUrl" target="_blank" rel="noopener noreferrer"
           >{{ 'account.pros.website' | transloco }}</a
         >
@@ -147,15 +152,37 @@
             [loading]="busy() === pro.userId"
             data-testid="pros-reason-send"
           >
-            {{ (reasoning()?.kind === 'refuse' ? 'account.pros.refuse' : 'account.pros.withdraw') |
-            transloco }}
+            {{ reasonActions[reasoning()?.kind ?? 'refuse'].label | transloco }}
           </button>
           <button ui-button variant="ghost" type="button" (click)="reasoning.set(null)">
             {{ 'account.pro.close.cancel' | transloco }}
           </button>
         </div>
       </form>
-      } @else { @if (pro.badgeStatus === 'REQUESTED') {
+      } @else { @if (pro.approval === 'PENDING') {
+      <div class="pro__actions">
+        <button
+          ui-button
+          type="button"
+          [loading]="busy() === pro.userId"
+          (click)="approveProfile(pro)"
+          data-testid="pros-profile-approve"
+        >
+          {{ 'account.pros.profile-approve' | transloco }}
+        </button>
+        <button
+          ui-button
+          variant="secondary"
+          type="button"
+          (click)="startReason(pro, 'decline')"
+          data-testid="pros-profile-decline"
+        >
+          {{ 'account.pros.decline' | transloco }}
+        </button>
+      </div>
+      } @else if (pro.approval === 'DECLINED') {
+      <!-- Waits for the pro to fix the profile and send it again -->
+      } @else if (pro.badgeStatus === 'REQUESTED') {
       <div class="pro__actions">
         <button
           ui-button

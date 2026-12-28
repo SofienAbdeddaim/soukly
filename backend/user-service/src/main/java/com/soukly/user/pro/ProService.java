@@ -42,12 +42,13 @@ public class ProService {
     private final ProEvents events;
     private final ListingCounts listings;
     private final PhoneVerification phones;
+    private final OwnerAlerts alerts;
     private final ProProperties properties;
     private final Clock clock;
 
     ProService(ProProfileRepository pros, UserAccountRepository users, ProValidator validator, ProInvites invites,
             BadgeHistory history, ProEvents events, ListingCounts listings, PhoneVerification phones,
-            ProProperties properties, Clock clock) {
+            OwnerAlerts alerts, ProProperties properties, Clock clock) {
         this.pros = pros;
         this.users = users;
         this.validator = validator;
@@ -56,6 +57,7 @@ public class ProService {
         this.events = events;
         this.listings = listings;
         this.phones = phones;
+        this.alerts = alerts;
         this.properties = properties;
         this.clock = clock;
     }
@@ -82,19 +84,33 @@ public class ProService {
         ProDetails details = validator.details(userId, body);
         Instant now = clock.instant();
         ProProfile pro = pros.findById(userId).orElse(null);
-        if (body.inviteCode() != null && !body.inviteCode().isBlank()
-                && !invites.use(body.inviteCode().strip(), userId, now)) {
+        boolean invited = body.inviteCode() != null && !body.inviteCode().isBlank();
+        if (invited && !invites.use(body.inviteCode().strip(), userId, now)) {
             throw new InvalidRequestException(List.of(new FieldError("inviteCode", "inviteCode.invalid")));
         }
+        boolean review = false;
         if (pro == null) {
             String requested = ProValidator.text(body.slug());
             String slug = requested == null ? freeSlug(Slugs.of(details.businessName())) : checkedSlug(requested);
-            pro = pros.save(ProProfile.create(userId, slug, details, now));
-            log.info("User {} became a pro", userId);
+            pro = pros.save(ProProfile.create(userId, slug, details, invited, now));
+            history.record(userId, invited ? BadgeHistory.Action.PROFILE_APPROVED
+                    : BadgeHistory.Action.PROFILE_REQUESTED, invited ? "invite" : null, userId, now);
+            review = !invited;
+            log.info(invited ? "User {} became a pro through an invite link" : "User {} asked to become a pro",
+                    userId);
         } else {
             if (!pro.active()) {
                 pro.reopen(now);
                 log.info("User {} reopened their shop", userId);
+            }
+            if (pro.approval() != ProfileApproval.APPROVED && invited) {
+                pro.approveProfile(null, now);
+                history.record(userId, BadgeHistory.Action.PROFILE_APPROVED, "invite", userId, now);
+            } else if (pro.approval() == ProfileApproval.DECLINED) {
+                pro.resubmit(now);
+                history.record(userId, BadgeHistory.Action.PROFILE_REQUESTED, null, userId, now);
+                review = true;
+                log.info("User {} sent their pro profile again", userId);
             }
             if (pro.update(details, now)) {
                 history.record(userId, BadgeHistory.Action.RESET, "details-changed", userId, now);
@@ -116,6 +132,9 @@ public class ProService {
             throw new InvalidRequestException(List.of(new FieldError("slug", "slug.taken")));
         }
         events.updated(pro, now);
+        if (review) {
+            alerts.requested(OwnerAlerts.PROFILE, pro);
+        }
         return own(account, pro, listings.published(userId));
     }
 
@@ -136,6 +155,9 @@ public class ProService {
                 // allowed
             }
         }
+        if (!pro.open()) {
+            throw new ProException.BadgeNotAllowed("profile-not-approved");
+        }
         if (pro.registrationNumber() == null) {
             throw new ProException.BadgeNotAllowed("registration-number-required");
         }
@@ -153,6 +175,7 @@ public class ProService {
         pro.requestBadge(now);
         history.record(userId, BadgeHistory.Action.REQUESTED, null, userId, now);
         log.info("User {} asked for the Verified pro badge", userId);
+        alerts.requested(OwnerAlerts.BADGE, pro);
         return own(account, pro, published);
     }
 
@@ -184,7 +207,11 @@ public class ProService {
         }
         ProProfile pro = pros.findBySlug(slug).orElseThrow(ProException.NotFound::new);
         UserAccount account = users.findById(pro.userId()).orElseThrow(ProException.Gone::new);
-        if (!pro.active() || account.status() != AccountStatus.ACTIVE) {
+        if (pro.active() && pro.approval() != ProfileApproval.APPROVED) {
+            // Never public yet
+            throw new ProException.NotFound();
+        }
+        if (!pro.open() || account.status() != AccountStatus.ACTIVE) {
             throw new ProException.Gone();
         }
         return ProResponses.Public.of(pro, account.createdAt(), properties);
@@ -196,7 +223,7 @@ public class ProService {
      */
     @Transactional(readOnly = true)
     public Optional<String> shopLogoUrl(UUID userId) {
-        return pros.findById(userId).filter(ProProfile::active).map(ProProfile::logoKey).map(properties::logoUrl);
+        return pros.findById(userId).filter(ProProfile::open).map(ProProfile::logoKey).map(properties::logoUrl);
     }
 
     /** Expiry of a valid invite link. */
@@ -213,7 +240,8 @@ public class ProService {
         return new ProResponses.Own(pro.slug(), pro.businessName(), pro.businessType(), pro.governorateCode(),
                 pro.delegationCode(), pro.logoKey(), properties.logoUrl(pro.logoKey()), pro.description(),
                 pro.openingHours(), pro.websiteUrl(), pro.facebookUrl(), pro.registrationNumber(), pro.badgeStatus(),
-                pro.badgeRequestedAt(), pro.refuseReason(), slugChangeAllowedFrom(pro), checks);
+                pro.badgeRequestedAt(), pro.refuseReason(), slugChangeAllowedFrom(pro), checks, pro.approval(),
+                pro.approvalRequestedAt(), pro.declineReason());
     }
 
     /** {@code null} when the address may change now. */
