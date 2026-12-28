@@ -13,3 +13,5 @@ export * from './lib/search-api';
 export * from './lib/visitor-id';
 export * from './lib/testing';
 export * from './lib/traffic-pings';
+export * from './lib/tracking/consent';
+export * from './lib/tracking/meta-pixel';

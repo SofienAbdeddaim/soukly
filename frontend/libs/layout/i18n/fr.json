@@ -26,7 +26,8 @@
     "privacy": "Confidentialité",
     "posting-rules": "Règles de publication",
     "notice": "Mentions légales",
-    "data-deletion": "Supprimer mes données"
+    "data-deletion": "Supprimer mes données",
+    "cookies": "Paramètres des cookies"
   },
   "errors": {
     "not-found": {
@@ -72,5 +73,23 @@
   },
   "messages": {
     "unread": "{{ count }} conversation(s) non lue(s)"
+  },
+  "consent": {
+    "title": "Vos choix de cookies",
+    "text": "Soukly utilise des cookies pour mesurer ses publicités Facebook et Instagram. Le site fonctionne de la même façon si vous refusez.",
+    "learn-more": "En savoir plus",
+    "refuse": "Refuser",
+    "accept": "Accepter",
+    "choose": "Choisir",
+    "sheet": {
+      "title": "Vos choix de cookies",
+      "necessary": "Nécessaires",
+      "necessary-text": "Connexion, langue, gouvernorat mémorisé. Le site en a besoin pour fonctionner.",
+      "always-on": "Toujours actifs",
+      "marketing": "Mesure des publicités (Meta Pixel)",
+      "marketing-text": "Indique à Meta quelles visites viennent de nos publicités Facebook et Instagram. Aucun nom, email, téléphone ni message n'est envoyé.",
+      "refuse-all": "Tout refuser",
+      "save": "Enregistrer"
+    }
   }
 }

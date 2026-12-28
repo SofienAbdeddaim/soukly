@@ -1,7 +1,7 @@
 ---
 title: Politique de confidentialité
-version: 2026-12-24
-effectiveDate: 2026-12-24
+version: 2026-12-27
+effectiveDate: 2026-12-27
 draft: true
 ---
 
@@ -47,9 +47,11 @@ Vous pouvez modifier les informations de votre compte depuis « Mon profil » et
 
 ## Cookies et stockage local {#cookies}
 
-Soukly n'utilise qu'un cookie technique, nécessaire pour rester connecté. Le navigateur garde aussi en mémoire votre langue, votre gouvernorat et le brouillon de votre annonce.
+Sur le site, Soukly utilise un cookie technique, nécessaire pour rester connecté, et un cookie qui garde votre choix de cookies pendant 6 mois. Le navigateur garde aussi en mémoire votre langue, votre gouvernorat et le brouillon de votre annonce.
 
-Pour compter ses visites, Soukly garde un identifiant de visiteur aléatoire dans votre navigateur ou dans l'application (le même compte les vues d'une annonce). Tant qu'une page est ouverte, il transmet à nos serveurs cet identifiant, le fait que vous utilisiez le site ou l'application, un téléphone ou un ordinateur, et si vous êtes arrivé depuis Facebook, Instagram, Google, un autre site ou directement. Nous ne gardons qu'une empreinte irréversible de l'identifiant, jamais liée à votre compte, à votre nom ni à votre position, et l'effaçons après 400 jours. Aucun outil tiers de mesure d'audience ni de publicité n'est utilisé.
+Pour compter ses visites, Soukly garde un identifiant de visiteur aléatoire dans votre navigateur ou dans l'application (le même compte les vues d'une annonce). Tant qu'une page est ouverte, il transmet à nos serveurs cet identifiant, le fait que vous utilisiez le site ou l'application, un téléphone ou un ordinateur, et si vous êtes arrivé depuis Facebook, Instagram, Google, un autre site ou directement. Nous ne gardons qu'une empreinte irréversible de l'identifiant, jamais liée à votre compte, à votre nom ni à votre position, et l'effaçons après 400 jours. Aucun autre outil de mesure d'audience n'est utilisé.
+
+**Mesure des publicités (Meta Pixel), seulement si vous l'acceptez.** Pour savoir quelles visites viennent de ses publicités Facebook et Instagram, le site peut charger le Meta Pixel de Meta Platforms Ireland Ltd. Il n'est chargé qu'après votre clic sur « Accepter » dans le bandeau des cookies, ou si vous activez « Mesure des publicités » dans « Paramètres des cookies » en bas de chaque page. Il dépose alors les cookies `_fbp` et `_fbc` et transmet à Meta les pages vues et ces actions : voir une annonce (son identifiant, sa catégorie et son prix), faire une recherche (sa catégorie, et son texte seulement s'il ne contient aucun chiffre), créer un compte, publier une annonce, afficher un numéro ou écrire à un vendeur. Aucun nom, email, numéro de téléphone ni contenu de message n'est envoyé. Meta traite ces données selon sa propre politique, y compris hors de Tunisie. Vous pouvez retirer votre accord à tout moment dans « Paramètres des cookies » : le Pixel s'arrête et ses cookies sont effacés. Votre choix est gardé 6 mois, puis vous est redemandé. L'application mobile n'utilise pas le Meta Pixel.
 
 ## Contact {#contact}
 

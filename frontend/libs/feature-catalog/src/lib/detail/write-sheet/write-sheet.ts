@@ -8,6 +8,7 @@ import {
   SendError,
   sendErrorOf,
 } from '@soukly/messaging-data';
+import { MetaPixel } from '@soukly/listing-data';
 
 /** The quick questions of the sheet, in their order (keys under `catalog.write.quick`). */
 export const QUICK_QUESTIONS = ['available', 'negotiable', 'meet'] as const;
@@ -41,6 +42,7 @@ export class WriteSheet {
   protected readonly dialogRef = inject<DialogRef<string, WriteSheet>>(DialogRef);
   private readonly api = inject(ConversationsApi);
   private readonly transloco = inject(TranslocoService);
+  private readonly pixel = inject(MetaPixel);
 
   /** The name inside first-strong isolates: a Latin name keeps its dot in an Arabic sentence. */
   protected readonly isolatedName = `\u2068${this.data.sellerName}\u2069`;
@@ -72,6 +74,7 @@ export class WriteSheet {
     this.error.set(null);
     try {
       const started = await this.api.start(this.data.listingId, this.body().trim());
+      this.pixel.track('Contact', { content_ids: [this.data.listingId] });
       this.dialogRef.close(started.conversation.id);
     } catch (error) {
       this.error.set(sendErrorOf(error));

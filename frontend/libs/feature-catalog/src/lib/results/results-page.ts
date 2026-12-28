@@ -16,7 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideSearchX, LucideSlidersHorizontal, UiAlert, UiButton } from '@soukly/ui';
 import { formatNumber, LocaleService } from '@soukly/i18n';
-import { labelOf, SEARCH_SORTS, SearchSort } from '@soukly/listing-data';
+import { labelOf, MetaPixel, SEARCH_SORTS, SearchSort, searchParams } from '@soukly/listing-data';
 import { combineLatest, map } from 'rxjs';
 import { FiltersDialog, FiltersDialogData } from '../filters/filters-dialog';
 import { FiltersForm } from '../filters/filters-form';
@@ -90,6 +90,7 @@ export class ResultsPage {
   private readonly memory = inject(GovernorateMemory);
   private readonly snapshots = inject(SearchSnapshots);
   private readonly pageMeta = inject(PageMeta);
+  private readonly pixel = inject(MetaPixel);
   protected readonly locale = inject(LocaleService);
   protected readonly referentials = inject(CatalogReferentials);
   protected readonly store = inject(SearchStore);
@@ -215,6 +216,7 @@ export class ResultsPage {
         }
         if (first || !sameCriteria(criteria, this.store.criteria())) {
           this.store.search(criteria);
+          this.pixel.track('Search', searchParams(criteria.q, criteria.category));
         }
       });
     });

@@ -5,7 +5,9 @@ import {
   isContactLimit,
   Listing,
   ListingPageApi,
+  listingParams,
   ListingReading,
+  MetaPixel,
   PublicListing,
 } from '@soukly/listing-data';
 
@@ -27,6 +29,7 @@ export type ContactState =
 export class ListingPageStore {
   private readonly api = inject(ListingPageApi);
   private readonly auth = inject(AuthService);
+  private readonly pixel = inject(MetaPixel);
   private readonly reading = signal<ListingReading | null>(null);
   private requested: string | null = null;
   private generation = 0;
@@ -65,6 +68,7 @@ export class ListingPageStore {
       if (reading.kind === 'public') {
         // Counted once a day per visitor by the API; the owner never counts, so is never sent.
         void this.api.view(id);
+        this.pixel.track('ViewContent', listingParams(reading.listing));
       }
       this.status.set(
         reading.kind === 'gone' ? 'gone' : reading.kind === 'not-found' ? 'not-found' : 'ready',
@@ -101,6 +105,7 @@ export class ListingPageStore {
     try {
       const phone = await this.api.contact(listing.id);
       this.contact.set({ kind: 'shown', phone });
+      this.pixel.track('Contact', { content_category: listing.categoryCode });
       return true;
     } catch (error) {
       if (isContactLimit(error)) {

@@ -9,6 +9,8 @@
 # Link previews and search engines: /srv/runtime/share holds the page of a listing (the shell's
 # index.html whose <title> becomes the template share/meta.html), the sitemap template and a
 # robots.txt that points to the sitemap of PUBLIC_BASE_URL.
+# The runtime configuration of the shell (/srv/runtime/runtime-config.json) holds META_PIXEL_ID, the
+# Meta Pixel of this environment (TRK-01); empty: no Pixel and no cookie banner.
 set -eu
 
 if [ -z "${PUBLIC_BASE_URL:-}" ]; then
@@ -45,6 +47,18 @@ manifest=/srv/runtime/federation.manifest.json
 } > "${manifest}"
 
 echo "soukly-frontend: federation manifest written for ${base_url}"
+
+pixel_id="${META_PIXEL_ID:-}"
+if [ -n "${pixel_id}" ] && ! printf '%s' "${pixel_id}" | grep -Eq '^[0-9]{5,20}$'; then
+  echo "soukly-frontend: META_PIXEL_ID must be the numeric id of a Meta Pixel (got '${pixel_id}')." >&2
+  exit 1
+fi
+printf '{\n  "metaPixelId": "%s"\n}\n' "${pixel_id}" > /srv/runtime/runtime-config.json
+if [ -n "${pixel_id}" ]; then
+  echo "soukly-frontend: Meta Pixel ${pixel_id}, loaded only after the visitor's consent"
+else
+  echo "soukly-frontend: no Meta Pixel (META_PIXEL_ID is empty)"
+fi
 
 host="${base_url#*://}"
 host="${host%%/*}"

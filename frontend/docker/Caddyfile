@@ -4,6 +4,8 @@
 #   /                         shell (/srv/shell), index.html for every application route
 #   /remotes/<mfe>/           remotes (/srv/remotes/<mfe>), never index.html: 404 if absent
 #   /federation.manifest.json written at startup by entrypoint.sh (/srv/runtime)
+#   /runtime-config.json      Meta Pixel id of the environment (TRK-01), written at startup by
+#                             entrypoint.sh (/srv/runtime)
 #   /sw.js, /manifest.webmanifest, /offline.html, /icons/   installable web app (MOB-01), in /srv/shell
 #   /<lang>/legal/<slug>      legal pages (LEG-01), static HTML written at startup by entrypoint.sh
 #                             (/srv/runtime/legal/<lang>/legal/<slug>.html); an unknown slug falls
@@ -43,7 +45,8 @@
 	@manifest path /manifest.webmanifest
 	header @manifest Content-Type "application/manifest+json"
 
-	handle /federation.manifest.json {
+	@runtime path /federation.manifest.json /runtime-config.json
+	handle @runtime {
 		root * /srv/runtime
 		file_server
 	}

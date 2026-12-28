@@ -32,6 +32,7 @@ import {
 } from '@soukly/ui';
 import { problemCode, problemFieldErrors } from '@soukly/auth';
 import { LocalePathPipe, LocaleService } from '@soukly/i18n';
+import { MetaPixel } from '@soukly/listing-data';
 import { AccountApi } from '../shared/account-api';
 import { RegistrationDrafts } from '../shared/registration-draft';
 import {
@@ -84,6 +85,7 @@ export class RegisterPage {
   private readonly drafts = inject(RegistrationDrafts);
   private readonly router = inject(Router);
   private readonly locale = inject(LocaleService);
+  private readonly pixel = inject(MetaPixel);
   private readonly injector = inject(Injector);
   private readonly generalAlert = viewChild(UiAlert);
 
@@ -154,6 +156,7 @@ export class RegisterPage {
         } catch (error) {
           return this.apiErrors(error);
         }
+        this.pixel.track('CompleteRegistration');
         this.drafts.save({
           displayName: value.displayName,
           email: value.email.trim(),
