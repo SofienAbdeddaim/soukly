@@ -61,7 +61,7 @@ test.describe('mobile app (MOB-02)', () => {
     await fakeBackEnd(page);
     await page.goto('/fr');
 
-    const terms = page.getByRole('contentinfo').getByRole('link').first();
+    const terms = page.getByRole('contentinfo').getByRole('link', { name: 'Conditions' });
     await expect(terms).toHaveAttribute('href', '/fr/legal/terms');
   });
 });
