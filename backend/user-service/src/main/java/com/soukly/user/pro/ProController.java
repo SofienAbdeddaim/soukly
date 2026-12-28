@@ -68,8 +68,20 @@ class ProController {
     }
 
     @GetMapping("/users/admin/pros")
-    ResponseEntity<ProResponses.AdminList> list(@RequestParam(required = false) String status) {
-        return noStore(admin.list(status));
+    ResponseEntity<ProResponses.AdminList> list(@RequestParam(required = false) String status,
+            @RequestParam(required = false) String approval) {
+        return noStore(admin.list(status, approval));
+    }
+
+    @PostMapping("/users/admin/pros/{id}/profile/approve")
+    ResponseEntity<ProResponses.Admin> approveProfile(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        return noStore(admin.approveProfile(userId(jwt), id));
+    }
+
+    @PostMapping("/users/admin/pros/{id}/profile/decline")
+    ResponseEntity<ProResponses.Admin> declineProfile(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+            @RequestBody ProRequests.Decision body) {
+        return noStore(admin.declineProfile(userId(jwt), id, body));
     }
 
     @PostMapping("/users/admin/pros/{id}/approve")

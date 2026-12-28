@@ -67,7 +67,7 @@ and `UserEventEnvelope` (module `common`).
 | -------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user.deleted` | the member deleted their account (`DELETE /users/me`) | `listing-service`: deletes every listing of the account with the rules of ANN-05 (drafts erased, other listings `DELETED` with `listing.deleted`); `social-publisher` (SOC-01): deletes the social network connections of the account and revokes the Facebook permissions at best effort; `messaging-service` (CHAT-05): closes the conversations of the account, erased 30 days later |
 
-| `user.pro-updated` | the pro profile of the account changed (PRO-01): created, edited, badge approved or withdrawn, shop closed | `listing-service`: keeps the public face of the shop (`seller_pros`) for the cards, the listing pages, the shop filter of the search and the 300 drafts of a pro |
+| `user.pro-updated` | the pro profile of the account changed (PRO-01): created, edited, approved by the owners, badge approved or withdrawn, shop closed | `listing-service`: keeps the public face of the shop (`seller_pros`) for the cards, the listing pages, the shop filter of the search and the 300 drafts of a pro |
 
 ### `user.deleted`
 
@@ -90,7 +90,7 @@ erased for good 30 days later (`ACCOUNT_PURGE_AFTER`), its listings by the purge
 
 | Member         | Type           | Meaning                                                                                              |
 | -------------- | -------------- | ---------------------------------------------------------------------------------------------------- |
-| `active`       | boolean        | `false` once the pro went back to a private account: the listings show the display name again        |
+| `active`       | boolean        | `false` once the pro went back to a private account, and while the owners have not approved the profile: the listings show the display name |
 | `slug`         | string         | address of the shop page, `/{lang}/pro/{slug}`                                                        |
 | `businessName` | string         | 2 to 60 characters                                                                                    |
 | `businessType` | string         | `CAR_DEALER`, `REAL_ESTATE_AGENCY`, `SHOP`, `SERVICE` or `OTHER`                                      |
@@ -118,3 +118,4 @@ new `schemaVersion` of that type. Every change is documented here, in the same p
 | AUTH-05 | topics, envelope and the type `user.deleted` (`schemaVersion` 1) |
 | CHAT-05 | no change of the events: `messaging-service` (group `messaging-service`) consumes `user.deleted` |
 | PRO-01  | the type `user.pro-updated` (`schemaVersion` 1), consumed by `listing-service` |
+| PRO-01 approval | no new member: `active` is also `false` while the owners have not approved a new pro profile |

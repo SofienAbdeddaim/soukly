@@ -59,13 +59,23 @@ class ProAdminService {
     }
 
     /**
-     * @param status {@code REQUESTED} (oldest first), {@code VERIFIED}, {@code REFUSED}, {@code NONE}, or {@code null}
-     *               for every open shop (last changed first)
+     * @param status   badge of the approved profiles: {@code REQUESTED} (oldest first), {@code VERIFIED},
+     *                 {@code REFUSED}, {@code NONE}; or {@code null} for every profile not closed (last changed first)
+     * @param approval {@code PENDING} (oldest request first, the review queue), {@code APPROVED} or {@code DECLINED};
+     *                 wins over {@code status}
      */
     @Transactional(readOnly = true)
-    ProResponses.AdminList list(String status) {
+    ProResponses.AdminList list(String status, String approval) {
         List<ProProfile> found;
-        if (status == null || status.isBlank()) {
+        if (approval != null && !approval.isBlank()) {
+            ProfileApproval wanted;
+            try {
+                wanted = ProfileApproval.valueOf(approval);
+            } catch (IllegalArgumentException e) {
+                throw new InvalidRequestException(List.of(new FieldError("approval", "approval.invalid")));
+            }
+            found = pros.findByApprovalAndClosedAtIsNullOrderByApprovalRequestedAtAsc(wanted, Limit.of(MAX_ITEMS));
+        } else if (status == null || status.isBlank()) {
             found = pros.findByClosedAtIsNullOrderByUpdatedAtDesc(Limit.of(MAX_ITEMS));
         } else {
             BadgeStatus badge;
@@ -74,7 +84,8 @@ class ProAdminService {
             } catch (IllegalArgumentException e) {
                 throw new InvalidRequestException(List.of(new FieldError("status", "status.invalid")));
             }
-            found = pros.findByBadgeStatusAndClosedAtIsNullOrderByBadgeRequestedAtAsc(badge, Limit.of(MAX_ITEMS));
+            found = pros.findByBadgeStatusAndApprovalAndClosedAtIsNullOrderByBadgeRequestedAtAsc(badge,
+                    ProfileApproval.APPROVED, Limit.of(MAX_ITEMS));
         }
         Map<UUID, UserAccount> accounts = users.findAllById(found.stream().map(ProProfile::userId).toList()).stream()
                 .collect(Collectors.toMap(UserAccount::id, Function.identity()));
@@ -83,6 +94,42 @@ class ProAdminService {
                         && accounts.get(pro.userId()).status() == AccountStatus.ACTIVE)
                 .map(pro -> admin(pro, accounts.get(pro.userId())))
                 .toList());
+    }
+
+    /** Opens the shop of a pending pro profile, and tells the pro. */
+    @Transactional
+    ProResponses.Admin approveProfile(UUID ownerId, UUID userId) {
+        Decided decided = load(userId);
+        if (decided.pro().approval() != ProfileApproval.PENDING) {
+            throw new ProException.DecisionNotAllowed("profile-not-pending");
+        }
+        Instant now = clock.instant();
+        decided.pro().approveProfile(ownerId, now);
+        history.record(userId, BadgeHistory.Action.PROFILE_APPROVED, null, ownerId, now);
+        events.updated(decided.pro(), now);
+        UserAccount account = decided.account();
+        mails.publishEvent(new AccountMail.ProProfileApproved(userId, account.email(), account.displayName(),
+                account.preferredLanguage(), decided.pro().businessName(), decided.pro().slug()));
+        log.info("Owner {} approved the pro profile of user {}", ownerId, userId);
+        return admin(decided.pro(), account);
+    }
+
+    /** Declines a pending pro profile with a reason, emailed to the pro; the shop stays hidden. */
+    @Transactional
+    ProResponses.Admin declineProfile(UUID ownerId, UUID userId, ProRequests.Decision body) {
+        String reason = validator.reason(body);
+        Decided decided = load(userId);
+        if (decided.pro().approval() != ProfileApproval.PENDING) {
+            throw new ProException.DecisionNotAllowed("profile-not-pending");
+        }
+        Instant now = clock.instant();
+        decided.pro().declineProfile(ownerId, reason, now);
+        history.record(userId, BadgeHistory.Action.PROFILE_DECLINED, reason, ownerId, now);
+        UserAccount account = decided.account();
+        mails.publishEvent(new AccountMail.ProProfileDeclined(userId, account.email(), account.displayName(),
+                account.preferredLanguage(), decided.pro().businessName(), reason));
+        log.info("Owner {} declined the pro profile of user {}", ownerId, userId);
+        return admin(decided.pro(), account);
     }
 
     @Transactional
@@ -158,7 +205,8 @@ class ProAdminService {
                 ProResponses.memberSince(account.createdAt()), pro.slug(), pro.businessName(), pro.businessType(),
                 pro.governorateCode(), pro.delegationCode(), properties.logoUrl(pro.logoKey()), pro.websiteUrl(),
                 pro.facebookUrl(), pro.registrationNumber(), pro.badgeStatus(), pro.badgeRequestedAt(),
-                pro.decidedAt(), pro.refuseReason(), pro.createdAt());
+                pro.decidedAt(), pro.refuseReason(), pro.createdAt(), pro.approval(), pro.approvalRequestedAt(),
+                pro.approvalDecidedAt(), pro.declineReason());
     }
 
     private record Decided(ProProfile pro, UserAccount account) {

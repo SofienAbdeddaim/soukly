@@ -66,6 +66,17 @@ public class ProProfile implements Persistable<UUID> {
 
     private Instant closedAt;
 
+    @Enumerated(EnumType.STRING)
+    private ProfileApproval approval;
+
+    private Instant approvalRequestedAt;
+
+    private Instant approvalDecidedAt;
+
+    private UUID approvalDecidedBy;
+
+    private String declineReason;
+
     private Instant createdAt;
 
     private Instant updatedAt;
@@ -76,11 +87,15 @@ public class ProProfile implements Persistable<UUID> {
     protected ProProfile() {
     }
 
-    static ProProfile create(UUID userId, String slug, ProDetails details, Instant now) {
+    /** @param approved made through an invite link of an owner: no review */
+    static ProProfile create(UUID userId, String slug, ProDetails details, boolean approved, Instant now) {
         ProProfile profile = new ProProfile();
         profile.userId = userId;
         profile.slug = slug;
         profile.badgeStatus = BadgeStatus.NONE;
+        profile.approval = approved ? ProfileApproval.APPROVED : ProfileApproval.PENDING;
+        profile.approvalRequestedAt = now;
+        profile.approvalDecidedAt = approved ? now : null;
         profile.createdAt = now;
         profile.apply(details, now);
         return profile;
@@ -112,6 +127,33 @@ public class ProProfile implements Persistable<UUID> {
         decidedAt = null;
         decidedBy = null;
         refuseReason = null;
+        updatedAt = now;
+    }
+
+    /** A declined profile, saved again: back to the owners. */
+    void resubmit(Instant now) {
+        approval = ProfileApproval.PENDING;
+        approvalRequestedAt = now;
+        approvalDecidedAt = null;
+        approvalDecidedBy = null;
+        declineReason = null;
+        updatedAt = now;
+    }
+
+    /** An owner accepted the profile, or an invite link made it: the shop opens. */
+    void approveProfile(UUID ownerId, Instant now) {
+        approval = ProfileApproval.APPROVED;
+        approvalDecidedAt = now;
+        approvalDecidedBy = ownerId;
+        declineReason = null;
+        updatedAt = now;
+    }
+
+    void declineProfile(UUID ownerId, String reason, Instant now) {
+        approval = ProfileApproval.DECLINED;
+        approvalDecidedAt = now;
+        approvalDecidedBy = ownerId;
+        declineReason = reason;
         updatedAt = now;
     }
 
@@ -176,8 +218,29 @@ public class ProProfile implements Persistable<UUID> {
         return closedAt == null;
     }
 
+    /** Not closed and approved by the owners: the shop page, the name and the badge are public. */
+    public boolean open() {
+        return active() && approval == ProfileApproval.APPROVED;
+    }
+
     public boolean verified() {
-        return active() && badgeStatus == BadgeStatus.VERIFIED;
+        return open() && badgeStatus == BadgeStatus.VERIFIED;
+    }
+
+    public ProfileApproval approval() {
+        return approval;
+    }
+
+    public Instant approvalRequestedAt() {
+        return approvalRequestedAt;
+    }
+
+    public Instant approvalDecidedAt() {
+        return approvalDecidedAt;
+    }
+
+    public String declineReason() {
+        return declineReason;
     }
 
     public UUID userId() {

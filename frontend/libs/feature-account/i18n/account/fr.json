@@ -771,11 +771,12 @@
       "instagram": "Publications Instagram",
       "failed": "En échec : {{count}}",
       "reports": "Discussions signalées au total : {{count}}"
-    }
+    },
+    "pro-requests": "Demandes pro à valider : {{count}}"
   },
   "pro": {
     "title": "Je suis un professionnel",
-    "intro": "Concessionnaire, agence, boutique ou prestataire : créez votre boutique sur Soukly. Vos annonces y sont regroupées sous le nom de votre entreprise.",
+    "intro": "Concessionnaire, agence, boutique ou prestataire : demandez votre boutique sur Soukly. Après validation par notre équipe, vos annonces y sont regroupées sous le nom de votre entreprise.",
     "invited": "Soukly vous a invité : remplissez ce formulaire pour ouvrir votre boutique.",
     "invite-invalid": "Ce lien d'invitation n'est plus valable. Enregistrez à nouveau pour créer votre boutique sans lui.",
     "load-error": "Impossible de charger votre profil pro. Vérifiez votre connexion puis réessayez.",
@@ -815,7 +816,7 @@
       "slug-hint": "Lettres latines minuscules, chiffres et tirets. Elle peut changer une fois par mois.",
       "slug-locked": "Vous pourrez la changer à nouveau à partir du {{date}}.",
       "save": "Enregistrer",
-      "create": "Ouvrir ma boutique"
+      "create": "Envoyer ma demande"
     },
     "badge": {
       "title": "Badge « Pro vérifié »",
@@ -854,6 +855,14 @@
       "login": "J'ai déjà un compte",
       "invalid": "Ce lien d'invitation est inconnu, déjà utilisé ou expiré.",
       "without": "Ouvrir ma boutique sans invitation"
+    },
+    "requested": "Demande envoyée. Notre équipe la vérifie et vous écrit par email.",
+    "review": {
+      "pending-title": "Demande en cours de vérification.",
+      "pending": "Notre équipe vérifie votre profil pro. Votre page boutique s'ouvrira dès qu'il sera accepté, et vous recevrez un email. Vous pouvez encore modifier votre profil.",
+      "declined-title": "Demande refusée.",
+      "declined": "Corrigez votre profil pro, puis enregistrez-le pour l'envoyer à nouveau.",
+      "reason": "Motif :"
     }
   },
   "pros": {
@@ -863,7 +872,8 @@
       "REQUESTED": "Demandes",
       "VERIFIED": "Vérifiés",
       "REFUSED": "Refusés",
-      "ALL": "Tous"
+      "ALL": "Tous",
+      "PENDING": "Nouveaux pros"
     },
     "status": {
       "NONE": "Sans demande",
@@ -897,7 +907,16 @@
       "copy": "Copier",
       "link": "Lien d'invitation",
       "expires": "Valable jusqu'au {{date}}. Il ne sera plus affiché ensuite."
-    }
+    },
+    "approval": {
+      "PENDING": "À valider",
+      "APPROVED": "Accepté",
+      "DECLINED": "Refusé"
+    },
+    "profile-approve": "Accepter et ouvrir la boutique",
+    "decline": "Refuser la demande",
+    "profile-approved": "Boutique de {{name}} ouverte.",
+    "declined": "Demande de {{name}} refusée."
   },
   "imports": {
     "title": "Importer mon stock",

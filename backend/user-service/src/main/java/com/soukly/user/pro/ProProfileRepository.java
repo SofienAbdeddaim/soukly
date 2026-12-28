@@ -16,4 +16,10 @@ interface ProProfileRepository extends JpaRepository<ProProfile, UUID> {
     List<ProProfile> findByBadgeStatusAndClosedAtIsNullOrderByBadgeRequestedAtAsc(BadgeStatus status, Limit limit);
 
     List<ProProfile> findByClosedAtIsNullOrderByUpdatedAtDesc(Limit limit);
+
+    List<ProProfile> findByApprovalAndClosedAtIsNullOrderByApprovalRequestedAtAsc(ProfileApproval approval,
+            Limit limit);
+
+    List<ProProfile> findByBadgeStatusAndApprovalAndClosedAtIsNullOrderByBadgeRequestedAtAsc(BadgeStatus status,
+            ProfileApproval approval, Limit limit);
 }

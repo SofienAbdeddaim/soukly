@@ -85,7 +85,13 @@ describe('DashboardPage', () => {
     harness: RouterTestingHarness,
     period: string,
     parts: { users?: unknown; listings?: unknown; messaging?: unknown; social?: unknown } = {},
+    pendingPros = 0,
   ) {
+    http
+      .match('/api/users/admin/pros?approval=PENDING')
+      .forEach((request) =>
+        request.flush({ items: Array.from({ length: pendingPros }, (_, index) => ({ index })) }),
+      );
     const reply = (path: string, body: unknown) => {
       const request = http.expectOne(`/api/${path}/admin/stats?period=${period}`);
       if (body === null) {
@@ -104,8 +110,12 @@ describe('DashboardPage', () => {
 
   it('shows the figures of the last 7 days, with the names of the categories and places', async () => {
     const { harness, http, element, text } = await setup();
-    await answer(http, harness, '7d');
+    await answer(http, harness, '7d', {}, 2);
 
+    expect(text('dashboard-pro-requests')).toContain('Demandes pro à valider : 2');
+    expect(
+      element().querySelector('[data-testid=dashboard-pro-requests]')?.getAttribute('href'),
+    ).toBe('/fr/account/pros?filter=PENDING');
     expect(text('tile-online')).toContain('En ligne maintenant');
     expect(text('tile-online')).toContain('37');
     expect(text('tile-online')).toContain('Site : 24 · Appli : 13');
