@@ -85,7 +85,8 @@ class ListingDetailApiTests extends IntegrationTest {
         assertThat(names(listing)).containsExactlyInAnyOrder("id", "status", "kind", "categoryCode", "title",
                 "description", "priceMode", "price", "currency", "negotiable", "governorateCode", "delegationCode",
                 "attributes", "photos", "publishedAt", "seller", "shortRef", "viewCount", "underReview");
-        assertThat(names(listing.get("seller"))).containsExactlyInAnyOrder("id", "displayName", "memberSince", "pro");
+        assertThat(names(listing.get("seller"))).containsExactlyInAnyOrder("id", "displayName", "memberSince", "pro",
+                "phoneVerified");
         // Attributes in the display order of the subcategory (CAT-01)
         assertThat(names(listing.get("attributes"))).containsExactly("brand", "model", "year", "mileage-km", "fuel",
                 "gearbox");
@@ -157,6 +158,17 @@ class ListingDetailApiTests extends IntegrationTest {
                 .andExpect(jsonPath("$.status").value("DRAFT"))
                 .andExpect(jsonPath("$.seller").value((Object) null));
         assertThat(TestUserService.calls(owner, "public-profile")).isZero();
+    }
+
+    @Test
+    void theSellerCardSaysWhenTheNumberIsVerified() throws Exception {
+        UUID id = TestListings.published(mockMvc, jdbc, owner, TestListings.COMPLETE_FURNITURE, 1);
+        UUID other = UUID.randomUUID();
+        UUID unverified = TestListings.published(mockMvc, jdbc, other, TestListings.COMPLETE_FURNITURE, 1);
+        TestUserService.verifyPhone(owner);
+
+        read(id, null).andExpect(status().isOk()).andExpect(jsonPath("$.seller.phoneVerified").value(true));
+        read(unverified, null).andExpect(status().isOk()).andExpect(jsonPath("$.seller.phoneVerified").value(false));
     }
 
     @Test

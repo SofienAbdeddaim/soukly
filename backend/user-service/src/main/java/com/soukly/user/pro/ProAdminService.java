@@ -202,6 +202,7 @@ class ProAdminService {
 
     private ProResponses.Admin admin(ProProfile pro, UserAccount account) {
         return new ProResponses.Admin(pro.userId(), account.displayName(), account.email(), account.phoneE164(),
+                account.phoneVerified(),
                 ProResponses.memberSince(account.createdAt()), pro.slug(), pro.businessName(), pro.businessType(),
                 pro.governorateCode(), pro.delegationCode(), properties.logoUrl(pro.logoKey()), pro.websiteUrl(),
                 pro.facebookUrl(), pro.registrationNumber(), pro.badgeStatus(), pro.badgeRequestedAt(),

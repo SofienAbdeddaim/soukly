@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.ResultActions;
 
+import com.soukly.user.phone.OtpChannel;
 import com.soukly.user.support.IntegrationTest;
 import com.soukly.user.support.SessionCalls;
 import com.soukly.user.support.TestSmtpServer;
@@ -55,6 +56,26 @@ class ProProfileTests extends IntegrationTest {
         proId = createAccount(PRO_EMAIL, PASSWORD, "ACTIVE");
         createAccount(OWNER_EMAIL, PASSWORD, "ACTIVE");
         when(listingCounts.published(any())).thenReturn(OptionalLong.of(1));
+        // No channel for one-time codes: the badge does not ask for a verified number (see the VER-01 test below)
+        otp.onlyChannels();
+    }
+
+    @Test
+    void onceCodesCanBeSentTheBadgeNeedsAVerifiedNumber() throws Exception {
+        otp.onlyChannels(OtpChannel.WHATSAPP);
+        String pro = bearer(PRO_EMAIL);
+        openShop(pro, FORM);
+
+        mockMvc.perform(get("/users/me/pro").header(HttpHeaders.AUTHORIZATION, pro))
+                .andExpect(jsonPath("$.checks.phoneVerified").value(false));
+        badgeRequest(pro).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("phone-verification-required"));
+
+        jdbc.update("UPDATE users SET phone_verified_e164 = phone_e164, phone_verified_at = now() WHERE id = ?", proId);
+        mockMvc.perform(get("/users/me/pro").header(HttpHeaders.AUTHORIZATION, pro))
+                .andExpect(jsonPath("$.checks.phoneVerified").value(true));
+        badgeRequest(pro).andExpect(status().isOk()).andExpect(jsonPath("$.badgeStatus").value("REQUESTED"));
+        mockMvc.perform(get("/users/pros/auto-sfax")).andExpect(jsonPath("$.phoneVerified").value(true));
     }
 
     @Test

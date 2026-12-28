@@ -31,6 +31,8 @@ export interface SellerView {
   memberSince: string;
   /** Shop of a pro seller (PRO-01): the card shows its name, logo and badge, and links to it. */
   pro: { slug: string; businessName: string; verified: boolean; logoUrl: string | null } | null;
+  /** "Phone verified" (VER-01). */
+  phoneVerified: boolean;
 }
 
 /** A listing page ready for its template, every text formatted in the language of the page. */
@@ -190,6 +192,7 @@ export function sellerView(seller: ListingSeller, locale: string): SellerView {
           logoUrl: seller.pro.logoUrl,
         }
       : null,
+    phoneVerified: seller.phoneVerified === true,
   };
 }
 

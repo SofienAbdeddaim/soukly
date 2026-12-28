@@ -28,8 +28,8 @@ import com.soukly.common.event.SocialEvents;
  * Base of the integration tests: one Spring context for every class, a PostgreSQL container (Testcontainers), an
  * in-memory SMTP server (GreenMail), JWT keys generated for the run (active {@code k2}, previous {@code k1}), a
  * Redpanda container for the listing and user events ({@link TestRedpanda}), a push provider that records the
- * notifications ({@link TestPushSender}, MOB-06) and a clock that tests can move. Each test starts
- * with empty tables, an empty mailbox and the clock at the real time.
+ * notifications ({@link TestPushSender}, MOB-06), a one-time code provider ({@link TestOtpSender}, VER-01) and a
+ * clock that tests can move. Each test starts with empty tables, an empty mailbox and the clock at the real time.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -60,6 +60,9 @@ public abstract class IntegrationTest {
     protected TestPushSender push;
 
     @Autowired
+    protected TestOtpSender otp;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @DynamicPropertySource
@@ -83,6 +86,7 @@ public abstract class IntegrationTest {
         registry.add("soukly.user.outbox.purge-interval", () -> "P1D");
         registry.add("soukly.user.account-purge-cron", () -> "-");
         registry.add("soukly.user.session.purge-cron", () -> "-");
+        registry.add("soukly.user.otp.purge-cron", () -> "-");
         // The tests run the job of the unread message emails themselves
         registry.add("soukly.user.message-emails.check-interval", () -> "P1D");
     }
@@ -93,6 +97,7 @@ public abstract class IntegrationTest {
         SMTP.purge();
         clock.reset();
         push.reset();
+        otp.reset();
         jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events, traffic_devices, traffic_visits CASCADE");
     }
 
@@ -155,6 +160,13 @@ public abstract class IntegrationTest {
         @Primary
         TestPushSender testPushSender() {
             return new TestPushSender();
+        }
+
+        /** WhatsApp and the SMS provider are never called by the tests (VER-01). */
+        @Bean
+        @Primary
+        TestOtpSender testOtpSender() {
+            return new TestOtpSender();
         }
     }
 

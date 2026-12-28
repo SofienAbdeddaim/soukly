@@ -31,6 +31,7 @@ public final class TestUserService {
     private static final Pattern PATH = Pattern.compile("^/internal/users/([0-9a-f-]{36})/(public-profile|contact)$");
     private static final Set<UUID> CLOSED = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> FAILING = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> VERIFIED_PHONES = ConcurrentHashMap.newKeySet();
     private static final Map<String, AtomicInteger> CALLS = new ConcurrentHashMap<>();
     private static final HttpServer SERVER = start();
 
@@ -44,6 +45,11 @@ public final class TestUserService {
     /** The account of {@code userId} is no longer active: {@code 404}. */
     public static void close(UUID userId) {
         CLOSED.add(userId);
+    }
+
+    /** The account of {@code userId} verified its number by a one-time code (VER-01). */
+    public static void verifyPhone(UUID userId) {
+        VERIFIED_PHONES.add(userId);
     }
 
     /** user-service answers {@code 500} for {@code userId}. */
@@ -90,7 +96,7 @@ public final class TestUserService {
                 send(exchange, 200, "{\"phone\":\"" + PHONE + "\"}");
             } else {
                 send(exchange, 200, "{\"displayName\":\"" + DISPLAY_NAME + "\",\"memberSince\":\"" + MEMBER_SINCE
-                        + "\"}");
+                        + "\",\"photoUrl\":null,\"phoneVerified\":" + VERIFIED_PHONES.contains(userId) + "}");
             }
         }
     }

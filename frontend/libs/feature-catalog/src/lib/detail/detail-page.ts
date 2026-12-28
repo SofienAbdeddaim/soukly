@@ -21,6 +21,7 @@ import {
   LucideShare2,
   ToastService,
   UiButton,
+  UiPhoneVerified,
   UiProBadge,
   UiSkeleton,
 } from '@soukly/ui';
@@ -69,6 +70,7 @@ export const META_DESCRIPTION_LENGTH = 155;
     LucideShare2,
     LocalePathPipe,
     UiButton,
+    UiPhoneVerified,
     UiProBadge,
     UiSkeleton,
     ContactPanel,

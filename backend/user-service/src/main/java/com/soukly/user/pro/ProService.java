@@ -140,7 +140,7 @@ public class ProService {
 
     /**
      * Sends the badge request to the owners: needs a registration number, at least one published listing and, once
-     * VER-01 exists, a verified phone number.
+     * phone verification can send codes here (VER-01), a verified phone number.
      *
      * @throws ProException.BadgeNotAllowed with the unmet condition
      */
@@ -161,7 +161,7 @@ public class ProService {
         if (pro.registrationNumber() == null) {
             throw new ProException.BadgeNotAllowed("registration-number-required");
         }
-        if (properties.requireVerifiedPhone() && !phones.isVerified(account)) {
+        if (phones.required() && !phones.isVerified(account)) {
             throw new ProException.BadgeNotAllowed("phone-verification-required");
         }
         OptionalLong published = listings.published(userId);
@@ -214,7 +214,7 @@ public class ProService {
         if (!pro.open() || account.status() != AccountStatus.ACTIVE) {
             throw new ProException.Gone();
         }
-        return ProResponses.Public.of(pro, account.createdAt(), properties);
+        return ProResponses.Public.of(pro, account.createdAt(), account.phoneVerified(), properties);
     }
 
     /**
@@ -236,7 +236,7 @@ public class ProService {
     private ProResponses.Own own(UserAccount account, ProProfile pro, OptionalLong published) {
         ProResponses.BadgeChecks checks = new ProResponses.BadgeChecks(pro.registrationNumber() != null,
                 published.isPresent() ? published.getAsLong() > 0 : null,
-                properties.requireVerifiedPhone() ? phones.isVerified(account) : null);
+                phones.required() ? phones.isVerified(account) : null);
         return new ProResponses.Own(pro.slug(), pro.businessName(), pro.businessType(), pro.governorateCode(),
                 pro.delegationCode(), pro.logoKey(), properties.logoUrl(pro.logoKey()), pro.description(),
                 pro.openingHours(), pro.websiteUrl(), pro.facebookUrl(), pro.registrationNumber(), pro.badgeStatus(),

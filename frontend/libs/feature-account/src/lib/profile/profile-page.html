@@ -86,7 +86,23 @@
     </button>
   </nav>
 
-  <app-profile-info-form [profile]="current" (saved)="onSaved($event)" />
+  @if (verification()?.available && !current.phoneVerified) {
+  <div class="verify-banner" data-testid="phone-banner">
+    <div class="verify-banner__text">
+      <strong>{{ 'account.phone.banner.title' | transloco }}</strong>
+      <span>{{ 'account.phone.banner.text' | transloco }}</span>
+    </div>
+    <a ui-button [routerLink]="'/account/phone' | localePath" data-testid="phone-banner-verify">
+      {{ 'account.phone.verify' | transloco }}
+    </a>
+  </div>
+  }
+
+  <app-profile-info-form
+    [profile]="current"
+    [verificationAvailable]="verification()?.available ?? false"
+    (saved)="onSaved($event)"
+  />
   <app-security-section [profile]="current" (emailChangeCancelled)="onEmailChangeCancelled()" />
 
   <a

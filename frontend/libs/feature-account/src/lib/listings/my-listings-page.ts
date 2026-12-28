@@ -38,6 +38,7 @@ import { ListingTabs } from './listing-tabs';
 import { MyListingsStore } from './my-listings-store';
 import { ListingCommand, OwnListingItem } from './own-listing-item';
 import { statusOf, Tab, tabOf } from './own-listing-state';
+import { PhoneVerificationApi } from '../profile/phone-verification-api';
 import { SocialPostsStore } from './social-posts-store';
 
 /** How long the "Undo" of a deactivation stays offered (ANN-05: 5 seconds). */
@@ -62,6 +63,9 @@ const RETRY_TOASTS: Record<RetryFailure, string> = {
  *
  * Each card shows where it was posted on the networks (SOC-06), read once the cards are shown:
  * drafts were never posted, so they are not asked for.
+ *
+ * Once a listing is online, a banner asks to verify the phone number while it is not (VER-01):
+ * buyers see "Phone verified" on the listing.
  */
 @Component({
   selector: 'app-my-listings-page',
@@ -108,8 +112,17 @@ export class MyListingsPage {
   protected readonly skeletons = [0, 1, 2];
   protected readonly panelId = 'listings-panel';
   protected readonly tabId = computed(() => `listings-tab-${this.tab()}`);
+  /** The number can be verified and is not yet (VER-01); false until read or on error. */
+  private readonly unverified = signal(false);
+  protected readonly verifyBanner = computed(
+    () => this.unverified() && (this.store.counts().PUBLISHED ?? 0) > 0,
+  );
 
   constructor() {
+    inject(PhoneVerificationApi)
+      .status()
+      .then((status) => this.unverified.set(status.available && !status.verified))
+      .catch(() => this.unverified.set(false));
     effect(() => {
       const status = statusOf(this.tab());
       untracked(() => {

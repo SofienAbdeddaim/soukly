@@ -180,10 +180,18 @@
       <p class="detail__seller-since">
         {{ 'catalog.detail.member-since' | transloco: { since: seller.memberSince } }}
       </p>
-      @if (seller.pro?.verified) {
-      <ui-pro-badge data-testid="seller-verified"
-        >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
-      >
+      @if (seller.pro?.verified || seller.phoneVerified) {
+      <p class="detail__seller-marks">
+        @if (seller.pro?.verified) {
+        <ui-pro-badge data-testid="seller-verified"
+          >{{ 'catalog.pro.verified' | transloco }}</ui-pro-badge
+        >
+        } @if (seller.phoneVerified) {
+        <ui-phone-verified data-testid="seller-phone-verified"
+          >{{ 'catalog.detail.phone-verified' | transloco }}</ui-phone-verified
+        >
+        }
+      </p>
       }
     </div>
   </section>

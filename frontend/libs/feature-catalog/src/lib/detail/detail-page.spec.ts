@@ -134,6 +134,25 @@ describe('DetailPage', () => {
     expect(TestBed.inject(Meta).getTag('name="description"')?.content).toContain('Première main');
   });
 
+  it('shows no "Phone verified" mark for a number that is not verified', async () => {
+    const { element } = await open(`/fr/listings/${TEST_ID}`);
+    expect(element.querySelector('[data-testid="seller-phone-verified"]')).toBeNull();
+  });
+
+  it('shows "Phone verified" on the seller card of a verified number', async () => {
+    const listing = publicListing();
+    const { element } = await open(`/ar/listings/${TEST_ID}`, {
+      lang: 'ar',
+      reading: {
+        kind: 'public',
+        listing: { ...listing, seller: { ...listing.seller!, phoneVerified: true } },
+      },
+    });
+    expect(text(element.querySelector('[data-testid="seller-phone-verified"]'))).toBe(
+      'رقم الهاتف مؤكَّد',
+    );
+  });
+
   it('shows the short reference of the listing discreetly', async () => {
     const { element } = await open(`/fr/listings/${TEST_ID}`);
 

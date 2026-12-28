@@ -46,9 +46,11 @@ class InternalUserApiTests extends IntegrationTest {
                 .andExpect(jsonPath("$.displayName").value("Amira Ben Salah"))
                 .andExpect(jsonPath("$.memberSince").value("2026-04"))
                 .andExpect(jsonPath("$.photoUrl").isEmpty())
+                // VER-01: whether the number is verified, never the number itself
+                .andExpect(jsonPath("$.phoneVerified").value(false))
                 .andExpect(jsonPath("$.phone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist())
-                .andExpect(jsonPath("$.length()").value(3));
+                .andExpect(jsonPath("$.length()").value(4));
     }
 
     @Test

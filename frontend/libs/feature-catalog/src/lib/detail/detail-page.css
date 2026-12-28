@@ -194,6 +194,15 @@
   font-size: 0.75rem;
 }
 
+/* "Verified pro" and "Phone verified" (PRO-01, VER-01) */
+.detail__seller-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  margin-block-start: 2px;
+}
+
 /* "Report this listing" (ADM-01): discreet, under the seller */
 .detail__report {
   display: inline-flex;

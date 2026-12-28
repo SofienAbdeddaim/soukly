@@ -163,6 +163,8 @@ export interface ListingSeller {
   memberSince: string;
   /** Shop of a pro seller (PRO-01); null or missing for a private seller. */
   pro?: ProBadge | null;
+  /** The seller confirmed their number with a one-time code (VER-01). */
+  phoneVerified?: boolean;
 }
 
 /**
