@@ -310,6 +310,7 @@ export class DetailPage {
       sellerInitial: view.seller.initial,
       title: view.title,
       url: this.pageUrl(),
+      phoneVerified: view.seller.phoneVerified === true,
     };
     this.dialog.open<void, ContactSheetData, ContactSheet>(ContactSheet, {
       ...this.sheetOptions(),

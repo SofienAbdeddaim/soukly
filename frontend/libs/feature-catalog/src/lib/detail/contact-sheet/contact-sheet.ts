@@ -7,6 +7,7 @@ import {
   LucideShieldCheck,
   LucideX,
   ToastService,
+  UiPhoneVerified,
 } from '@soukly/ui';
 import { ExternalNavigation } from '@soukly/social-data';
 import { combineLatest, take } from 'rxjs';
@@ -23,6 +24,8 @@ export interface ContactSheetData {
   title: string;
   /** Address of the listing page, in the WhatsApp message. */
   url: string;
+  /** The seller verified this number (VER-01): a "Verified" mark next to it. */
+  phoneVerified?: boolean;
 }
 
 /**
@@ -32,7 +35,14 @@ export interface ContactSheetData {
  */
 @Component({
   selector: 'app-contact-sheet',
-  imports: [TranslocoPipe, LucideMessageCircle, LucidePhone, LucideShieldCheck, LucideX],
+  imports: [
+    TranslocoPipe,
+    LucideMessageCircle,
+    LucidePhone,
+    LucideShieldCheck,
+    LucideX,
+    UiPhoneVerified,
+  ],
   templateUrl: './contact-sheet.html',
   styleUrl: './contact-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

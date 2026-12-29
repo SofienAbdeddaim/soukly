@@ -98,8 +98,9 @@ soukly:
       logo-base-url: ${PHOTO_PUBLIC_BASE_URL:http://soukly-listings.web.localhost:3902}
       slug-change-interval: 30d
       invite-ttl: 30d
-      # VER-01: the badge needs a verified number once WhatsApp or SMS is configured below
-      require-verified-phone: ${PRO_REQUIRE_VERIFIED_PHONE:true}
+      # VER-01: phone verification is optional (Sofien, 2026-12-29), it only adds "Phone verified" next to the
+      # number; true makes the badge need a verified number once a way of verifying is configured below
+      require-verified-phone: ${PRO_REQUIRE_VERIFIED_PHONE:false}
     # Phone verification (VER-01): a WhatsApp message from the member to the Soukly number first (free), SMS (Twilio)
     # as the fallback, a code by WhatsApp authentication template (paid) only when its template is set. Off while
     # none is set; keys in the VM .env only

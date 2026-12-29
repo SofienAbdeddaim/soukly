@@ -90,6 +90,8 @@ public abstract class IntegrationTest {
         registry.add("soukly.user.account-purge-cron", () -> "-");
         registry.add("soukly.user.session.purge-cron", () -> "-");
         registry.add("soukly.user.otp.purge-cron", () -> "-");
+        // Off by default (verification is optional); on here, so that the badge rule of VER-01 stays tested
+        registry.add("soukly.user.pro.require-verified-phone", () -> "true");
         registry.add("soukly.user.moderation.reinstate-cron", () -> "-");
         registry.add("soukly.user.contact.purge-cron", () -> "-");
         // The tests run the job of the unread message emails themselves

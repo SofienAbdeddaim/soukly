@@ -1248,7 +1248,7 @@
     "title": "Verify my number",
     "intro": "Show that this number is yours:",
     "intro-new": "To change your number, show that the new one is yours:",
-    "why": "Buyers see \"Phone verified\" on your listings. It is also required for the Verified pro badge.",
+    "why": "Optional. Buyers see \"Phone verified\" next to your number and on your listings.",
     "whatsapp": {
       "start": "Verify with WhatsApp (free)",
       "start-hint": "You send us one message from your WhatsApp: no code to type.",
@@ -1288,10 +1288,10 @@
       "verified": "Verified",
       "unverified": "Not verified"
     },
-    "change-hint": "To change your number, a code will be sent to the new one.",
+    "change-hint": "To change your number, send a WhatsApp message from the new one.",
     "banner": {
       "title": "Verify your number",
-      "text": "Buyers trust a verified number more. Required for the Verified pro badge."
+      "text": "Optional: buyers see \"Phone verified\" next to your number."
     },
     "listings-banner": "Your listing is online. Verify your number to show \"Phone verified\" to buyers.",
     "errors": {

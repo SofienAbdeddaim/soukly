@@ -205,7 +205,7 @@ describe('ProfilePage', () => {
 
     const { element } = await setup('fr', PROFILE, false, OFFERED);
     expect(element().querySelector('[data-testid=phone-banner]')?.textContent).toContain(
-      'Obligatoire pour le badge Pro vérifié',
+      'à côté de votre numéro',
     );
     expect(element().querySelector('[data-testid=phone-unverified]')?.textContent).toContain(
       'Non vérifié',

@@ -18,6 +18,13 @@
 </div>
 
 <p class="sheet__phone" data-testid="contact-phone"><bdi dir="ltr">{{ display }}</bdi></p>
+@if (data.phoneVerified) {
+<p class="sheet__verified">
+  <ui-phone-verified data-testid="contact-phone-verified"
+    >{{ 'catalog.detail.phone-verified' | transloco }}</ui-phone-verified
+  >
+</p>
+}
 
 <div class="sheet__actions">
   <a class="sheet__action sheet__action--call" data-testid="contact-call" [href]="callHref">

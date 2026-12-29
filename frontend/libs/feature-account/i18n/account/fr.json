@@ -1248,7 +1248,7 @@
     "title": "Vérifier mon numéro",
     "intro": "Montrez que ce numéro est bien le vôtre :",
     "intro-new": "Pour changer de numéro, montrez que le nouveau est bien le vôtre :",
-    "why": "Les acheteurs voient « Téléphone vérifié » sur vos annonces. C'est aussi obligatoire pour le badge Pro vérifié.",
+    "why": "Facultatif. Les acheteurs voient « Téléphone vérifié » à côté de votre numéro et sur vos annonces.",
     "whatsapp": {
       "start": "Vérifier avec WhatsApp (gratuit)",
       "start-hint": "Vous nous envoyez un message depuis votre WhatsApp : aucun code à taper.",
@@ -1288,10 +1288,10 @@
       "verified": "Vérifié",
       "unverified": "Non vérifié"
     },
-    "change-hint": "Pour changer de numéro, un code sera envoyé au nouveau.",
+    "change-hint": "Pour changer de numéro, envoyez un message WhatsApp depuis le nouveau.",
     "banner": {
       "title": "Vérifiez votre numéro",
-      "text": "Les acheteurs font plus confiance à un numéro vérifié. Obligatoire pour le badge Pro vérifié."
+      "text": "Facultatif : les acheteurs voient « Téléphone vérifié » à côté de votre numéro."
     },
     "listings-banner": "Votre annonce est en ligne. Vérifiez votre numéro pour afficher « Téléphone vérifié » aux acheteurs.",
     "errors": {

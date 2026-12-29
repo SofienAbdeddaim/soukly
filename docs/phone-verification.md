@@ -1,9 +1,12 @@
 # Phone verification (VER-01)
 
-Members verify their phone number for free by **sending a WhatsApp message** to the Soukly number,
-with a 6-digit code by **SMS** as the paid fallback (and, only if a template is set, a code sent by
-WhatsApp template, paid too). A verified number shows "Phone verified" on the member's listings and shop page, and it
-is required for the Verified pro badge (`PRO_REQUIRE_VERIFIED_PHONE`, `true` by default).
+Members may verify their phone number, for free, by **sending a WhatsApp message** to the Soukly
+number. It is optional (Sofien, 2026-12-29): a verified number only shows "Phone verified" next to
+the number in the contact sheet, on the member's listings and on their shop page. Soukly runs with
+the WhatsApp way only: SMS is not set up. The SMS code and the WhatsApp template code are still in
+the code, off while their variables are empty, should they ever be wanted. The Verified pro badge
+can be made to require a verified number with `PRO_REQUIRE_VERIFIED_PHONE=true` (`false` by
+default).
 
 Nothing has to be set for the site to run: with no provider configured, the verification screens
 are hidden and the Pro badge does not ask for a verified number.
