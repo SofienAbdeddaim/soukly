@@ -133,8 +133,8 @@ test.describe('phone verification', () => {
     await page.getByTestId('phone-start-whatsapp').click();
     await expect(page.getByTestId('phone-whatsapp-code')).toHaveText('SK-7KQ2M9');
     expect(phone.links).toEqual([{}]);
-    const href = await page.getByTestId('phone-open-whatsapp').getAttribute('href');
-    expect(href).toBe(
+    await expect(page.getByTestId('phone-open-whatsapp')).toHaveAttribute(
+      'href',
       'https://wa.me/21650000000?text=' +
         encodeURIComponent('Bonjour Soukly ! Mon code de vérification : SK-7KQ2M9'),
     );
