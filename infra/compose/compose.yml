@@ -169,11 +169,17 @@ services:
       FCM_CREDENTIALS_FILE: ${FCM_CREDENTIALS_FILE:-}
       # Owner dashboard: sign-in addresses (comma-separated) of the accounts that see it. Empty: nobody.
       OWNER_EMAILS: ${OWNER_EMAILS:-}
-      # Phone verification by one-time code (VER-01): WhatsApp Cloud API first, SMS (Twilio) as the fallback.
-      # Neither set: the feature is hidden and the Verified pro badge does not ask for a verified number.
+      # Phone verification (VER-01): a WhatsApp message from the member to the Soukly number first (free, webhook of
+      # the Cloud API signed with the Meta app secret), then SMS (Twilio) as the fallback; a code sent by WhatsApp
+      # template (paid) only when WHATSAPP_OTP_TEMPLATE is set. None set: the feature is hidden and the Verified pro
+      # badge does not ask for a verified number.
+      WHATSAPP_LINK_NUMBER: ${WHATSAPP_LINK_NUMBER:-}
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-}
+      WHATSAPP_LINK_REPLY: ${WHATSAPP_LINK_REPLY:-false}
+      META_APP_SECRET: ${META_APP_SECRET:-}
       WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
-      WHATSAPP_OTP_TEMPLATE: ${WHATSAPP_OTP_TEMPLATE:-soukly_code}
+      WHATSAPP_OTP_TEMPLATE: ${WHATSAPP_OTP_TEMPLATE:-}
       SMS_ACCOUNT_SID: ${SMS_ACCOUNT_SID:-}
       SMS_AUTH_TOKEN: ${SMS_AUTH_TOKEN:-}
       SMS_API_KEY_SID: ${SMS_API_KEY_SID:-}

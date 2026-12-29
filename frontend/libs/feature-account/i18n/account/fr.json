@@ -1246,9 +1246,23 @@
   },
   "phone": {
     "title": "Vérifier mon numéro",
-    "intro": "Nous allons envoyer un code à 6 chiffres au",
-    "intro-new": "Pour changer de numéro, nous envoyons un code à 6 chiffres au nouveau numéro",
+    "intro": "Montrez que ce numéro est bien le vôtre :",
+    "intro-new": "Pour changer de numéro, montrez que le nouveau est bien le vôtre :",
     "why": "Les acheteurs voient « Téléphone vérifié » sur vos annonces. C'est aussi obligatoire pour le badge Pro vérifié.",
+    "whatsapp": {
+      "start": "Vérifier avec WhatsApp (gratuit)",
+      "start-hint": "Vous nous envoyez un message depuis votre WhatsApp : aucun code à taper.",
+      "intro": "Envoyez ce code à Soukly sur WhatsApp, depuis le WhatsApp du",
+      "step-open": "Touchez « Ouvrir WhatsApp » : le message est déjà écrit.",
+      "step-send": "Appuyez sur Envoyer dans WhatsApp.",
+      "step-back": "Revenez ici : votre numéro est vérifié en quelques secondes.",
+      "code": "Votre code",
+      "message": "Bonjour Soukly ! Mon code de vérification : {{code}}",
+      "open": "Ouvrir WhatsApp",
+      "waiting": "En attente de votre message WhatsApp…",
+      "no-whatsapp": "Pas de WhatsApp sur ce numéro ?",
+      "expires": "Le code est valable 30 minutes, et seulement depuis le WhatsApp de ce numéro."
+    },
     "send": {
       "WHATSAPP": "Recevoir le code par WhatsApp",
       "SMS": "Recevoir le code par SMS"
@@ -1288,7 +1302,8 @@
       "delivery": "Le code n'a pas pu être envoyé. Réessayez ou choisissez l'autre moyen.",
       "code-invalid": "Code incorrect. Encore {{count}} essai(s).",
       "code-dead": "Code incorrect trop de fois. Demandez un nouveau code.",
-      "code-expired": "Ce code a expiré. Demandez un nouveau code."
+      "code-expired": "Ce code a expiré. Demandez un nouveau code.",
+      "link-expired": "Ce code a expiré. Demandez-en un nouveau."
     }
   }
 }

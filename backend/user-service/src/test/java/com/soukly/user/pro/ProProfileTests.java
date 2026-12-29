@@ -58,6 +58,7 @@ class ProProfileTests extends IntegrationTest {
         when(listingCounts.published(any())).thenReturn(OptionalLong.of(1));
         // No channel for one-time codes: the badge does not ask for a verified number (see the VER-01 test below)
         otp.onlyChannels();
+        whatsappLink.off();
     }
 
     @Test

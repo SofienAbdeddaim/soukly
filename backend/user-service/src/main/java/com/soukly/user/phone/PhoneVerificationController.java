@@ -18,9 +18,11 @@ import org.springframework.web.bind.annotation.RestController;
 class PhoneVerificationController {
 
     private final PhoneVerificationService verifications;
+    private final WhatsAppLinkService links;
 
-    PhoneVerificationController(PhoneVerificationService verifications) {
+    PhoneVerificationController(PhoneVerificationService verifications, WhatsAppLinkService links) {
         this.verifications = verifications;
+        this.links = links;
     }
 
     @GetMapping
@@ -35,6 +37,18 @@ class PhoneVerificationController {
         SendRequest request = body == null ? new SendRequest(null, null) : body;
         return ResponseEntity.accepted().cacheControl(CacheControl.noStore())
                 .body(verifications.send(userId(jwt), request.phone(), request.channel()));
+    }
+
+    /**
+     * A code to send by WhatsApp message to the Soukly number, the free way ({@code link} of the answer). Body
+     * optional: {@code {"phone": "+216…"}} for a change of number. The page then reads the status until the number is
+     * verified.
+     */
+    @PostMapping("/whatsapp")
+    ResponseEntity<PhoneVerificationResponses.Status> whatsapp(@AuthenticationPrincipal Jwt jwt,
+            @RequestBody(required = false) SendRequest body) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(links.start(userId(jwt), body == null ? null : body.phone()));
     }
 
     @PostMapping("/confirm")

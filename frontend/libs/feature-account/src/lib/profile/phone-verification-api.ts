@@ -17,9 +17,23 @@ export interface PendingCode {
   resendAt: string;
 }
 
+/**
+ * A code to send from the member's own WhatsApp to the Soukly number (the free way). Not a secret:
+ * only the number it was asked for can use it.
+ */
+export interface WhatsAppLinkCode {
+  /** Masked number that has to send it, `+216 •• ••• 456`. */
+  phone: string;
+  /** That number is not the current one: a change of number. */
+  newNumber: boolean;
+  /** `SK-7KQ2M9`. */
+  code: string;
+  expiresAt: string;
+}
+
 /** `GET /users/me/phone/verification`. */
 export interface PhoneVerificationStatus {
-  /** Phone verification is offered here (WhatsApp or SMS is configured). */
+  /** Phone verification is offered here (the WhatsApp link, or a channel that sends codes). */
   available: boolean;
   /** Channels that can send a code, WhatsApp first. */
   channels: OtpChannel[];
@@ -28,6 +42,13 @@ export interface PhoneVerificationStatus {
   verified: boolean;
   verifiedAt?: string | null;
   pending?: PendingCode | null;
+  /**
+   * The Soukly WhatsApp number to write to, digits only (`21650123456`), when verifying by WhatsApp
+   * message is on; null when it is off.
+   */
+  whatsappNumber?: string | null;
+  /** The code waiting to be sent by WhatsApp message. */
+  link?: WhatsAppLinkCode | null;
 }
 
 const VERIFICATION = `${API_PREFIX}/users/me/phone/verification`;
@@ -52,6 +73,17 @@ export class PhoneVerificationApi {
    */
   send(options: { phone?: string; channel?: OtpChannel } = {}): Promise<PhoneVerificationStatus> {
     return firstValueFrom(this.http.post<PhoneVerificationStatus>(VERIFICATION, options));
+  }
+
+  /**
+   * A code to send by WhatsApp message to the Soukly number, for `phone` (E.164) or the current
+   * number; the same code while it works. The number is verified once the message arrives: read
+   * the status until then.
+   */
+  startWhatsApp(phone?: string): Promise<PhoneVerificationStatus> {
+    return firstValueFrom(
+      this.http.post<PhoneVerificationStatus>(`${VERIFICATION}/whatsapp`, phone ? { phone } : {}),
+    );
   }
 
   /** The number of the code becomes the verified number of the account. */

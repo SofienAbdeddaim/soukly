@@ -28,7 +28,7 @@ import com.soukly.common.event.SocialEvents;
  * Base of the integration tests: one Spring context for every class, a PostgreSQL container (Testcontainers), an
  * in-memory SMTP server (GreenMail), JWT keys generated for the run (active {@code k2}, previous {@code k1}), a
  * Redpanda container for the listing and user events ({@link TestRedpanda}), a push provider that records the
- * notifications ({@link TestPushSender}, MOB-06), a one-time code provider ({@link TestOtpSender}, VER-01) and a
+ * notifications ({@link TestPushSender}, MOB-06), a one-time code provider ({@link TestOtpSender}, VER-01), the WhatsApp link ({@link TestWhatsAppLink}) and a
  * clock that tests can move. Each test starts with empty tables, an empty mailbox and the clock at the real time.
  */
 @SpringBootTest
@@ -61,6 +61,9 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected TestOtpSender otp;
+
+    @Autowired
+    protected TestWhatsAppLink whatsappLink;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -100,6 +103,7 @@ public abstract class IntegrationTest {
         clock.reset();
         push.reset();
         otp.reset();
+        whatsappLink.reset();
         jdbc.execute("TRUNCATE users, login_throttle, processed_events, outbox_events, traffic_devices, traffic_visits, contact_requests CASCADE");
     }
 
@@ -169,6 +173,13 @@ public abstract class IntegrationTest {
         @Primary
         TestOtpSender testOtpSender() {
             return new TestOtpSender();
+        }
+
+        /** The WhatsApp link (VER-01) is on, and its replies are recorded, never sent. */
+        @Bean
+        @Primary
+        TestWhatsAppLink testWhatsAppLink() {
+            return new TestWhatsAppLink();
         }
     }
 

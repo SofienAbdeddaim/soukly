@@ -130,6 +130,20 @@ class RoutingTests extends GatewayIntegrationTest {
     }
 
     @Test
+    void theWhatsAppWebhookIsPublicAndGoesToUserService() {
+        client.get().uri("/api/users/whatsapp/webhook?hub.mode=subscribe&hub.challenge=42").exchange()
+                .expectStatus().isOk();
+        client.post().uri("/api/users/whatsapp/webhook").contentType(MediaType.APPLICATION_JSON).bodyValue("{}")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody().jsonPath("$.service").isEqualTo("user-service");
+        client.post().uri("/api/users/me/phone/verification/whatsapp").exchange().expectStatus().isUnauthorized();
+
+        assertThat(USER_SERVICE.received()).extracting(Received::uri).containsExactly(
+                "/users/whatsapp/webhook?hub.mode=subscribe&hub.challenge=42", "/users/whatsapp/webhook");
+    }
+
+    @Test
     void shopPagesAndInviteChecksArePublicButTheProFormIsNot() {
         client.get().uri("/api/users/pros/auto-sfax").exchange().expectStatus().isOk()
                 .expectBody().jsonPath("$.service").isEqualTo("user-service");

@@ -93,6 +93,48 @@ class OtpSendersTest {
     }
 
     @Test
+    void theWhatsAppReplyIsAFreeFormText(CapturedOutput output) {
+        new CloudWhatsAppReplier(properties()).reply(NUMBER, "Soukly: your number is verified. Thank you!");
+
+        Request request = requests.getFirst();
+        assertThat(request.path()).isEqualTo("/v26.0/1234567890/messages");
+        assertThat(request.authorization()).isEqualTo("Bearer wa-token");
+        JsonNode body = json.readTree(request.body());
+        assertThat(body.get("to").asString()).isEqualTo("21620123456");
+        assertThat(body.get("type").asString()).isEqualTo("text");
+        assertThat(body.get("text").get("body").asString()).isEqualTo("Soukly: your number is verified. Thank you!");
+        assertThat(output.getAll()).doesNotContain("20123456");
+    }
+
+    @Test
+    void aFailedWhatsAppReplyIsOnlyLogged() {
+        status.set(500);
+        new CloudWhatsAppReplier(properties()).reply(NUMBER, "Soukly");
+        assertThat(requests).hasSize(1);
+    }
+
+    @Test
+    void theWhatsAppTemplateIsOffWithoutItsName() {
+        assertThat(new OtpProperties.WhatsApp("wa-token", "1234567890", "", "v26.0", null).configured()).isFalse();
+        assertThat(new OtpProperties.WhatsApp("wa-token", "1234567890", "", "v26.0", null).canSend()).isTrue();
+        assertThat(new OtpProperties.WhatsAppLink("+216 50 000 000", "s", "t", Duration.ofMinutes(30), 20, false)
+                .digits()).isEqualTo("21650000000");
+    }
+
+    @Test
+    void theWhatsAppRepliesHaveNoLinkInEveryLanguage() {
+        ResourceBundleMessageSource messages = messages();
+        for (Language language : Language.values()) {
+            for (String key : List.of("verified", "other-number", "expired", "taken")) {
+                assertThat(messages.getMessage("otp.whatsapp." + key, null, language.locale())).startsWith("Soukly")
+                        .doesNotContain("http").doesNotContain("{");
+            }
+        }
+        assertThat(messages.getMessage("otp.whatsapp.other-number", null, Language.EN.locale()))
+                .contains("account's number");
+    }
+
+    @Test
     void twilioSendsTheTextOfTheLanguageFromTheConfiguredSender(CapturedOutput output) {
         new TwilioSmsSender(properties(), messages()).send(NUMBER, CODE, Language.FR);
 
@@ -121,7 +163,7 @@ class OtpSendersTest {
         OtpProperties base = properties();
         OtpProperties withService = new OtpProperties(base.codeTtl(), base.maxAttempts(), base.resendAfter(),
                 base.maxPerHour(), base.maxPerDay(), base.connectTimeout(), base.readTimeout(), base.whatsapp(),
-                new OtpProperties.Sms("AC123", "secret", "SK456", "MG789", base.sms().baseUrl()));
+                base.whatsappLink(), new OtpProperties.Sms("AC123", "secret", "SK456", "MG789", base.sms().baseUrl()));
         new TwilioSmsSender(withService, messages()).send(NUMBER, CODE, Language.EN);
 
         Request request = requests.getFirst();
@@ -153,6 +195,8 @@ class OtpSendersTest {
         return new OtpProperties(Duration.ofMinutes(10), 5, Duration.ofSeconds(60), 3, 10, Duration.ofSeconds(2),
                 Duration.ofSeconds(2),
                 new OtpProperties.WhatsApp("wa-token", "1234567890", "soukly_code", "v26.0", base),
+                new OtpProperties.WhatsAppLink("21650000000", "app-secret", "verify-token", Duration.ofMinutes(30),
+                        20, true),
                 new OtpProperties.Sms("AC123", "sms-token", null, "Soukly", base));
     }
 

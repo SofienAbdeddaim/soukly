@@ -1246,9 +1246,23 @@
   },
   "phone": {
     "title": "Verify my number",
-    "intro": "We will send a 6-digit code to",
-    "intro-new": "To change your number, we send a 6-digit code to the new number",
+    "intro": "Show that this number is yours:",
+    "intro-new": "To change your number, show that the new one is yours:",
     "why": "Buyers see \"Phone verified\" on your listings. It is also required for the Verified pro badge.",
+    "whatsapp": {
+      "start": "Verify with WhatsApp (free)",
+      "start-hint": "You send us one message from your WhatsApp: no code to type.",
+      "intro": "Send this code to Soukly on WhatsApp, from the WhatsApp of",
+      "step-open": "Tap \"Open WhatsApp\": the message is already written.",
+      "step-send": "Press Send in WhatsApp.",
+      "step-back": "Come back here: your number is verified within seconds.",
+      "code": "Your code",
+      "message": "Hello Soukly! My verification code: {{code}}",
+      "open": "Open WhatsApp",
+      "waiting": "Waiting for your WhatsApp message…",
+      "no-whatsapp": "No WhatsApp on this number?",
+      "expires": "The code works 30 minutes. It only works from the WhatsApp of this number."
+    },
     "send": {
       "WHATSAPP": "Get the code on WhatsApp",
       "SMS": "Get the code by SMS"
@@ -1288,7 +1302,8 @@
       "delivery": "The code could not be sent. Try again or choose the other way.",
       "code-invalid": "Wrong code. {{count}} attempt(s) left.",
       "code-dead": "Wrong code too many times. Ask for a new code.",
-      "code-expired": "This code has expired. Ask for a new code."
+      "code-expired": "This code has expired. Ask for a new code.",
+      "link-expired": "This code has expired. Ask for a new one."
     }
   }
 }

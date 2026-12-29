@@ -1,13 +1,43 @@
 # Phone verification (VER-01)
 
-Members verify their phone number with a 6-digit code sent by **WhatsApp**, with **SMS** as the
-fallback. A verified number shows "Phone verified" on the member's listings and shop page, and it
+Members verify their phone number for free by **sending a WhatsApp message** to the Soukly number,
+with a 6-digit code by **SMS** as the paid fallback (and, only if a template is set, a code sent by
+WhatsApp template, paid too). A verified number shows "Phone verified" on the member's listings and shop page, and it
 is required for the Verified pro badge (`PRO_REQUIRE_VERIFIED_PHONE`, `true` by default).
 
 Nothing has to be set for the site to run: with no provider configured, the verification screens
 are hidden and the Pro badge does not ask for a verified number.
 
-## How it works
+## The free way: a WhatsApp message from the member
+
+1. The member taps **Verify with WhatsApp (free)**: `POST /users/me/phone/verification/whatsapp`
+   (`{ "phone"?: "+216…" }` for a change of number) answers the status with `link`, a short code
+   such as `SK-7KQ2M9`, valid 30 minutes. Tapping again gives the same code while it works; at most
+   20 codes per account per day.
+2. **Open WhatsApp** opens `https://wa.me/<WHATSAPP_LINK_NUMBER>?text=…` with the message typed in
+   ("Bonjour Soukly ! Mon code de vérification : SK-7KQ2M9"); the member presses Send.
+3. Meta calls the webhook `POST /api/users/whatsapp/webhook`, signed with the app secret
+   (`X-Hub-Signature-256`). user-service finds the code in the text and checks that **the number that
+   sent it** (`from`, given by WhatsApp) is the number it was asked for. That number becomes the
+   verified number of the account (the new number, for a change of number).
+4. The page reads the status every 3 seconds (and at once when the member comes back from WhatsApp)
+   and goes back to the profile with "Number verified."
+
+The code is not a secret: only the WhatsApp of that number can use it. A code sent from another
+number, an expired code or a number verified by another account changes nothing. With
+`WHATSAPP_LINK_REPLY=true` Soukly also answers in WhatsApp (verified, other number, expired, taken),
+a free-form text inside the 24-hour customer service window.
+
+Cost: messages received by the Cloud API are free. The optional replies are service messages, free
+inside the customer service window; a third-party source says that since October 2026 they are
+free up to 1,000 per number per month, then paid: **to confirm** on Meta's
+[pricing page](https://developers.facebook.com/docs/whatsapp/pricing), which the build sandbox could
+not open. This is why replies are off by default.
+
+A member who hides their number behind a WhatsApp username (Meta's business-scoped user ids) sends a
+message without a phone number: nothing is verified, and the page offers the SMS code.
+
+## The codes typed on the page (SMS, WhatsApp template)
 
 - `GET /users/me/phone/verification`: what can be done (channels, current number, verified or not,
   the code waiting to be typed).
@@ -23,9 +53,34 @@ are hidden and the Pro badge does not ask for a verified number.
   refuses a new `phone` with `phone.verification-required`.
 - Codes and full numbers are never logged; logs show `+216 •• ••• 456`.
 
-## WhatsApp (Meta WhatsApp Cloud API)
+## Setting up the free WhatsApp link
 
-Done once, in the Soukly business portfolio (the same one as the Facebook Page):
+Done once, in the Soukly business portfolio (the same one as the Facebook Page), in the Soukly Meta
+app:
+
+1. In [Meta for Developers](https://developers.facebook.com/apps), add the **WhatsApp** product to
+   the Soukly app and link a WhatsApp Business Account.
+2. Add the Soukly phone number (a number that is not used in the WhatsApp app) and verify it by SMS
+   or call. Its digits with the country code → `WHATSAPP_LINK_NUMBER` (for example `21650123456`).
+3. WhatsApp → Configuration → Webhook: callback URL `https://soukly.tn/api/users/whatsapp/webhook`
+   (`https://dev.soukly.tn/…` for dev), verify token = a long random string → also
+   `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. Then subscribe to the **messages** field.
+4. The app secret (App settings → Basic) is already `META_APP_SECRET`, shared with
+   social-publisher; `WHATSAPP_APP_SECRET` overrides it if WhatsApp is on another app.
+5. Optional replies: a system user token with `whatsapp_business_messaging` →
+   `WHATSAPP_ACCESS_TOKEN`, the **Phone number ID** → `WHATSAPP_PHONE_NUMBER_ID`, and
+   `WHATSAPP_LINK_REPLY=true`.
+
+No message template and no payment method are needed for the free way.
+
+To confirm with Sofien's account: the webhook payload fields (`entry[].changes[].value.messages[]`
+with `from`, `type: text`, `text.body`, as handled here) and that an unpublished app in development
+mode receives messages from any number (otherwise the app has to be published, which needs no app
+review for a business's own number).
+
+## WhatsApp template codes (paid, optional)
+
+Only when `WHATSAPP_OTP_TEMPLATE` is set; empty by default since the free way exists. Done once:
 
 1. In [Meta for Developers](https://developers.facebook.com/apps), add the **WhatsApp** product to
    the Soukly app and link a WhatsApp Business Account.
@@ -34,7 +89,8 @@ Done once, in the Soukly business portfolio (the same one as the Facebook Page):
 3. In WhatsApp Manager, create a message template named `soukly_code`, category
    **Authentication**, with a **Copy code** button, in French (`fr`), Arabic (`ar`) and English
    (`en`). Meta writes the text of authentication templates itself; tick "Add security
-   recommendation" and an expiry of 10 minutes. Wait for approval → `WHATSAPP_OTP_TEMPLATE`.
+   recommendation" and an expiry of 10 minutes. Wait for approval → `WHATSAPP_OTP_TEMPLATE`
+   (empty: no template codes).
 4. In Business settings → System users, create a system user (admin), give it the WhatsApp
    account with full control, and generate a token that never expires with
    `whatsapp_business_messaging` and `whatsapp_business_management` → `WHATSAPP_ACCESS_TOKEN`.
@@ -67,7 +123,8 @@ SMS (about USD 0.5 on Twilio's price list). Another provider can replace Twilio 
 
 Add the variables to `/opt/soukly/{dev,prod}/.env` (see the table in
 [infra/vm/README.md](../infra/vm/README.md)), then run `deploy-dev` or `deploy-prod`. The
-user-service log says at start which channels are on (`Phone verification by one-time code through [WHATSAPP, SMS]`).
+user-service log says at start which ways are on (`Phone verification by WhatsApp message to the
+Soukly number is on`, `Phone verification by one-time code through [SMS]`).
 
 Before going live, test with real numbers of the three networks (Ooredoo, Orange, Tunisie Telecom),
 both channels.

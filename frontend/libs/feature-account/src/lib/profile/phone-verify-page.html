@@ -45,12 +45,27 @@
   </p>
   <p class="page__muted">{{ 'account.phone.why' | transloco }}</p>
   <div class="phone__actions">
-    @for (channel of status()?.channels ?? []; track channel; let first = $first) {
+    @if (status()?.whatsappNumber) {
     <button
       ui-button
       type="button"
       size="lg"
-      [variant]="first ? 'primary' : 'secondary'"
+      variant="primary"
+      [loading]="sending() === 'LINK'"
+      [disabled]="sending() !== null"
+      (click)="startWhatsApp()"
+      data-testid="phone-start-whatsapp"
+    >
+      <svg lucideMessageCircle [size]="18" aria-hidden="true"></svg>
+      {{ 'account.phone.whatsapp.start' | transloco }}
+    </button>
+    <p class="page__muted phone__hint">{{ 'account.phone.whatsapp.start-hint' | transloco }}</p>
+    } @for (channel of status()?.channels ?? []; track channel; let first = $first) {
+    <button
+      ui-button
+      type="button"
+      size="lg"
+      [variant]="first && !status()?.whatsappNumber ? 'primary' : 'secondary'"
       [loading]="sending() === channel"
       [disabled]="sending() !== null"
       (click)="send(channel)"
@@ -64,7 +79,60 @@
     </button>
     }
   </div>
-  } @case ('code') { @if (pending(); as sent) {
+  } @case ('whatsapp') { @if (link(); as waiting) {
+  <p class="page__text" data-testid="phone-whatsapp-intro">
+    {{ 'account.phone.whatsapp.intro' | transloco }}
+    <bdi class="phone__number" dir="ltr">{{ waiting.phone }}</bdi>.
+  </p>
+  <ol class="phone__steps">
+    <li>{{ 'account.phone.whatsapp.step-open' | transloco }}</li>
+    <li>{{ 'account.phone.whatsapp.step-send' | transloco }}</li>
+    <li>{{ 'account.phone.whatsapp.step-back' | transloco }}</li>
+  </ol>
+  <div class="phone__link-code">
+    <span class="phone__label">{{ 'account.phone.whatsapp.code' | transloco }}</span>
+    <bdi class="phone__link-value" dir="ltr" data-testid="phone-whatsapp-code"
+      >{{ waiting.code }}</bdi
+    >
+  </div>
+  @if (whatsappHref('account.phone.whatsapp.message' | transloco: { code: waiting.code }); as href)
+  {
+  <a
+    ui-button
+    size="lg"
+    variant="primary"
+    target="_blank"
+    rel="noopener"
+    [href]="href"
+    (click)="openWhatsapp($event, href)"
+    data-testid="phone-open-whatsapp"
+  >
+    <svg lucideMessageCircle [size]="18" aria-hidden="true"></svg>
+    {{ 'account.phone.whatsapp.open' | transloco }}
+  </a>
+  }
+  <p class="phone__waiting" role="status" data-testid="phone-whatsapp-waiting">
+    <span class="phone__spinner" aria-hidden="true"></span>
+    {{ 'account.phone.whatsapp.waiting' | transloco }}
+  </p>
+  @if ((status()?.channels ?? []).length) {
+  <div class="phone__resend">
+    <p class="page__muted">{{ 'account.phone.whatsapp.no-whatsapp' | transloco }}</p>
+    @for (channel of status()?.channels ?? []; track channel) {
+    <button
+      type="button"
+      class="phone__link"
+      [disabled]="sending() !== null"
+      (click)="send(channel)"
+      [attr.data-testid]="'phone-whatsapp-instead-' + channel"
+    >
+      {{ 'account.phone.send.' + channel | transloco }}
+    </button>
+    }
+  </div>
+  }
+  <p class="page__muted phone__footer">{{ 'account.phone.whatsapp.expires' | transloco }}</p>
+  } } @case ('code') { @if (pending(); as sent) {
   <p class="page__text" data-testid="phone-code-intro">
     {{ 'account.phone.sent.' + sent.channel | transloco }}
     <bdi class="phone__number" dir="ltr">{{ sent.phone }}</bdi>.

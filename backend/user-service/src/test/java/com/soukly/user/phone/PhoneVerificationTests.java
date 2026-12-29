@@ -191,6 +191,7 @@ class PhoneVerificationTests extends IntegrationTest {
     @Test
     void phoneVerificationIsHiddenWithoutAChannel() throws Exception {
         otp.onlyChannels();
+        whatsappLink.off();
         readStatus(bearer).andExpect(jsonPath("$.available").value(false)).andExpect(jsonPath("$.channels").isEmpty());
         send(bearer, null).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("phone-verification-unavailable"));

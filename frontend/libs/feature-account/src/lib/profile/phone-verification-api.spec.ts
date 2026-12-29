@@ -39,6 +39,19 @@ describe('PhoneVerificationApi', () => {
     expect(confirmed.request.body).toEqual({ code: '123456' });
     confirmed.flush({ ...status, verified: true });
     expect((await confirm).verified).toBe(true);
+
+    const current = api.startWhatsApp();
+    const started = http.expectOne('/api/users/me/phone/verification/whatsapp');
+    expect(started.request.method).toBe('POST');
+    expect(started.request.body).toEqual({});
+    started.flush(status);
+    await current;
+
+    const change = api.startWhatsApp('+21698765432');
+    const changed = http.expectOne('/api/users/me/phone/verification/whatsapp');
+    expect(changed.request.body).toEqual({ phone: '+21698765432' });
+    changed.flush(status);
+    await change;
     http.verify();
   });
 });
