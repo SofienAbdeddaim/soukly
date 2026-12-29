@@ -12,14 +12,15 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param logoBaseUrl          public URL of the photo bucket ({@code PHOTO_PUBLIC_BASE_URL}), the logo key is appended
  * @param slugChangeInterval   a pro may change the address of their shop page once per this period
  * @param inviteTtl            validity of an invite link of the owners
- * @param requireVerifiedPhone the badge needs a verified phone number (VER-01), as soon as WhatsApp or SMS can send
- *                             codes in this environment; off: the owner checks the number by calling the pro
+ * @param requireVerifiedPhone the badge needs a verified phone number (VER-01), as soon as a way of verifying is
+ *                             configured; off (the default, verification is optional): the owner checks the
+ *                             number by calling the pro
  */
 @ConfigurationProperties("soukly.user.pro")
 public record ProProperties(URI logoBaseUrl,
         @DefaultValue("30d") Duration slugChangeInterval,
         @DefaultValue("30d") Duration inviteTtl,
-        @DefaultValue("true") boolean requireVerifiedPhone) {
+        @DefaultValue("false") boolean requireVerifiedPhone) {
 
     /** Public URL of a logo key, {@code null} without logo. */
     public String logoUrl(String key) {

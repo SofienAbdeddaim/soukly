@@ -91,6 +91,12 @@
   text-align: center;
 }
 
+.sheet__verified {
+  display: flex;
+  justify-content: center;
+  margin: -4px 0 0;
+}
+
 .sheet__actions {
   display: grid;
   grid-template-columns: 1fr 1fr;

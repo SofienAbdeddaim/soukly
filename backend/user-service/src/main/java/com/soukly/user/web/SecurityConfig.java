@@ -54,6 +54,9 @@ class SecurityConfig {
             post("/users/contact"),
             // Anonymous visit pings of the owner dashboard
             post("/traffic/pings"),
+            // WhatsApp Cloud API webhook (VER-01): Meta's check, then the signed messages (X-Hub-Signature-256)
+            PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/users/whatsapp/webhook"),
+            post("/users/whatsapp/webhook"),
             // Shop pages and invite links of the pros (PRO-01)
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/users/pros/{slug}"),
             PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/users/pro-invites/{code}"),

@@ -44,28 +44,39 @@ public class PhoneVerificationService {
 
     private final UserAccountRepository users;
     private final PhoneVerifications verifications;
+    private final WhatsAppLinks links;
+    private final WhatsAppLinkSettings linkSettings;
     private final OtpSender sender;
     private final OtpProperties properties;
     private final RegistrationValidator validator;
     private final Clock clock;
 
-    PhoneVerificationService(UserAccountRepository users, PhoneVerifications verifications, OtpSender sender,
-            OtpProperties properties, RegistrationValidator validator, Clock clock) {
+    PhoneVerificationService(UserAccountRepository users, PhoneVerifications verifications, WhatsAppLinks links,
+            WhatsAppLinkSettings linkSettings, OtpSender sender, OtpProperties properties, RegistrationValidator validator, Clock clock) {
         this.users = users;
         this.verifications = verifications;
+        this.links = links;
+        this.linkSettings = linkSettings;
         this.sender = sender;
         this.properties = properties;
         this.validator = validator;
         this.clock = clock;
     }
 
-    /** Phone verification is offered in this environment (at least one channel is configured). */
+    /**
+     * Phone verification is offered in this environment: the WhatsApp link, or at least one channel that sends codes.
+     */
     public boolean available() {
-        return sender.enabled();
+        return linkSettings.on() || sender.enabled();
     }
 
     @Transactional(readOnly = true)
     public PhoneVerificationResponses.Status status(UUID userId) {
+        return statusOf(userId);
+    }
+
+    /** {@link #status(UUID)} inside the caller's transaction. */
+    PhoneVerificationResponses.Status statusOf(UUID userId) {
         UserAccount account = active(userId);
         Instant now = clock.instant();
         return status(account, verifications.open(userId).filter(pending -> usable(pending, now)).orElse(null));
@@ -221,8 +232,16 @@ public class PhoneVerificationService {
                 : new PhoneVerificationResponses.Pending(PhoneMask.mask(pending.phoneE164()),
                         !pending.phoneE164().equals(account.phoneE164()), pending.channel(), pending.expiresAt(),
                         pending.createdAt().plus(properties.resendAfter()));
-        return new PhoneVerificationResponses.Status(sender.enabled(), List.copyOf(sender.channels()),
-                account.phoneE164(), account.phoneVerified(), account.phoneVerifiedAt(), waiting);
+        OtpProperties.WhatsAppLink whatsappLink = linkSettings.current();
+        Instant now = clock.instant();
+        PhoneVerificationResponses.Link link = !whatsappLink.configured() ? null
+                : links.open(account.id()).filter(open -> open.usable(now))
+                        .map(open -> new PhoneVerificationResponses.Link(PhoneMask.mask(open.phoneE164()),
+                                !open.phoneE164().equals(account.phoneE164()), open.code(), open.expiresAt()))
+                        .orElse(null);
+        return new PhoneVerificationResponses.Status(available(), List.copyOf(sender.channels()),
+                account.phoneE164(), account.phoneVerified(), account.phoneVerifiedAt(), waiting,
+                whatsappLink.configured() ? whatsappLink.digits() : null, link);
     }
 
     private UserAccount active(UUID userId) {

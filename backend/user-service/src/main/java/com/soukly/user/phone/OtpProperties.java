@@ -28,31 +28,78 @@ public record OtpProperties(
         @DefaultValue("5s") Duration connectTimeout,
         @DefaultValue("10s") Duration readTimeout,
         @DefaultValue WhatsApp whatsapp,
+        @DefaultValue WhatsAppLink whatsappLink,
         @DefaultValue Sms sms) {
 
     /**
-     * WhatsApp Cloud API ({@code WHATSAPP_*}); off while the token or the phone number id is empty.
+     * WhatsApp Cloud API ({@code WHATSAPP_*}). The paid channel (a code sent with an authentication template) is off
+     * while the token, the phone number id or the template is empty; the token and the phone number id alone are
+     * enough for the free replies of the WhatsApp link ({@link WhatsAppLink#reply()}).
      *
      * @param accessToken   system user token of the Soukly business portfolio, with {@code whatsapp_business_messaging}
      * @param phoneNumberId id of the sending number in WhatsApp Manager (not the number itself)
-     * @param templateName  authentication template with a copy-code button, approved in fr, ar and en
+     * @param templateName  authentication template with a copy-code button, approved in fr, ar and en; empty: the
+     *                      paid template channel is off
      * @param graphVersion  Graph API version, the one social-publisher uses
      * @param baseUrl       origin of the Graph API (changed by the tests only)
      */
     public record WhatsApp(String accessToken, String phoneNumberId,
-            @DefaultValue("soukly_code") String templateName,
+            String templateName,
             @DefaultValue("v26.0") String graphVersion,
             @DefaultValue("https://graph.facebook.com") URI baseUrl) {
 
+        /** The Cloud API can send messages from the Soukly number. */
+        boolean canSend() {
+            return notBlank(accessToken) && notBlank(phoneNumberId);
+        }
+
+        /** The paid channel: codes sent with the authentication template. */
         boolean configured() {
-            return accessToken != null && !accessToken.isBlank() && phoneNumberId != null
-                    && !phoneNumberId.isBlank();
+            return canSend() && notBlank(templateName);
         }
 
         @Override
         public String toString() {
             return "WhatsApp[configured=" + configured() + ", template=" + templateName + "]";
         }
+    }
+
+    /**
+     * Verification by a WhatsApp message from the member ({@code WHATSAPP_LINK_*}), free: the member opens a chat with
+     * the Soukly number with a short code typed in, sends it, and the Cloud API webhook tells Soukly which number sent
+     * it. Off while the number, the app secret or the verify token is empty.
+     *
+     * @param number      the Soukly WhatsApp number that members write to, E.164 or digits ({@code 21650123456})
+     * @param appSecret   secret of the Meta app, which signs every webhook call ({@code X-Hub-Signature-256})
+     * @param verifyToken the token typed in the webhook settings of the Meta app, checked when Meta subscribes
+     * @param ttl         how long a code waits for its message
+     * @param maxPerDay   codes per account in the last 24 hours
+     * @param reply       answer the member in WhatsApp ("Your number is verified"); needs the token and phone number id
+     *                    of {@link WhatsApp}. A reply inside the 24-hour customer service window is free within the
+     *                    monthly free allowance of Meta
+     */
+    public record WhatsAppLink(String number, String appSecret, String verifyToken,
+            @DefaultValue("30m") Duration ttl,
+            @DefaultValue("20") int maxPerDay,
+            @DefaultValue("false") boolean reply) {
+
+        public boolean configured() {
+            return notBlank(number) && notBlank(appSecret) && notBlank(verifyToken);
+        }
+
+        /** The number as {@code wa.me} wants it: digits only. */
+        public String digits() {
+            return number == null ? "" : number.replaceAll("\\D", "");
+        }
+
+        @Override
+        public String toString() {
+            return "WhatsAppLink[configured=" + configured() + ", reply=" + reply + "]";
+        }
+    }
+
+    private static boolean notBlank(String value) {
+        return value != null && !value.isBlank();
     }
 
     /**
@@ -69,10 +116,6 @@ public record OtpProperties(
 
         boolean configured() {
             return notBlank(accountSid) && notBlank(authToken) && notBlank(from);
-        }
-
-        private static boolean notBlank(String value) {
-            return value != null && !value.isBlank();
         }
 
         @Override

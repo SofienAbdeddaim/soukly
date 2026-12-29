@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { LocaleService } from '@soukly/i18n';
 import { ToastService } from '@soukly/ui';
 import { accountI18nTesting, accountTestingProviders } from '../testing/account-testing';
-import { PendingCode, PhoneVerificationStatus } from './phone-verification-api';
+import { PendingCode, PhoneVerificationStatus, WhatsAppLinkCode } from './phone-verification-api';
 import { PhoneVerifyPage } from './phone-verify-page';
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
@@ -27,6 +27,24 @@ function pending(overrides: Partial<PendingCode> = {}): PendingCode {
     resendAt: new Date(Date.now() + 60_000).toISOString(),
     ...overrides,
   };
+}
+
+function link(overrides: Partial<WhatsAppLinkCode> = {}): WhatsAppLinkCode {
+  return {
+    phone: '+216 •• ••• 456',
+    newNumber: false,
+    code: 'SK-7KQ2M9',
+    expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
+    ...overrides,
+  };
+}
+
+const WITH_LINK: PhoneVerificationStatus = { ...STATUS, whatsappNumber: '21650000000' };
+
+/** The member comes back from WhatsApp: the page looks at once. */
+function comeBack(): void {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+  document.dispatchEvent(new Event('visibilitychange'));
 }
 
 describe('PhoneVerifyPage', () => {
@@ -83,6 +101,85 @@ describe('PhoneVerifyPage', () => {
     expect(input.getAttribute('autocomplete')).toBe('one-time-code');
     expect(input.getAttribute('inputmode')).toBe('numeric');
     expect(byTestId('phone-resend-wait').textContent).toMatch(/Renvoyer le code dans \d+ s/);
+  });
+
+  it('offers the free WhatsApp message first, then waits for it', async () => {
+    const { harness, byTestId } = await setup(WITH_LINK);
+    const actions = byTestId('phone-send-intro').parentElement?.querySelectorAll('button') ?? [];
+    expect(actions[0].getAttribute('data-testid')).toBe('phone-start-whatsapp');
+    expect(actions[0].textContent).toContain('Vérifier avec WhatsApp (gratuit)');
+    expect(byTestId('phone-send-SMS')).not.toBeNull();
+
+    byTestId('phone-start-whatsapp').click();
+    const request = http.expectOne(`${VERIFICATION}/whatsapp`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({});
+    request.flush({ ...WITH_LINK, link: link() });
+    await render(harness);
+
+    expect(byTestId('phone-whatsapp-code').textContent).toBe('SK-7KQ2M9');
+    const open = byTestId('phone-open-whatsapp') as HTMLAnchorElement;
+    expect(open.getAttribute('href')).toBe(
+      'https://wa.me/21650000000?text=' +
+        encodeURIComponent('Bonjour Soukly ! Mon code de vérification : SK-7KQ2M9'),
+    );
+    expect(open.getAttribute('target')).toBe('_blank');
+    expect(byTestId('phone-whatsapp-waiting').getAttribute('role')).toBe('status');
+    expect(byTestId('phone-whatsapp-instead-SMS')).not.toBeNull();
+  });
+
+  it('goes back to the profile once the WhatsApp message arrived', async () => {
+    const { harness } = await setup({ ...WITH_LINK, link: link() });
+    const show = vi.spyOn(TestBed.inject(ToastService), 'show');
+
+    comeBack();
+    http.expectOne(VERIFICATION).flush({ ...WITH_LINK, link: link() });
+    await render(harness);
+    expect(TestBed.inject(Router).url).toBe('/fr/account/phone');
+
+    comeBack();
+    http.expectOne(VERIFICATION).flush({ ...WITH_LINK, verified: true });
+    await render(harness);
+    expect(TestBed.inject(Router).url).toBe('/fr/account/profile');
+    expect(show).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'success', message: 'Numéro vérifié.' }),
+    );
+  });
+
+  it('asks for a new WhatsApp code once the code expired', async () => {
+    const { harness, byTestId } = await setup({ ...WITH_LINK, link: link() });
+    comeBack();
+    http.expectOne(VERIFICATION).flush(WITH_LINK);
+    await render(harness);
+    expect(byTestId('phone-error').textContent).toContain('Ce code a expiré');
+    expect(byTestId('phone-start-whatsapp')).not.toBeNull();
+  });
+
+  it('falls back to a code by SMS from the WhatsApp step', async () => {
+    const { harness, byTestId } = await setup({ ...WITH_LINK, link: link() });
+    byTestId('phone-whatsapp-instead-SMS').click();
+    const request = http.expectOne(VERIFICATION);
+    expect(request.request.body).toEqual({ channel: 'SMS' });
+    request.flush({ ...WITH_LINK, link: link(), pending: pending({ channel: 'SMS' }) });
+    await render(harness);
+    expect(byTestId('phone-code')).not.toBeNull();
+  });
+
+  it('asks the new number to send the WhatsApp message on a change of number', async () => {
+    const { harness, byTestId } = await setup(
+      { ...WITH_LINK, verified: true },
+      '/fr/account/phone?number=%2B21698765432',
+    );
+    byTestId('phone-start-whatsapp').click();
+    const request = http.expectOne(`${VERIFICATION}/whatsapp`);
+    expect(request.request.body).toEqual({ phone: '+21698765432' });
+    request.flush({
+      ...WITH_LINK,
+      verified: true,
+      link: link({ newNumber: true, phone: '+216 •• ••• 432' }),
+    });
+    await render(harness);
+    expect(byTestId('phone-whatsapp-intro').textContent).toContain('+216 •• ••• 432');
   });
 
   it('checks the code, then goes back to the profile with a toast', async () => {

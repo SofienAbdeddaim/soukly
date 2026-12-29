@@ -20,10 +20,12 @@ class PhoneVerificationPurge {
     static final Duration RETENTION = Duration.ofDays(2);
 
     private final PhoneVerifications verifications;
+    private final WhatsAppLinks links;
     private final Clock clock;
 
-    PhoneVerificationPurge(PhoneVerifications verifications, Clock clock) {
+    PhoneVerificationPurge(PhoneVerifications verifications, WhatsAppLinks links, Clock clock) {
         this.verifications = verifications;
+        this.links = links;
         this.clock = clock;
     }
 
@@ -31,6 +33,7 @@ class PhoneVerificationPurge {
     @Transactional
     public void purge() {
         int deleted = verifications.deleteCreatedBefore(clock.instant().minus(RETENTION));
-        log.info("Phone verification purge: {} code(s) deleted", deleted);
+        int linkCodes = links.deleteCreatedBefore(clock.instant().minus(RETENTION));
+        log.info("Phone verification purge: {} code(s) and {} WhatsApp code(s) deleted", deleted, linkCodes);
     }
 }

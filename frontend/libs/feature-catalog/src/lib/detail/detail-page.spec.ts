@@ -251,6 +251,27 @@ describe('DetailPage', () => {
     expect(sheet?.querySelector('[data-testid="contact-whatsapp"]')?.getAttribute('href')).toMatch(
       /^https:\/\/wa\.me\/21620123456\?text=/u,
     );
+    expect(sheet?.querySelector('[data-testid="contact-phone-verified"]')).toBeNull();
+  });
+
+  it('marks a verified number as verified next to it in the sheet', async () => {
+    const listing = publicListing();
+    const { harness, element } = await open(`/fr/listings/${TEST_ID}`, {
+      signedIn: true,
+      reading: {
+        kind: 'public',
+        listing: { ...listing, seller: { ...listing.seller!, phoneVerified: true } },
+      },
+    });
+
+    element.querySelector<HTMLButtonElement>('[data-testid="show-number"]')?.click();
+    await settle();
+    harness.detectChanges();
+
+    const sheet = document.querySelector('[data-testid="contact-sheet"]');
+    expect(text(sheet?.querySelector('[data-testid="contact-phone-verified"]'))).toBe(
+      'Téléphone vérifié',
+    );
   });
 
   it('shows the number on its own back from the login, then leaves the URL', async () => {

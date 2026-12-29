@@ -1246,9 +1246,23 @@
   },
   "phone": {
     "title": "Vérifier mon numéro",
-    "intro": "Nous allons envoyer un code à 6 chiffres au",
-    "intro-new": "Pour changer de numéro, nous envoyons un code à 6 chiffres au nouveau numéro",
-    "why": "Les acheteurs voient « Téléphone vérifié » sur vos annonces. C'est aussi obligatoire pour le badge Pro vérifié.",
+    "intro": "Montrez que ce numéro est bien le vôtre :",
+    "intro-new": "Pour changer de numéro, montrez que le nouveau est bien le vôtre :",
+    "why": "Facultatif. Les acheteurs voient « Téléphone vérifié » à côté de votre numéro et sur vos annonces.",
+    "whatsapp": {
+      "start": "Vérifier avec WhatsApp (gratuit)",
+      "start-hint": "Vous nous envoyez un message depuis votre WhatsApp : aucun code à taper.",
+      "intro": "Envoyez ce code à Soukly sur WhatsApp, depuis le WhatsApp du",
+      "step-open": "Touchez « Ouvrir WhatsApp » : le message est déjà écrit.",
+      "step-send": "Appuyez sur Envoyer dans WhatsApp.",
+      "step-back": "Revenez ici : votre numéro est vérifié en quelques secondes.",
+      "code": "Votre code",
+      "message": "Bonjour Soukly ! Mon code de vérification : {{code}}",
+      "open": "Ouvrir WhatsApp",
+      "waiting": "En attente de votre message WhatsApp…",
+      "no-whatsapp": "Pas de WhatsApp sur ce numéro ?",
+      "expires": "Le code est valable 30 minutes, et seulement depuis le WhatsApp de ce numéro."
+    },
     "send": {
       "WHATSAPP": "Recevoir le code par WhatsApp",
       "SMS": "Recevoir le code par SMS"
@@ -1274,10 +1288,10 @@
       "verified": "Vérifié",
       "unverified": "Non vérifié"
     },
-    "change-hint": "Pour changer de numéro, un code sera envoyé au nouveau.",
+    "change-hint": "Pour changer de numéro, envoyez un message WhatsApp depuis le nouveau.",
     "banner": {
       "title": "Vérifiez votre numéro",
-      "text": "Les acheteurs font plus confiance à un numéro vérifié. Obligatoire pour le badge Pro vérifié."
+      "text": "Facultatif : les acheteurs voient « Téléphone vérifié » à côté de votre numéro."
     },
     "listings-banner": "Votre annonce est en ligne. Vérifiez votre numéro pour afficher « Téléphone vérifié » aux acheteurs.",
     "errors": {
@@ -1288,7 +1302,8 @@
       "delivery": "Le code n'a pas pu être envoyé. Réessayez ou choisissez l'autre moyen.",
       "code-invalid": "Code incorrect. Encore {{count}} essai(s).",
       "code-dead": "Code incorrect trop de fois. Demandez un nouveau code.",
-      "code-expired": "Ce code a expiré. Demandez un nouveau code."
+      "code-expired": "Ce code a expiré. Demandez un nouveau code.",
+      "link-expired": "Ce code a expiré. Demandez-en un nouveau."
     }
   }
 }

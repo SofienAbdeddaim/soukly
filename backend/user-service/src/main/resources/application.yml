@@ -98,10 +98,12 @@ soukly:
       logo-base-url: ${PHOTO_PUBLIC_BASE_URL:http://soukly-listings.web.localhost:3902}
       slug-change-interval: 30d
       invite-ttl: 30d
-      # VER-01: the badge needs a verified number once WhatsApp or SMS is configured below
-      require-verified-phone: ${PRO_REQUIRE_VERIFIED_PHONE:true}
-    # Phone verification by one-time code (VER-01): WhatsApp Cloud API authentication template first, SMS (Twilio) as
-    # the fallback. Off while neither is set; keys in the VM .env only
+      # VER-01: phone verification is optional (Sofien, 2026-12-29), it only adds "Phone verified" next to the
+      # number; true makes the badge need a verified number once a way of verifying is configured below
+      require-verified-phone: ${PRO_REQUIRE_VERIFIED_PHONE:false}
+    # Phone verification (VER-01): a WhatsApp message from the member to the Soukly number first (free), SMS (Twilio)
+    # as the fallback, a code by WhatsApp authentication template (paid) only when its template is set. Off while
+    # none is set; keys in the VM .env only
     otp:
       code-ttl: 10m
       max-attempts: 5
@@ -113,8 +115,15 @@ soukly:
       whatsapp:
         access-token: ${WHATSAPP_ACCESS_TOKEN:}
         phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
-        template-name: ${WHATSAPP_OTP_TEMPLATE:soukly_code}
+        template-name: ${WHATSAPP_OTP_TEMPLATE:}
         graph-version: ${META_GRAPH_VERSION:v26.0}
+      whatsapp-link:
+        number: ${WHATSAPP_LINK_NUMBER:}
+        app-secret: ${WHATSAPP_APP_SECRET:${META_APP_SECRET:}}
+        verify-token: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:}
+        ttl: 30m
+        max-per-day: 20
+        reply: ${WHATSAPP_LINK_REPLY:false}
       sms:
         account-sid: ${SMS_ACCOUNT_SID:}
         auth-token: ${SMS_AUTH_TOKEN:}

@@ -16,9 +16,22 @@ public final class PhoneVerificationResponses {
      * @param verified   the current number is verified
      * @param verifiedAt when it was, {@code null} when it is not
      * @param pending    the code waiting to be typed, {@code null} when none
+     * @param whatsappNumber the Soukly WhatsApp number to write to (digits, as {@code wa.me} wants them) when the
+     *                       verification by WhatsApp message is on, {@code null} when it is off
+     * @param link       the code waiting to be sent by WhatsApp message, {@code null} when none
      */
     public record Status(boolean available, List<OtpChannel> channels, String phone, boolean verified,
-            Instant verifiedAt, Pending pending) {
+            Instant verifiedAt, Pending pending, String whatsappNumber, Link link) {
+    }
+
+    /**
+     * A code to send to the Soukly WhatsApp number from the member's own WhatsApp.
+     *
+     * @param phone     masked number that has to send it, {@code +216 •• ••• 456}
+     * @param newNumber that number is not the current one (a change of number)
+     * @param code      the code, {@code SK-7KQ2M9}: not a secret, only that number can use it
+     */
+    public record Link(String phone, boolean newNumber, String code, Instant expiresAt) {
     }
 
     /**
